@@ -1,35 +1,105 @@
+/// Raíz de composición: aquí se decide qué implementación tiene cada contrato.
+///
+/// Es el único archivo de la app que conoce a la vez los contratos de
+/// `domain/ports` y sus implementaciones de `infrastructure`. Los tests
+/// sustituyen estos proveedores por dobles con `overrideWithValue`.
+library;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../services/capture_service.dart';
-import '../services/memory_store.dart';
-import '../services/model_service.dart';
-import '../services/sound_service.dart';
-import '../services/voice_service.dart';
+import '../application/conversation/conversation_service.dart';
+import '../application/listening/hearing_strategy.dart';
+import '../application/listening/photo_command_listener.dart';
+import '../domain/ports/language_model.dart';
+import '../domain/ports/memory_repository.dart';
+import '../domain/ports/network_status.dart';
+import '../domain/ports/photo_camera.dart';
+import '../domain/ports/sound_effects.dart';
+import '../domain/ports/speech_recognizer.dart';
+import '../domain/ports/speech_synthesizer.dart';
+import '../domain/ports/system_settings.dart';
+import '../domain/ports/voice_recorder.dart';
+import '../infrastructure/capture/device_photo_camera.dart';
+import '../infrastructure/capture/device_voice_recorder.dart';
+import '../infrastructure/capture/permission_handler_system_settings.dart';
+import '../infrastructure/model/gemma_language_model.dart';
+import '../infrastructure/network/connectivity_network_status.dart';
+import '../infrastructure/sound/audioplayers_sound_effects.dart';
+import '../infrastructure/speech/device_speech_recognizer.dart';
+import '../infrastructure/speech/flutter_tts_speech_synthesizer.dart';
+import '../infrastructure/storage/file_memory_repository.dart';
 
-/// Se sobrescribe en main() con la instancia ya cargada.
-final sharedPrefsProvider = Provider<SharedPreferences>(
-  (ref) => throw UnimplementedError('sharedPrefsProvider sin inicializar'),
+/// Preferencias del dispositivo. Se sobrescribe en `main()` con la instancia ya cargada.
+final sharedPreferencesProvider = Provider<SharedPreferences>(
+  (ref) => throw UnimplementedError('sharedPreferencesProvider debe sobrescribirse en main()'),
 );
 
-final modelServiceProvider = Provider<ModelService>((ref) => ModelService());
+/// Modelo de lenguaje y visión.
+final languageModelProvider = Provider<LanguageModel>(
+  (ref) => GemmaLanguageModel(preferences: ref.watch(sharedPreferencesProvider)),
+);
 
-final voiceServiceProvider = Provider<VoiceService>((ref) {
-  final v = VoiceService();
-  ref.onDispose(v.dispose);
-  return v;
+/// Voz del personaje.
+final speechSynthesizerProvider = Provider<SpeechSynthesizer>((ref) {
+  final speechSynthesizer = FlutterTtsSpeechSynthesizer();
+  ref.onDispose(speechSynthesizer.dispose);
+  return speechSynthesizer;
 });
 
-final captureServiceProvider = Provider<CaptureService>((ref) {
-  final c = CaptureService();
-  ref.onDispose(c.dispose);
-  return c;
+/// Reconocimiento de voz en el dispositivo.
+final speechRecognizerProvider = Provider<SpeechRecognizer>((ref) {
+  final speechRecognizer = DeviceSpeechRecognizer();
+  ref.onDispose(speechRecognizer.dispose);
+  return speechRecognizer;
 });
 
-final soundServiceProvider = Provider<SoundService>((ref) {
-  final s = SoundService()..init();
-  ref.onDispose(s.dispose);
-  return s;
+/// Cámara.
+final photoCameraProvider = Provider<PhotoCamera>((ref) {
+  final photoCamera = DevicePhotoCamera();
+  ref.onDispose(photoCamera.dispose);
+  return photoCamera;
 });
 
-final memoryStoreProvider = Provider<MemoryStore>((ref) => MemoryStore());
+/// Micrófono.
+final voiceRecorderProvider = Provider<VoiceRecorder>((ref) {
+  final voiceRecorder = DeviceVoiceRecorder();
+  ref.onDispose(voiceRecorder.dispose);
+  return voiceRecorder;
+});
+
+/// Efectos de sonido.
+final soundEffectsProvider = Provider<SoundEffects>((ref) {
+  final soundEffects = AudioplayersSoundEffects();
+  ref.onDispose(soundEffects.dispose);
+  return soundEffects;
+});
+
+/// Recuerdos guardados.
+final memoryRepositoryProvider = Provider<MemoryRepository>((ref) => FileMemoryRepository());
+
+/// Estado de la red.
+final networkStatusProvider = Provider<NetworkStatus>((ref) => ConnectivityNetworkStatus());
+
+/// Ajustes del sistema.
+final systemSettingsProvider = Provider<SystemSettings>((ref) => PermissionHandlerSystemSettings());
+
+/// Conversación con el modelo.
+final conversationServiceProvider = Provider<ConversationService>(
+  (ref) => ConversationService(languageModel: ref.watch(languageModelProvider)),
+);
+
+/// Selección de la forma de escuchar al niño.
+final hearingStrategySelectorProvider = Provider<HearingStrategySelector>(
+  (ref) => HearingStrategySelector(
+    speechRecognizer: ref.watch(speechRecognizerProvider),
+    voiceRecorder: ref.watch(voiceRecorderProvider),
+  ),
+);
+
+/// Escucha sin manos de la orden «saca la foto».
+final photoCommandListenerProvider = Provider<PhotoCommandListener>((ref) {
+  final photoCommandListener = PhotoCommandListener(speechRecognizer: ref.watch(speechRecognizerProvider));
+  ref.onDispose(photoCommandListener.dispose);
+  return photoCommandListener;
+});
