@@ -91,8 +91,7 @@ class FlutterTtsSpeechSynthesizer implements SpeechSynthesizer {
       final wantedLocale = localeTag.toLowerCase();
       final wantedLanguage = wantedLocale.split('-').first;
 
-      String normalizedLocale(Map<dynamic, dynamic> voice) =>
-          '${voice['locale']}'.toLowerCase().replaceAll('_', '-');
+      String normalizedLocale(Map<dynamic, dynamic> voice) => '${voice['locale']}'.toLowerCase().replaceAll('_', '-');
       bool isUsableLocalVoice(Map<dynamic, dynamic> voice) =>
           normalizedLocale(voice).startsWith(wantedLanguage) &&
           '${voice['network_required']}' != '1' &&
@@ -117,18 +116,18 @@ class FlutterTtsSpeechSynthesizer implements SpeechSynthesizer {
   }
 
   static int _qualityRank(String quality) => switch (quality) {
-        'very high' || '500' || 'premium' => 4,
-        'high' || '400' || 'enhanced' => 3,
-        'normal' || '300' || 'default' => 2,
-        _ => 1,
-      };
+    'very high' || '500' || 'premium' => 4,
+    'high' || '400' || 'enhanced' => 3,
+    'normal' || '300' || 'default' => 2,
+    _ => 1,
+  };
 
   static int _latencyRank(String latency) => switch (latency) {
-        'very low' => 3,
-        'low' => 2,
-        'normal' => 1,
-        _ => 0,
-      };
+    'very low' => 3,
+    'low' => 2,
+    'normal' => 1,
+    _ => 0,
+  };
 
   void _handleUtteranceStarted() {
     _isSpeaking.value = true;

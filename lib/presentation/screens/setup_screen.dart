@@ -1,8 +1,8 @@
 /// Primera ejecución: pantalla para el adulto con la descarga del modelo.
 library;
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/config/model_config.dart';
 import '../../core/theme/app_theme.dart';
@@ -42,7 +42,8 @@ class SetupScreen extends ConsumerWidget {
                 const SizedBox(height: 16),
                 const _InformationRow(
                   icon: Icons.download_rounded,
-                  text: 'Co-Mundo necesita descargar una sola vez su modelo de inteligencia artificial, '
+                  text:
+                      'Co-Mundo necesita descargar una sola vez su modelo de inteligencia artificial, '
                       '${ModelConfig.displayName}. Ocupa unos 2,4 GB.',
                 ),
                 const _InformationRow(
@@ -51,7 +52,8 @@ class SetupScreen extends ConsumerWidget {
                 ),
                 const _InformationRow(
                   icon: Icons.lock_rounded,
-                  text: 'Después, todo funciona sin internet y dentro del móvil: las fotos y la voz del niño '
+                  text:
+                      'Después, todo funciona sin internet y dentro del móvil: las fotos y la voz del niño '
                       'nunca salen del dispositivo y se olvidan al cerrar la sesión.',
                 ),
                 const _InformationRow(
@@ -62,19 +64,19 @@ class SetupScreen extends ConsumerWidget {
                 switch (setupState.stage) {
                   SetupStage.checking => const Center(child: CircularProgressIndicator()),
                   SetupStage.downloading => _DownloadProgress(
-                      percent: setupState.percent,
-                      downloadedGigabytes: downloadedGigabytes,
-                      totalGigabytes: totalGigabytes,
-                      onCancel: setupController.cancelDownload,
-                    ),
+                    percent: setupState.percent,
+                    downloadedGigabytes: downloadedGigabytes,
+                    totalGigabytes: totalGigabytes,
+                    onCancel: setupController.cancelDownload,
+                  ),
                   SetupStage.failed || SetupStage.needsDownload => _DownloadPrompt(
-                      errorMessage: setupState.errorMessage,
-                      isRetry: setupState.stage == SetupStage.failed,
-                      onDownload: setupController.download,
-                    ),
+                    errorMessage: setupState.errorMessage,
+                    isRetry: setupState.stage == SetupStage.failed,
+                    onDownload: setupController.download,
+                  ),
                   SetupStage.ready => const Center(
-                      child: Icon(Icons.check_circle_rounded, size: 48, color: Palette.eyelidShade),
-                    ),
+                    child: Icon(Icons.check_circle_rounded, size: 48, color: Palette.eyelidShade),
+                  ),
                 },
               ],
             ),

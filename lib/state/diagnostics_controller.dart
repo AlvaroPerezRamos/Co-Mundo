@@ -28,8 +28,9 @@ class DiagnosticsController extends Notifier<List<TurnTrace>> {
 
   /// Medianas de los tiempos de los turnos de pregunta completados.
   Map<String, String> latencySummary() {
-    final completedQuestions =
-        state.where((trace) => trace.totalMilliseconds != null && trace.kind != TurnKind.photo).toList();
+    final completedQuestions = state
+        .where((trace) => trace.totalMilliseconds != null && trace.kind != TurnKind.photo)
+        .toList();
     String median(Iterable<int?> values) {
       final sortedValues = values.whereType<int>().toList()..sort();
       if (sortedValues.isEmpty) return '–';

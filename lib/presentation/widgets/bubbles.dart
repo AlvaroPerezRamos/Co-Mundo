@@ -4,7 +4,7 @@ library;
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
 
@@ -31,8 +31,10 @@ class SpeechBubble extends StatefulWidget {
 
 class _SpeechBubbleState extends State<SpeechBubble> with SingleTickerProviderStateMixin {
   final ScrollController _scrollController = ScrollController();
-  late final AnimationController _thinkingDots =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 1100))..repeat();
+  late final AnimationController _thinkingDots = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1100),
+  )..repeat();
 
   @override
   void didUpdateWidget(covariant SpeechBubble oldWidget) {
@@ -162,10 +164,12 @@ class MemoryBubble extends StatefulWidget {
 }
 
 class _MemoryBubbleState extends State<MemoryBubble> with TickerProviderStateMixin {
-  late final AnimationController _floating =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 3000))..repeat(reverse: true);
-  late final AnimationController _popIn =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 700))..forward();
+  late final AnimationController _floating = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 3000),
+  )..repeat(reverse: true);
+  late final AnimationController _popIn = AnimationController(vsync: this, duration: const Duration(milliseconds: 700))
+    ..forward();
 
   @override
   void didUpdateWidget(covariant MemoryBubble oldWidget) {

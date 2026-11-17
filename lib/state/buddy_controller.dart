@@ -3,7 +3,6 @@ library;
 
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -313,8 +312,7 @@ class BuddyController extends Notifier<BuddyState> {
       onSpeakableChunk: (chunk, visibleAnswer) {
         if (firstAnswerChunk) {
           firstAnswerChunk = false;
-          _speechSynthesizer
-              .notifyOnFirstSound(() => trace.firstAnswerSoundMilliseconds ??= trace.elapsedMilliseconds);
+          _speechSynthesizer.notifyOnFirstSound(() => trace.firstAnswerSoundMilliseconds ??= trace.elapsedMilliseconds);
         }
         _speechSynthesizer.enqueue(chunk);
         state = state.copyWith(phase: BuddyPhase.answering, answer: visibleAnswer);

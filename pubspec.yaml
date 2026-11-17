@@ -4,11 +4,14 @@ publish_to: 'none'
 version: 0.1.0+1
 
 environment:
-  sdk: ^3.13.5
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
 
 dependencies:
   flutter:
     sdk: flutter
+  # Componentes Material (separados del framework desde Flutter 3.50).
+  material_ui: 1.11.1
 
   # IA en el dispositivo: núcleo + motor para modelos .litertlm (Gemma 4 E2B).
   flutter_edge_ai: 2.1.3

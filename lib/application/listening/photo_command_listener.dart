@@ -16,12 +16,12 @@ import '../../domain/ports/speech_recognizer.dart';
 /// varias veces seguidas, se desactiva durante la sesión para no estar
 /// pitando en bucle.
 class PhotoCommandListener {
-  /// Crea el oyente sobre [speechRecognizer].
+  /// Crea el oyente sobre [_speechRecognizer].
   PhotoCommandListener({
-    required SpeechRecognizer speechRecognizer,
+    required this._speechRecognizer,
     this.listeningWindow = InteractionTimings.photoCommandWindow,
     this.maximumConsecutiveFailures = 3,
-  }) : _speechRecognizer = speechRecognizer {
+  }) {
     _speechRecognizer.stoppedCount.addListener(_handleRecognizerStopped);
   }
 

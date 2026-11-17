@@ -2,6 +2,10 @@
 # reglas adicionales que refuerzan las convenciones descritas en el README.
 include: package:flutter_lints/flutter.yaml
 
+# Ancho de línea del formateador: el mismo para todo el equipo y para VS Code.
+formatter:
+  page_width: 120
+
 analyzer:
   exclude:
     - build/**

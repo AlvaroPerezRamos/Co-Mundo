@@ -10,11 +10,7 @@ import '../models/conversation_turn.dart';
 /// Solo se escribe si el adulto activa «Guardar recuerdos».
 abstract interface class MemoryRepository {
   /// Guarda o actualiza el recuerdo [conversationId].
-  Future<void> save({
-    required String conversationId,
-    required Uint8List? photo,
-    required List<ConversationTurn> turns,
-  });
+  Future<void> save({required String conversationId, required Uint8List? photo, required List<ConversationTurn> turns});
 
   /// Número de recuerdos guardados.
   Future<int> count();

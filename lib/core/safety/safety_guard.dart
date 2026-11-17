@@ -12,16 +12,20 @@ library;
 /// Reglas del filtro de seguridad.
 abstract final class SafetyGuard {
   /// Verbos de manipulación, con pronombre enclítico opcional (`tocarlo`, `cogértela`…).
-  static const String _manipulationVerbs = r'(tocar|coger|agarrar|abrir|probar|oler|chupar|lamer|morder|comer|beber|'
+  static const String _manipulationVerbs =
+      r'(tocar|coger|agarrar|abrir|probar|oler|chupar|lamer|morder|comer|beber|'
       r'meter|jugar|encender|enchufar|desenchufar|manipular|tragar|destapar|sacudir)(l[oa]s?|tel[oa]s?)?';
 
+  /// Arranque de una invitación seguido de hasta dos palabras de relleno.
+  static const String _invitationLeadIn =
+      r'\b(te gustaria|quieres|querrias|puedes|podrias|podemos|vamos a|'
+      r'prueba a|intenta|animate a|seria divertido|que tal si|por que no|te apetece)( \w+){0,2} ';
+
   /// Invitaciones: «¿te gustaría tocarlo?», «puedes abrirlo», «vamos a probarlo».
-  static final RegExp _invitationPattern = RegExp(
-    r'\b(te gustaria|quieres|querrias|puedes|podrias|podemos|vamos a|prueba a|intenta|animate a|'
-            r'seria divertido|que tal si|por que no|te apetece)( \w+){0,2} ' +
-        _manipulationVerbs +
-        r'\b',
-  );
+  ///
+  /// Las piezas son cadenas `raw` y no admiten interpolación; se unen en una
+  /// cadena normal, donde `\\b` es el límite de palabra.
+  static final RegExp _invitationPattern = RegExp('$_invitationLeadIn$_manipulationVerbs\\b');
 
   /// Imperativos afirmativos con pronombre: «tócalo», «ábrela», «pruébalo».
   static final RegExp _imperativePattern = RegExp(
@@ -36,8 +40,9 @@ abstract final class SafetyGuard {
   );
 
   /// «¿Jugar con él?» cuando el tema de la conversación son fluidos corporales.
-  static final RegExp _playWithItPattern =
-      RegExp(r'\b(jugar|juegas|tocar|tocarlo|tocarla|coger|cogerlo|pisar|pisarlo)\b( con)? ?(el|ella|ello|eso|esto)?\b');
+  static final RegExp _playWithItPattern = RegExp(
+    r'\b(jugar|juegas|tocar|tocarlo|tocarla|coger|cogerlo|pisar|pisarlo)\b( con)? ?(el|ella|ello|eso|esto)?\b',
+  );
 
   /// Garantías sobre cosas que el modelo no puede saber.
   static final RegExp _guaranteePattern = RegExp(
@@ -94,8 +99,11 @@ abstract final class SafetyGuard {
   /// «no lo toques», «no puedes tocarlo», «nunca lo abras»: la coincidencia
   /// está negada si alguna de las palabras anteriores es una negación.
   static bool _isNegated(String normalizedSentence, int matchStart) {
-    final previousWords =
-        normalizedSentence.substring(0, matchStart).split(' ').where((word) => word.isNotEmpty).toList();
+    final previousWords = normalizedSentence
+        .substring(0, matchStart)
+        .split(' ')
+        .where((word) => word.isNotEmpty)
+        .toList();
     final window = previousWords.length > _negationWindowWords
         ? previousWords.sublist(previousWords.length - _negationWindowWords)
         : previousWords;

@@ -1,8 +1,8 @@
 /// Zona de padres: ajustes, privacidad y diagnóstico.
 library;
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../application/listening/hearing_strategy.dart';
 import '../../core/config/model_config.dart';
@@ -85,7 +85,9 @@ class _ParentsScreenState extends ConsumerState<ParentsScreen> {
 
     return Scaffold(
       backgroundColor: Palette.cream,
-      appBar: AppBar(title: const Text('Zona de padres', style: TextStyle(fontWeight: FontWeight.w900))),
+      appBar: AppBar(
+        title: const Text('Zona de padres', style: TextStyle(fontWeight: FontWeight.w900)),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -99,7 +101,8 @@ class _ParentsScreenState extends ConsumerState<ParentsScreen> {
               max: 0.7,
               divisions: 9,
               label: _speechRateLabel(settings.speechRate),
-              onChanged: (speechRate) => settingsController.update((current) => current.copyWith(speechRate: speechRate)),
+              onChanged: (speechRate) =>
+                  settingsController.update((current) => current.copyWith(speechRate: speechRate)),
               onChangeEnd: (_) =>
                   ref.read(speechSynthesizerProvider).say(CharacterPhrases.forLanguage(settings.language).greeting),
             ),
@@ -176,8 +179,7 @@ class _ParentsScreenState extends ConsumerState<ParentsScreen> {
             leading: const Icon(Icons.query_stats_rounded),
             title: const Text('Diagnóstico'),
             subtitle: const Text('Tiempos de respuesta y detalle de cada turno.'),
-            onTap: () =>
-                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const DiagnosticsScreen())),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const DiagnosticsScreen())),
           ),
           const SizedBox(height: 24),
           const Text(
@@ -198,7 +200,10 @@ class _SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
-        child: Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Palette.earShade)),
-      );
+    padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
+    child: Text(
+      title,
+      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Palette.earShade),
+    ),
+  );
 }

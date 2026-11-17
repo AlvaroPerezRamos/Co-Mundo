@@ -3,7 +3,6 @@ library;
 
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 
@@ -89,8 +88,8 @@ final class PreparedTurn {
 /// - Antes de que se llene el contexto (y la librería descarte la foto), abre
 ///   una conversación nueva con la foto y un resumen de los últimos turnos.
 class ConversationService {
-  /// Crea el servicio sobre el [languageModel] indicado.
-  ConversationService({required LanguageModel languageModel}) : _languageModel = languageModel;
+  /// Crea el servicio sobre el [_languageModel] indicado.
+  ConversationService({required this._languageModel});
 
   /// Número de turnos previos que se incluyen en el resumen al rehacer la conversación.
   static const int _summaryTurnCount = 3;
@@ -265,10 +264,8 @@ class ConversationService {
   }
 
   /// Texto previo de la conversación, para que el filtro sepa de qué se habla.
-  String _conversationContext(ChildQuestion question) => [
-        for (final turn in _turns) '${turn.question} ${turn.answer}',
-        question.historyText,
-      ].join(' ');
+  String _conversationContext(ChildQuestion question) =>
+      [for (final turn in _turns) '${turn.question} ${turn.answer}', question.historyText].join(' ');
 
   /// Tras un fallo se abre una conversación limpia en el siguiente intento.
   Future<void> _resetAfterFailure() async {

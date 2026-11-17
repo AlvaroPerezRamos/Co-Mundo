@@ -40,14 +40,13 @@ final class AppSettings {
     bool? saveMemories,
     bool? handsFree,
     HearingPreference? hearingPreference,
-  }) =>
-      AppSettings(
-        speechRate: speechRate ?? this.speechRate,
-        language: language ?? this.language,
-        saveMemories: saveMemories ?? this.saveMemories,
-        handsFree: handsFree ?? this.handsFree,
-        hearingPreference: hearingPreference ?? this.hearingPreference,
-      );
+  }) => AppSettings(
+    speechRate: speechRate ?? this.speechRate,
+    language: language ?? this.language,
+    saveMemories: saveMemories ?? this.saveMemories,
+    handsFree: handsFree ?? this.handsFree,
+    hearingPreference: hearingPreference ?? this.hearingPreference,
+  );
 }
 
 /// Carga y guarda las preferencias en `SharedPreferences`.

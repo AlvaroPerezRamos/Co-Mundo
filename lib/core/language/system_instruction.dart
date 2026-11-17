@@ -18,12 +18,13 @@ import 'app_language.dart';
 abstract final class SystemInstruction {
   /// Devuelve la instrucción de sistema para [language].
   static String forLanguage(AppLanguage language) => switch (language) {
-        AppLanguage.spanishSpain => _spanish(variant: 'español de España'),
-        AppLanguage.spanishLatinAmerica => _spanish(variant: 'español de Latinoamérica'),
-        AppLanguage.english => _english,
-      };
+    AppLanguage.spanishSpain => _spanish(variant: 'español de España'),
+    AppLanguage.spanishLatinAmerica => _spanish(variant: 'español de Latinoamérica'),
+    AppLanguage.english => _english,
+  };
 
-  static String _spanish({required String variant}) => 'Eres un amigo curioso y cariñoso que habla con un niño '
+  static String _spanish({required String variant}) =>
+      'Eres un amigo curioso y cariñoso que habla con un niño '
       'de entre 4 y 8 años. Responde siempre en $variant, con un máximo de cuatro frases cortas, palabras '
       'sencillas y tono cálido.\n'
       'Contesta exactamente a lo que dice el niño. La foto es el contexto de la conversación: no la describas '
@@ -39,7 +40,8 @@ abstract final class SystemInstruction {
       'Si no estás seguro de qué es algo, dilo con sencillez y pide que te lo enseñe más de cerca.\n'
       'No pidas datos personales. Si aparecen personas, no digas quiénes son ni hables de su aspecto.';
 
-  static const String _english = 'You are a curious, kind friend talking to a child aged 4 to 8. Always '
+  static const String _english =
+      'You are a curious, kind friend talking to a child aged 4 to 8. Always '
       'answer in English, with at most four short sentences, simple words and a warm tone.\n'
       'Answer exactly what the child says. The photo is the context of the conversation: do not describe it '
       'unless asked.\n'

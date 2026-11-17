@@ -3,9 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Pasa [answer] al troceador palabra a palabra, como haría el modelo.
 List<String> chunkWordByWord(AnswerChunker chunker, String answer) => [
-      for (final word in answer.split(' ')) ...chunker.add('$word '),
-      ...chunker.close(),
-    ];
+  for (final word in answer.split(' ')) ...chunker.add('$word '),
+  ...chunker.close(),
+];
 
 void main() {
   group('AnswerChunker', () {

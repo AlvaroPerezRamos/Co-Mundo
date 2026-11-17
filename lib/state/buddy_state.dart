@@ -82,15 +82,14 @@ final class BuddyState {
     String? heardTranscript,
     bool? cameraReady,
     String? characterLine,
-  }) =>
-      BuddyState(
-        phase: phase ?? this.phase,
-        countdown: countdown != null ? countdown() : this.countdown,
-        flashCount: flashCount ?? this.flashCount,
-        photo: photo != null ? photo() : this.photo,
-        answer: answer ?? this.answer,
-        heardTranscript: heardTranscript ?? this.heardTranscript,
-        cameraReady: cameraReady ?? this.cameraReady,
-        characterLine: characterLine ?? this.characterLine,
-      );
+  }) => BuddyState(
+    phase: phase ?? this.phase,
+    countdown: countdown != null ? countdown() : this.countdown,
+    flashCount: flashCount ?? this.flashCount,
+    photo: photo != null ? photo() : this.photo,
+    answer: answer ?? this.answer,
+    heardTranscript: heardTranscript ?? this.heardTranscript,
+    cameraReady: cameraReady ?? this.cameraReady,
+    characterLine: characterLine ?? this.characterLine,
+  );
 }

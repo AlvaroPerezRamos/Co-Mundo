@@ -56,10 +56,7 @@ abstract interface class HearingStrategy {
   bool get producesLiveTranscript;
 
   /// Empieza a escuchar. Devuelve `false` si no se pudo.
-  Future<bool> start({
-    required String localeTag,
-    required void Function(String partialTranscript) onPartialTranscript,
-  });
+  Future<bool> start({required String localeTag, required void Function(String partialTranscript) onPartialTranscript});
 
   /// Deja de escuchar y devuelve lo obtenido.
   Future<HearingResult> finish();
@@ -87,8 +84,7 @@ final class OnDeviceTranscriptionHearing implements HearingStrategy {
   Future<bool> start({
     required String localeTag,
     required void Function(String partialTranscript) onPartialTranscript,
-  }) =>
-      _speechRecognizer.startHeldListening(localeTag: localeTag, onPartialTranscript: onPartialTranscript);
+  }) => _speechRecognizer.startHeldListening(localeTag: localeTag, onPartialTranscript: onPartialTranscript);
 
   @override
   Future<HearingResult> finish() async {
@@ -141,9 +137,9 @@ final class DirectAudioHearing implements HearingStrategy {
 class HearingStrategySelector {
   /// Crea el selector con las dos estrategias posibles.
   HearingStrategySelector({required SpeechRecognizer speechRecognizer, required VoiceRecorder voiceRecorder})
-      : _speechRecognizer = speechRecognizer,
-        _transcriptionHearing = OnDeviceTranscriptionHearing(speechRecognizer),
-        _audioHearing = DirectAudioHearing(voiceRecorder);
+    : _speechRecognizer = speechRecognizer,
+      _transcriptionHearing = OnDeviceTranscriptionHearing(speechRecognizer),
+      _audioHearing = DirectAudioHearing(voiceRecorder);
 
   final SpeechRecognizer _speechRecognizer;
   final HearingStrategy _transcriptionHearing;

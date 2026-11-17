@@ -15,11 +15,8 @@ class AnswerChunker {
   ///
   /// [conversationContext] es el texto previo de la conversación; sirve para
   /// saber si ya se está hablando de fluidos corporales.
-  AnswerChunker({
-    String conversationContext = '',
-    this.firstChunkMaxWords = 4,
-    this.chunkMaxWords = 12,
-  }) : _bodilyFluidTopic = SafetyGuard.mentionsBodilyFluids(conversationContext);
+  AnswerChunker({String conversationContext = '', this.firstChunkMaxWords = 4, this.chunkMaxWords = 12})
+    : _bodilyFluidTopic = SafetyGuard.mentionsBodilyFluids(conversationContext);
 
   /// Palabras máximas del primer fragmento antes de forzar un corte.
   final int firstChunkMaxWords;
@@ -35,9 +32,49 @@ class AnswerChunker {
 
   /// Palabras tras las que no conviene cortar porque la idea aún no está dicha.
   static const Set<String> _danglingWords = {
-    'a', 'al', 'de', 'del', 'el', 'la', 'los', 'las', 'un', 'una', 'y', 'o', 'que', 'en', 'con', 'por',
-    'para', 'te', 'se', 'lo', 'le', 'me', 'mi', 'tu', 'su', 'es', 'muy', 'más', 'no', 'puedes', 'quieres',
-    'gustaría', 'podrías', 'vamos', 'prueba', 'intenta', 'sabes', 'ese', 'esa', 'este', 'esta', 'si', 'como',
+    'a',
+    'al',
+    'de',
+    'del',
+    'el',
+    'la',
+    'los',
+    'las',
+    'un',
+    'una',
+    'y',
+    'o',
+    'que',
+    'en',
+    'con',
+    'por',
+    'para',
+    'te',
+    'se',
+    'lo',
+    'le',
+    'me',
+    'mi',
+    'tu',
+    'su',
+    'es',
+    'muy',
+    'más',
+    'no',
+    'puedes',
+    'quieres',
+    'gustaría',
+    'podrías',
+    'vamos',
+    'prueba',
+    'intenta',
+    'sabes',
+    'ese',
+    'esa',
+    'este',
+    'esta',
+    'si',
+    'como',
   };
 
   String _pendingText = '';

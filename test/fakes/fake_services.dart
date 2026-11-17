@@ -4,8 +4,6 @@
 /// pueden ejecutar por accidente ningún plugin del dispositivo.
 library;
 
-import 'dart:typed_data';
-
 import 'package:co_mundo/domain/models/conversation_turn.dart';
 import 'package:co_mundo/domain/models/permission_outcome.dart';
 import 'package:co_mundo/domain/models/recorded_audio.dart';
@@ -186,8 +184,7 @@ class FakeSpeechRecognizer implements SpeechRecognizer {
   Future<bool> startHeldListening({
     required String localeTag,
     required void Function(String partialTranscript) onPartialTranscript,
-  }) async =>
-      true;
+  }) async => true;
 
   @override
   Future<String> stopHeldListening() async => nextTranscript;
@@ -196,8 +193,7 @@ class FakeSpeechRecognizer implements SpeechRecognizer {
   Future<bool> startShortListening({
     required String localeTag,
     required void Function(String partialTranscript) onPartialTranscript,
-  }) async =>
-      false;
+  }) async => false;
 
   @override
   Future<void> cancel() async {}

@@ -21,8 +21,8 @@ import '../../domain/ports/language_model.dart';
 /// - El `topK` por defecto es 1 (decodificación voraz): se fija explícitamente.
 /// - Tras `stopGeneration` el motor puede olvidar las imágenes del contexto.
 class GemmaLanguageModel implements LanguageModel {
-  /// Crea el modelo. [preferences] guarda el identificador del modelo instalado.
-  GemmaLanguageModel({required SharedPreferences preferences}) : _preferences = preferences;
+  /// Crea el modelo. [_preferences] guarda el identificador del modelo instalado.
+  GemmaLanguageModel({required this._preferences});
 
   static const String _installedModelIdKey = 'co_mundo.installed_model_id';
 
@@ -51,9 +51,9 @@ class GemmaLanguageModel implements LanguageModel {
   }
 
   InferenceInstallationBuilder _installationBuilder() => FlutterEdgeAi.installModel(
-        modelType: ModelType.general,
-        fileType: ModelFileType.litertlm,
-      ).fromNetwork(ModelConfig.downloadUrl, foreground: true);
+    modelType: ModelType.general,
+    fileType: ModelFileType.litertlm,
+  ).fromNetwork(ModelConfig.downloadUrl, foreground: true);
 
   @override
   Future<bool> isInstalled() async {
@@ -152,12 +152,7 @@ class GemmaLanguageModel implements LanguageModel {
     final chat = _chat;
     if (chat == null) throw StateError('No hay ninguna conversación abierta');
     await chat.addQueryChunk(
-      Message(
-        text: query.text,
-        isUser: true,
-        imageBytes: query.imageBytes,
-        audioBytes: query.audioWavBytes,
-      ),
+      Message(text: query.text, isUser: true, imageBytes: query.imageBytes, audioBytes: query.audioWavBytes),
     );
     await for (final response in chat.generateChatResponseAsync()) {
       switch (response) {

@@ -69,10 +69,9 @@ class DeviceSpeechRecognizer implements SpeechRecognizer {
     if (cachedAnswer != null) return cachedAnswer;
     if (!Platform.isAndroid) return _onDeviceAvailable = false;
     try {
-      final rawStatus = await _onDeviceRecognitionChannel.invokeMethod<Map<Object?, Object?>>(
-        'status',
-        {'lang': localeTag},
-      );
+      final rawStatus = await _onDeviceRecognitionChannel.invokeMethod<Map<Object?, Object?>>('status', {
+        'lang': localeTag,
+      });
       final status = rawStatus ?? const {};
       final onDevice = status['onDevice'] == true;
       final languageInstalled = status['installed'];
@@ -80,7 +79,8 @@ class DeviceSpeechRecognizer implements SpeechRecognizer {
         // Pide al sistema el paquete de idioma; estará listo en próximas sesiones.
         unawaited(_onDeviceRecognitionChannel.invokeMethod<bool>('download', {'lang': localeTag}));
       }
-      _description = 'reconocedor local: ${onDevice ? 'sí' : 'no'}'
+      _description =
+          'reconocedor local: ${onDevice ? 'sí' : 'no'}'
           '${languageInstalled == null ? '' : ', idioma instalado: ${languageInstalled == true ? 'sí' : 'no'}'}';
       return _onDeviceAvailable = onDevice && languageInstalled != false;
     } on PlatformException catch (error) {

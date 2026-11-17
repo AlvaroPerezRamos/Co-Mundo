@@ -3,7 +3,7 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
 
@@ -47,9 +47,14 @@ class _MagicEyeState extends State<MagicEye> with TickerProviderStateMixin {
     duration: const Duration(milliseconds: 650),
     value: widget.isOpen ? 1 : 0,
   );
-  late final AnimationController _idleBreathing =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 2400))..repeat(reverse: true);
-  late final AnimationController _pressDepth = AnimationController(vsync: this, duration: const Duration(milliseconds: 110));
+  late final AnimationController _idleBreathing = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2400),
+  )..repeat(reverse: true);
+  late final AnimationController _pressDepth = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 110),
+  );
 
   @override
   void didUpdateWidget(covariant MagicEye oldWidget) {
@@ -170,14 +175,17 @@ class _Iris extends StatelessWidget {
       ),
       padding: EdgeInsets.all(size * (preview != null ? 0.05 : 0.22)),
       child: ClipOval(
-        child: preview ??
+        child:
+            preview ??
             Container(
               color: Palette.ink,
               alignment: const Alignment(0.35, -0.35),
               child: FractionallySizedBox(
                 widthFactor: 0.3,
                 heightFactor: 0.3,
-                child: Container(decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle)),
+                child: Container(
+                  decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                ),
               ),
             ),
       ),

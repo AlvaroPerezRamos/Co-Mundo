@@ -47,11 +47,11 @@ final class SetupState {
   /// Copia con los campos indicados cambiados. El mensaje de error se borra
   /// salvo que se indique otro.
   SetupState copyWith({SetupStage? stage, int? percent, String? errorMessage, bool? onWifi}) => SetupState(
-        stage ?? this.stage,
-        percent: percent ?? this.percent,
-        errorMessage: errorMessage,
-        onWifi: onWifi ?? this.onWifi,
-      );
+    stage ?? this.stage,
+    percent: percent ?? this.percent,
+    errorMessage: errorMessage,
+    onWifi: onWifi ?? this.onWifi,
+  );
 }
 
 /// Comprueba y descarga el modelo.
@@ -106,7 +106,9 @@ class SetupController extends Notifier<SetupState> {
     _adultCancelled = false;
     state = state.copyWith(stage: SetupStage.downloading, percent: 0);
     try {
-      await ref.read(languageModelProvider).download(
+      await ref
+          .read(languageModelProvider)
+          .download(
             onProgress: (percent) => state = state.copyWith(stage: SetupStage.downloading, percent: percent),
           );
       state = state.copyWith(stage: SetupStage.ready, percent: 100);
@@ -116,7 +118,8 @@ class SetupController extends Notifier<SetupState> {
       debugPrint('Descarga del modelo: $error');
       state = state.copyWith(
         stage: SetupStage.failed,
-        errorMessage: 'No se pudo completar la descarga. Se reintentará sola al volver el Wi-Fi y '
+        errorMessage:
+            'No se pudo completar la descarga. Se reintentará sola al volver el Wi-Fi y '
             'continuará donde se quedó. Comprueba que hay unos 3 GB libres.',
       );
     }

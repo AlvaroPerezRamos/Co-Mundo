@@ -4,7 +4,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
 
@@ -50,11 +50,16 @@ class _MagicEarState extends State<MagicEar> with TickerProviderStateMixin {
   /// sigue dentro: es generoso porque los dedos de los niños se mueven mucho.
   static const double _insideToleranceFactor = 0.75;
 
-  late final AnimationController _waves =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 1500))..repeat();
-  late final AnimationController _wiggle = AnimationController(vsync: this, duration: const Duration(milliseconds: 260));
-  late final AnimationController _invitation =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 2600))..repeat(reverse: true);
+  late final AnimationController _waves = AnimationController(vsync: this, duration: const Duration(milliseconds: 1500))
+    ..repeat();
+  late final AnimationController _wiggle = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 260),
+  );
+  late final AnimationController _invitation = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2600),
+  )..repeat(reverse: true);
   bool _isPressed = false;
   bool _fingerOutside = false;
 

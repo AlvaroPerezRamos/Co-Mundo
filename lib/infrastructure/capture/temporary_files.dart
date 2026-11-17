@@ -27,7 +27,8 @@ abstract final class TemporaryFiles {
       await for (final entity in temporaryDirectory.list()) {
         if (entity is! File) continue;
         final fileName = entity.uri.pathSegments.isEmpty ? '' : entity.uri.pathSegments.last;
-        final isCapture = fileName.startsWith(recordingPrefix) || fileName.startsWith('CAP') || fileName.endsWith('.jpg');
+        final isCapture =
+            fileName.startsWith(recordingPrefix) || fileName.startsWith('CAP') || fileName.endsWith('.jpg');
         if (isCapture) await deleteQuietly(entity.path);
       }
     } on FileSystemException catch (error) {

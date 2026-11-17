@@ -41,7 +41,9 @@ void main() {
         memoryRepositoryProvider.overrideWithValue(FakeMemoryRepository()),
       ],
     );
-    container.read(buddyProvider);
+    // El personaje nace en `waking` y en esa fase ignora la oreja y el ojo.
+    // Se despierta igual que en la app real para que cada test parta de `idle`.
+    await container.read(buddyProvider.notifier).wakeUp();
   });
 
   tearDown(() => container.dispose());
@@ -125,8 +127,7 @@ void main() {
   });
 
   test('una pulsación demasiado corta pide mantener la oreja', () async {
-    voiceRecorder.nextRecording =
-        RecordedAudio(wavBytes: Uint8List(8), duration: const Duration(milliseconds: 200));
+    voiceRecorder.nextRecording = RecordedAudio(wavBytes: Uint8List(8), duration: const Duration(milliseconds: 200));
 
     await buddy().earDown();
     await buddy().earUp();

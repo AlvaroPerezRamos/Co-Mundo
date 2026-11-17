@@ -21,11 +21,11 @@ void main() {
   });
 
   Future<AnswerResult> ask(String question, {bool Function()? isStillWanted}) => conversation.answer(
-        question: TextQuestion(question),
-        language: AppLanguage.spanishSpain,
-        isStillWanted: isStillWanted ?? () => true,
-        onSpeakableChunk: (chunk, _) => spokenChunks.add(chunk),
-      );
+    question: TextQuestion(question),
+    language: AppLanguage.spanishSpain,
+    isStillWanted: isStillWanted ?? () => true,
+    onSpeakableChunk: (chunk, _) => spokenChunks.add(chunk),
+  );
 
   test('la foto va en el primer turno y no se repite', () async {
     await conversation.startPhotoTopic(photo);

@@ -5,7 +5,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
 
@@ -65,15 +65,26 @@ class BuddyCharacter extends StatefulWidget {
 }
 
 class _BuddyCharacterState extends State<BuddyCharacter> with TickerProviderStateMixin {
-  late final AnimationController _breathing =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 3200))..repeat(reverse: true);
-  late final AnimationController _blinking = AnimationController(vsync: this, duration: const Duration(milliseconds: 160));
-  late final AnimationController _mouthOpening =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 170));
-  late final AnimationController _idleLoop =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 1400))..repeat();
-  late final AnimationController _moodBounce =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 420));
+  late final AnimationController _breathing = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 3200),
+  )..repeat(reverse: true);
+  late final AnimationController _blinking = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 160),
+  );
+  late final AnimationController _mouthOpening = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 170),
+  );
+  late final AnimationController _idleLoop = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1400),
+  )..repeat();
+  late final AnimationController _moodBounce = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 420),
+  );
   Timer? _nextBlinkTimer;
   final math.Random _random = math.Random();
 
@@ -231,7 +242,8 @@ class _BuddyPainter extends CustomPainter {
     if (mood == BuddyMood.thinking) {
       _paintThinkingDots(canvas, Offset(centerX + radius * 0.75, centerY - radius * 1.05), radius);
     }
-    if (mood == BuddyMood.sleeping) _paintSnoring(canvas, Offset(centerX + radius * 0.6, centerY - radius * 0.95), radius);
+    if (mood == BuddyMood.sleeping)
+      _paintSnoring(canvas, Offset(centerX + radius * 0.6, centerY - radius * 0.95), radius);
   }
 
   /// Antena con bolita; se balancea más al pensar o escuchar.
@@ -356,7 +368,12 @@ class _BuddyPainter extends CustomPainter {
         canvas.drawPath(
           Path()
             ..moveTo(mouthCenter.dx - radius * 0.12, mouthCenter.dy + radius * 0.04)
-            ..quadraticBezierTo(mouthCenter.dx, mouthCenter.dy - radius * 0.02, mouthCenter.dx + radius * 0.14, mouthCenter.dy),
+            ..quadraticBezierTo(
+              mouthCenter.dx,
+              mouthCenter.dy - radius * 0.02,
+              mouthCenter.dx + radius * 0.14,
+              mouthCenter.dy,
+            ),
           strokePaint,
         );
       case BuddyMood.sleeping:

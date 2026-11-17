@@ -1,7 +1,7 @@
 /// Colores y tema visual de la app.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Paleta suave de la app: colores cálidos y sin estridencias.
 abstract final class Palette {

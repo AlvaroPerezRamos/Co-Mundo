@@ -11,9 +11,9 @@ import 'app_language.dart';
 abstract interface class CharacterPhrases {
   /// Devuelve las frases del [language] indicado.
   factory CharacterPhrases.forLanguage(AppLanguage language) => switch (language) {
-        AppLanguage.spanishSpain || AppLanguage.spanishLatinAmerica => const SpanishCharacterPhrases(),
-        AppLanguage.english => const EnglishCharacterPhrases(),
-      };
+    AppLanguage.spanishSpain || AppLanguage.spanishLatinAmerica => const SpanishCharacterPhrases(),
+    AppLanguage.english => const EnglishCharacterPhrases(),
+  };
 
   /// Saludo al despertar.
   String get greeting;
@@ -132,9 +132,8 @@ final class SpanishCharacterPhrases implements CharacterPhrases {
   bool isPhotoCommand(String heardText) {
     final normalizedText = heardText.toLowerCase();
     final mentionsPhoto = normalizedText.contains('foto');
-    final asksForIt = normalizedText.contains('saca') ||
-        normalizedText.contains('haz') ||
-        normalizedText.contains('hace');
+    final asksForIt =
+        normalizedText.contains('saca') || normalizedText.contains('haz') || normalizedText.contains('hace');
     return mentionsPhoto && asksForIt;
   }
 }

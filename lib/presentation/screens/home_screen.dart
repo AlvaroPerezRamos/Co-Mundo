@@ -1,8 +1,8 @@
 /// Pantalla del niño: personaje, ojo y oreja.
 library;
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../state/buddy_controller.dart';
@@ -49,19 +49,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
   }
 
   static BuddyMood _moodFor(BuddyPhase phase) => switch (phase) {
-        BuddyPhase.waking => BuddyMood.sleeping,
-        BuddyPhase.idle => BuddyMood.idle,
-        BuddyPhase.looking => BuddyMood.looking,
-        BuddyPhase.listening => BuddyMood.listening,
-        BuddyPhase.thinking => BuddyMood.thinking,
-        BuddyPhase.answering => BuddyMood.talking,
-      };
+    BuddyPhase.waking => BuddyMood.sleeping,
+    BuddyPhase.idle => BuddyMood.idle,
+    BuddyPhase.looking => BuddyMood.looking,
+    BuddyPhase.listening => BuddyMood.listening,
+    BuddyPhase.thinking => BuddyMood.thinking,
+    BuddyPhase.answering => BuddyMood.talking,
+  };
 
   static String _bubbleTextFor(BuddyState buddyState) => switch (buddyState.phase) {
-        BuddyPhase.listening => buddyState.heardTranscript,
-        BuddyPhase.answering || BuddyPhase.thinking => buddyState.answer,
-        _ => buddyState.answer.isNotEmpty ? buddyState.answer : buddyState.characterLine,
-      };
+    BuddyPhase.listening => buddyState.heardTranscript,
+    BuddyPhase.answering || BuddyPhase.thinking => buddyState.answer,
+    _ => buddyState.answer.isNotEmpty ? buddyState.answer : buddyState.characterLine,
+  };
 
   Future<void> _openParentsZone() async {
     await ref.read(buddyProvider.notifier).onPaused();
