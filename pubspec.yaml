@@ -1,7 +1,7 @@
-name: ensename_el_mundo
-description: "Enséñame el Mundo: un amigo curioso que mira, escucha y explica el mundo a peques de 4 a 8 años. IA 100 % en el dispositivo."
+name: co_mundo
+description: "Co-Mundo: app móvil para niños que explica en voz alta lo que fotografían, con IA ejecutada íntegramente en el dispositivo."
 publish_to: 'none'
-version: 3.0.0+4
+version: 0.1.0+1
 
 environment:
   sdk: ^3.13.5
@@ -10,21 +10,20 @@ dependencies:
   flutter:
     sdk: flutter
 
-  # IA en el dispositivo: núcleo + motor (.litertlm) + voz (Whisper)
+  # IA en el dispositivo: núcleo + motor para modelos .litertlm (Gemma 4 E2B).
   flutter_edge_ai: 2.1.3
   flutter_edge_ai_litertlm: 1.11.3
-  flutter_edge_ai_speech: 0.5.4
 
-  # Voz
+  # Voz: síntesis y reconocimiento en el dispositivo.
   flutter_tts: ^4.2.5
-  speech_to_text: ^7.5.0 # fallback si el audio directo al modelo falla
+  speech_to_text: ^7.5.0
 
-  # Cámara, micrófono y permisos
+  # Cámara, micrófono y permisos.
   camera: ^0.12.1
   record: ^7.1.2
   permission_handler: ^12.0.3
 
-  # Estado, red, almacenamiento y sonidos
+  # Estado, red, almacenamiento y sonidos.
   flutter_riverpod: ^3.4.3
   connectivity_plus: ^7.3.2
   path_provider: ^2.1.6

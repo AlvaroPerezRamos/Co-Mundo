@@ -9,15 +9,18 @@ build/
 
 # IDE
 .idea/
-.vscode/
 *.iml
 *.ipr
 *.iws
 
+# Configuración local de VS Code (se comparte solo launch.json)
+.vscode/*
+!.vscode/launch.json
+
 # Sistema
 .DS_Store
 
-# Artefactos compilados: el APK se publica como Release, no en el repo
+# Artefactos compilados: el APK se publica como Release, no en el repositorio
 dist/
 *.apk
 *.aab
