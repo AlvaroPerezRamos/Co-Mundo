@@ -1,0 +1,27 @@
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+
+# Sistema
+.DS_Store
+
+# Artefactos compilados: el APK se publica como Release, no en el repo
+dist/
+*.apk
+*.aab
+
+# Modelos descargados (pesan GB)
+*.litertlm
+*.tflite
