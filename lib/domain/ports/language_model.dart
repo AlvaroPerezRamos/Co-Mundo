@@ -1,0 +1,77 @@
+/// Contrato del modelo de lenguaje y visión que se ejecuta en el dispositivo.
+library;
+
+import 'dart:typed_data';
+
+/// Se lanza cuando el adulto cancela la descarga del modelo.
+final class ModelDownloadCancelledException implements Exception {
+  /// Crea la excepción.
+  const ModelDownloadCancelledException();
+
+  @override
+  String toString() => 'Descarga del modelo cancelada';
+}
+
+/// Consulta que se envía al modelo en un turno de conversación.
+final class ModelQuery {
+  /// Crea una consulta.
+  const ModelQuery({required this.text, this.imageBytes, this.audioWavBytes});
+
+  /// Texto del turno (la pregunta, o la instrucción que acompaña al audio).
+  final String text;
+
+  /// Imagen que se adjunta al turno, si hay que enviarla.
+  final Uint8List? imageBytes;
+
+  /// Audio WAV de 16 kHz mono con la pregunta, si llega por voz.
+  final Uint8List? audioWavBytes;
+}
+
+/// Modelo multimodal que se ejecuta en el dispositivo.
+///
+/// La app solo depende de este contrato. La implementación concreta
+/// (`GemmaLanguageModel`) es la única que conoce la librería de inferencia, de
+/// modo que cambiar de librería o de modelo no afecta al resto del código.
+abstract interface class LanguageModel {
+  /// Descripción legible del modelo y del motor activo (para el diagnóstico).
+  String get description;
+
+  /// Indica si hay una conversación abierta en el motor.
+  bool get hasConversation;
+
+  /// Tokens ocupados en la conversación actual, si el motor lo informa.
+  int? get usedContextTokens;
+
+  /// Indica si el modelo ya está descargado e instalado.
+  Future<bool> isInstalled();
+
+  /// Descarga e instala el modelo, informando del progreso entre 0 y 100.
+  ///
+  /// Lanza [ModelDownloadCancelledException] si se llama a [cancelDownload].
+  Future<void> download({required void Function(int percent) onProgress});
+
+  /// Cancela la descarga en curso, si la hay.
+  void cancelDownload();
+
+  /// Carga el modelo en memoria. No hace nada si ya está cargado.
+  Future<void> load();
+
+  /// Abre una conversación nueva con la [systemInstruction] indicada y cierra
+  /// la anterior, si la había.
+  Future<void> startConversation(String systemInstruction);
+
+  /// Cierra la conversación actual.
+  Future<void> endConversation();
+
+  /// Envía un turno a la conversación abierta y devuelve la respuesta token a token.
+  Stream<String> ask(ModelQuery query);
+
+  /// Interrumpe la generación en curso.
+  ///
+  /// Tras interrumpir, el motor puede olvidar las imágenes de la conversación:
+  /// quien llame debe volver a enviar la foto en el siguiente turno.
+  Future<void> stopGeneration();
+
+  /// Borra el modelo del dispositivo.
+  Future<void> uninstall();
+}
