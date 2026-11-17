@@ -14,7 +14,7 @@ val keystoreProperties = Properties().apply {
 }
 
 android {
-    namespace = "com.ensenameelmundo.app"
+    namespace = "es.ull.comundo"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -24,7 +24,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.ensenameelmundo.app"
+        applicationId = "es.ull.comundo"
         // LiteRT-LM (.litertlm) necesita API 30: en 29 la librería nativa no carga.
         minSdk = 30
         targetSdk = flutter.targetSdkVersion
