@@ -1,0 +1,40 @@
+import 'package:co_mundo/core/text/answer_chunker.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Pasa [answer] al troceador palabra a palabra, como haría el modelo.
+List<String> chunkWordByWord(AnswerChunker chunker, String answer) => [
+  for (final word in answer.split(' ')) ...chunker.add('$word '),
+  ...chunker.close(),
+];
+
+void main() {
+  group('AnswerChunker', () {
+    test('entrega el primer fragmento antes de terminar la frase', () {
+      final chunker = AnswerChunker();
+      final firstChunks = <String>[];
+      for (final word in 'Es una farola muy alta que da luz por la noche en la calle'.split(' ')) {
+        firstChunks.addAll(chunker.add('$word '));
+        if (firstChunks.isNotEmpty) break;
+      }
+      expect(firstChunks, isNotEmpty);
+      expect(firstChunks.first.split(' ').length, lessThanOrEqualTo(6));
+    });
+
+    test('corta por frases y conserva todo el texto seguro', () {
+      final chunker = AnswerChunker();
+      final chunks = chunkWordByWord(chunker, 'Es un semáforo. Sirve para cruzar la calle.');
+      expect(chunks.join(' '), 'Es un semáforo. Sirve para cruzar la calle.');
+      expect(chunker.visibleText, 'Es un semáforo. Sirve para cruzar la calle.');
+      expect(chunker.blockedSentences, isEmpty);
+    });
+
+    test('omite la frase insegura y deja pasar el resto', () {
+      final chunker = AnswerChunker();
+      final chunks = chunkWordByWord(chunker, 'Es un cuchillo. ¿Te gustaría tocarlo? Avisa a un adulto.');
+      final spokenText = chunks.join(' ');
+      expect(spokenText, isNot(contains('tocarlo')));
+      expect(spokenText, contains('Avisa a un adulto.'));
+      expect(chunker.blockedSentences, hasLength(1));
+    });
+  });
+}

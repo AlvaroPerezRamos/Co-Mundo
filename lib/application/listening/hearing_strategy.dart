@@ -1,0 +1,162 @@
+/// Estrategias para obtener la pregunta del niño mientras pulsa la oreja.
+library;
+
+import '../../core/config/interaction_timings.dart';
+import '../../domain/models/child_question.dart';
+import '../../domain/ports/speech_recognizer.dart';
+import '../../domain/ports/voice_recorder.dart';
+
+/// Preferencia del adulto sobre cómo llega la pregunta al modelo.
+enum HearingPreference {
+  /// Reconocedor del móvil si está disponible; si no, audio al modelo.
+  automatic,
+
+  /// Enviar siempre el audio al modelo.
+  alwaysAudio,
+}
+
+/// Lo que se ha obtenido al soltar la oreja.
+sealed class HearingResult {
+  /// Constructor base de los resultados.
+  const HearingResult();
+}
+
+/// Hay una pregunta lista para enviar.
+final class QuestionHeard extends HearingResult {
+  /// Crea el resultado con la [question] y, si la hay, su [transcript].
+  const QuestionHeard({required this.question, this.transcript = ''});
+
+  /// Pregunta para el servicio de conversación.
+  final ChildQuestion question;
+
+  /// Texto reconocido, si la estrategia transcribe.
+  final String transcript;
+}
+
+/// No se ha entendido nada.
+final class NothingHeard extends HearingResult {
+  /// Crea el resultado vacío.
+  const NothingHeard();
+}
+
+/// La pulsación ha sido demasiado corta para ser una pregunta.
+final class PressTooShort extends HearingResult {
+  /// Crea el resultado.
+  const PressTooShort();
+}
+
+/// Forma de escuchar al niño mientras mantiene pulsada la oreja.
+///
+/// Es un patrón Strategy: el controlador no sabe si se transcribe o se graba.
+abstract interface class HearingStrategy {
+  /// Nombre de la estrategia (para el diagnóstico).
+  String get methodName;
+
+  /// Indica si la estrategia muestra la transcripción mientras se habla.
+  bool get producesLiveTranscript;
+
+  /// Empieza a escuchar. Devuelve `false` si no se pudo.
+  Future<bool> start({required String localeTag, required void Function(String partialTranscript) onPartialTranscript});
+
+  /// Deja de escuchar y devuelve lo obtenido.
+  Future<HearingResult> finish();
+
+  /// Cancela la escucha y descarta lo obtenido.
+  Future<void> cancel();
+}
+
+/// Transcribe con el reconocedor de voz del móvil y envía texto al modelo.
+///
+/// Es la opción más rápida: el texto está listo al soltar la oreja.
+final class OnDeviceTranscriptionHearing implements HearingStrategy {
+  /// Crea la estrategia sobre [speechRecognizer].
+  OnDeviceTranscriptionHearing(this._speechRecognizer);
+
+  final SpeechRecognizer _speechRecognizer;
+
+  @override
+  String get methodName => 'reconocedor local';
+
+  @override
+  bool get producesLiveTranscript => true;
+
+  @override
+  Future<bool> start({
+    required String localeTag,
+    required void Function(String partialTranscript) onPartialTranscript,
+  }) => _speechRecognizer.startHeldListening(localeTag: localeTag, onPartialTranscript: onPartialTranscript);
+
+  @override
+  Future<HearingResult> finish() async {
+    final transcript = (await _speechRecognizer.stopHeldListening()).trim();
+    if (transcript.isEmpty) return const NothingHeard();
+    return QuestionHeard(question: TextQuestion(transcript), transcript: transcript);
+  }
+
+  @override
+  Future<void> cancel() => _speechRecognizer.cancel();
+}
+
+/// Graba la voz y envía el audio directamente al modelo.
+///
+/// Se usa cuando el móvil no tiene reconocedor local para el idioma.
+final class DirectAudioHearing implements HearingStrategy {
+  /// Crea la estrategia sobre [voiceRecorder].
+  DirectAudioHearing(this._voiceRecorder);
+
+  final VoiceRecorder _voiceRecorder;
+
+  @override
+  String get methodName => 'audio al modelo';
+
+  @override
+  bool get producesLiveTranscript => false;
+
+  @override
+  Future<bool> start({
+    required String localeTag,
+    required void Function(String partialTranscript) onPartialTranscript,
+  }) async {
+    await _voiceRecorder.start();
+    return true;
+  }
+
+  @override
+  Future<HearingResult> finish() async {
+    final recording = await _voiceRecorder.stop();
+    if (recording == null) return const NothingHeard();
+    if (recording.duration < InteractionTimings.minimumQuestionLength) return const PressTooShort();
+    return QuestionHeard(question: AudioQuestion(recording.wavBytes));
+  }
+
+  @override
+  Future<void> cancel() => _voiceRecorder.cancel();
+}
+
+/// Elige la estrategia de escucha según la preferencia y el dispositivo.
+class HearingStrategySelector {
+  /// Crea el selector con las dos estrategias posibles.
+  HearingStrategySelector({required SpeechRecognizer speechRecognizer, required VoiceRecorder voiceRecorder})
+    : _speechRecognizer = speechRecognizer,
+      _transcriptionHearing = OnDeviceTranscriptionHearing(speechRecognizer),
+      _audioHearing = DirectAudioHearing(voiceRecorder);
+
+  final SpeechRecognizer _speechRecognizer;
+  final HearingStrategy _transcriptionHearing;
+  final HearingStrategy _audioHearing;
+  bool _onDeviceRecognitionFailed = false;
+
+  /// Devuelve la estrategia que corresponde a [preference] para [localeTag].
+  Future<HearingStrategy> select({required String localeTag, required HearingPreference preference}) async {
+    if (preference == HearingPreference.alwaysAudio || _onDeviceRecognitionFailed) return _audioHearing;
+    final onDeviceAvailable = await _speechRecognizer.isOnDeviceAvailable(localeTag);
+    return onDeviceAvailable ? _transcriptionHearing : _audioHearing;
+  }
+
+  /// Registra que el reconocedor local ha fallado en uso real: durante el
+  /// resto de la sesión se enviará el audio al modelo.
+  void reportOnDeviceRecognitionFailure() => _onDeviceRecognitionFailed = true;
+
+  /// Vuelve a dar una oportunidad al reconocedor local (sesión nueva).
+  void resetSession() => _onDeviceRecognitionFailed = false;
+}

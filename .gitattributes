@@ -1,0 +1,12 @@
+# Todo el texto se guarda en el repositorio con saltos de línea LF.
+* text=auto eol=lf
+# Scripts de Windows con CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+# Binarios.
+*.png binary
+*.jpg binary
+*.ttf binary
+*.wav binary
+*.mp3 binary
+*.jar binary

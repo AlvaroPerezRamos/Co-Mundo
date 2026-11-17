@@ -1,73 +1,87 @@
+/// Preferencias que el adulto ajusta en la zona de padres.
+library;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../application/listening/hearing_strategy.dart';
+import '../core/language/app_language.dart';
 import 'providers.dart';
 
-/// Cómo llega la pregunta del niño al modelo.
-enum HearingMode {
-  /// El audio WAV va directo a Gemma (lo preferido).
-  direct,
-
-  /// Respaldo: speech_to_text transcribe y se envía texto.
-  transcribe,
-}
-
-class Settings {
-  const Settings({
+/// Preferencias de la app.
+final class AppSettings {
+  /// Crea unas preferencias. Los valores por defecto son los de la primera ejecución.
+  const AppSettings({
     this.speechRate = 0.45,
-    this.lang = 'es-ES',
+    this.language = AppLanguage.spanishSpain,
     this.saveMemories = false,
     this.handsFree = true,
-    this.hearing = HearingMode.direct,
+    this.hearingPreference = HearingPreference.automatic,
   });
 
+  /// Velocidad de la voz (0,25 lenta – 0,7 rápida).
   final double speechRate;
-  final String lang;
-  final bool saveMemories;
-  final bool handsFree; // escuchar "saca la foto" sin tocar nada
-  final HearingMode hearing;
 
-  Settings copyWith({
+  /// Idioma de la conversación.
+  final AppLanguage language;
+
+  /// Si se guardan las fotos y conversaciones en el móvil.
+  final bool saveMemories;
+
+  /// Si tras cada respuesta se escucha la orden «saca la foto».
+  final bool handsFree;
+
+  /// Cómo llega la pregunta al modelo.
+  final HearingPreference hearingPreference;
+
+  /// Copia con los campos indicados cambiados.
+  AppSettings copyWith({
     double? speechRate,
-    String? lang,
+    AppLanguage? language,
     bool? saveMemories,
     bool? handsFree,
-    HearingMode? hearing,
-  }) =>
-      Settings(
-        speechRate: speechRate ?? this.speechRate,
-        lang: lang ?? this.lang,
-        saveMemories: saveMemories ?? this.saveMemories,
-        handsFree: handsFree ?? this.handsFree,
-        hearing: hearing ?? this.hearing,
-      );
+    HearingPreference? hearingPreference,
+  }) => AppSettings(
+    speechRate: speechRate ?? this.speechRate,
+    language: language ?? this.language,
+    saveMemories: saveMemories ?? this.saveMemories,
+    handsFree: handsFree ?? this.handsFree,
+    hearingPreference: hearingPreference ?? this.hearingPreference,
+  );
 }
 
-class SettingsController extends Notifier<Settings> {
+/// Carga y guarda las preferencias en `SharedPreferences`.
+class SettingsController extends Notifier<AppSettings> {
+  static const String _speechRateKey = 'co_mundo.speech_rate';
+  static const String _languageKey = 'co_mundo.language';
+  static const String _saveMemoriesKey = 'co_mundo.save_memories';
+  static const String _handsFreeKey = 'co_mundo.hands_free';
+  static const String _hearingPreferenceKey = 'co_mundo.hearing_preference';
+
   @override
-  Settings build() {
-    final p = ref.read(sharedPrefsProvider);
-    return Settings(
-      speechRate: p.getDouble('speechRate') ?? 0.45,
-      lang: p.getString('lang') ?? 'es-ES',
-      saveMemories: p.getBool('saveMemories') ?? false,
-      handsFree: p.getBool('handsFree') ?? true,
-      hearing: HearingMode.values.byName(p.getString('hearing') ?? HearingMode.direct.name),
+  AppSettings build() {
+    final preferences = ref.read(sharedPreferencesProvider);
+    const defaults = AppSettings();
+    final storedHearingPreference = preferences.getString(_hearingPreferenceKey);
+    return AppSettings(
+      speechRate: preferences.getDouble(_speechRateKey) ?? defaults.speechRate,
+      language: AppLanguage.fromLocaleTag(preferences.getString(_languageKey)),
+      saveMemories: preferences.getBool(_saveMemoriesKey) ?? defaults.saveMemories,
+      handsFree: preferences.getBool(_handsFreeKey) ?? defaults.handsFree,
+      hearingPreference: HearingPreference.values.asNameMap()[storedHearingPreference] ?? defaults.hearingPreference,
     );
   }
 
-  void _persist() {
-    final p = ref.read(sharedPrefsProvider);
-    p.setDouble('speechRate', state.speechRate);
-    p.setString('lang', state.lang);
-    p.setBool('saveMemories', state.saveMemories);
-    p.setBool('handsFree', state.handsFree);
-    p.setString('hearing', state.hearing.name);
-  }
-
-  void update(Settings Function(Settings s) change) {
+  /// Aplica [change] a las preferencias actuales y las guarda.
+  Future<void> update(AppSettings Function(AppSettings current) change) async {
     state = change(state);
-    _persist();
+    final preferences = ref.read(sharedPreferencesProvider);
+    await preferences.setDouble(_speechRateKey, state.speechRate);
+    await preferences.setString(_languageKey, state.language.localeTag);
+    await preferences.setBool(_saveMemoriesKey, state.saveMemories);
+    await preferences.setBool(_handsFreeKey, state.handsFree);
+    await preferences.setString(_hearingPreferenceKey, state.hearingPreference.name);
   }
 }
 
-final settingsProvider = NotifierProvider<SettingsController, Settings>(SettingsController.new);
+/// Preferencias de la app.
+final settingsProvider = NotifierProvider<SettingsController, AppSettings>(SettingsController.new);

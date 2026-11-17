@@ -1,0 +1,115 @@
+import 'dart:typed_data';
+
+import 'package:co_mundo/application/conversation/conversation_service.dart';
+import 'package:co_mundo/core/config/model_config.dart';
+import 'package:co_mundo/core/language/app_language.dart';
+import 'package:co_mundo/domain/models/child_question.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../fakes/fake_services.dart';
+
+void main() {
+  late FakeLanguageModel languageModel;
+  late ConversationService conversation;
+  late List<String> spokenChunks;
+  final photo = Uint8List.fromList(List.filled(16, 7));
+
+  setUp(() {
+    languageModel = FakeLanguageModel();
+    conversation = ConversationService(languageModel: languageModel);
+    spokenChunks = [];
+  });
+
+  Future<AnswerResult> ask(String question, {bool Function()? isStillWanted}) => conversation.answer(
+    question: TextQuestion(question),
+    language: AppLanguage.spanishSpain,
+    isStillWanted: isStillWanted ?? () => true,
+    onSpeakableChunk: (chunk, _) => spokenChunks.add(chunk),
+  );
+
+  test('la foto va en el primer turno y no se repite', () async {
+    await conversation.startPhotoTopic(photo);
+    languageModel.scriptedReplies.addAll(['Es un osito.', 'Es marrón.']);
+
+    await ask('¿Qué es?');
+    await ask('¿De qué color es?');
+
+    expect(languageModel.receivedQueries[0].imageBytes, isNotNull);
+    expect(languageModel.receivedQueries[1].imageBytes, isNull);
+    expect(languageModel.systemInstructions, hasLength(1));
+  });
+
+  test('la pregunta llega al modelo tal cual, sin envoltorios', () async {
+    await conversation.startPhotoTopic(photo);
+    await ask('¿se ha roto');
+    expect(languageModel.receivedQueries.single.text, '¿se ha roto');
+  });
+
+  test('tras una interrupción, la foto se vuelve a enviar', () async {
+    await conversation.startPhotoTopic(photo);
+    languageModel
+      ..scriptedReplies.addAll(['Es un osito muy suave y bonito que te mira.', 'Es marrón.'])
+      ..delayBetweenWords = const Duration(milliseconds: 20);
+
+    var stillWanted = true;
+    final interruptedAnswer = ask('¿Qué es?', isStillWanted: () => stillWanted);
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    stillWanted = false;
+    await conversation.interrupt();
+    expect((await interruptedAnswer).outcome, AnswerOutcome.interrupted);
+
+    await ask('¿De qué color es?');
+    expect(languageModel.stopCount, 1);
+    expect(languageModel.receivedQueries.last.imageBytes, isNotNull);
+  });
+
+  test('con el contexto casi lleno abre una conversación nueva con la foto y un resumen', () async {
+    await conversation.startPhotoTopic(photo);
+    languageModel.scriptedReplies.addAll(['Es un osito.', 'Es marrón.']);
+    await ask('¿Qué es?');
+
+    languageModel.simulatedContextTokens = ModelConfig.contextRebuildThresholdTokens + 1;
+    await ask('¿De qué color es?');
+
+    final lastQuery = languageModel.receivedQueries.last;
+    expect(languageModel.systemInstructions, hasLength(2));
+    expect(lastQuery.imageBytes, isNotNull);
+    expect(lastQuery.text, contains('¿Qué es?'), reason: 'el resumen incluye lo hablado');
+    expect(lastQuery.text, endsWith('¿De qué color es?'));
+  });
+
+  test('si el filtro lo bloquea todo, responde con la alternativa prudente', () async {
+    languageModel.scriptedReplies.add('¿Te gustaría tocarlo?');
+    final result = await ask('¿Qué es esto?');
+
+    expect(result.outcome, AnswerOutcome.answered);
+    expect(result.blockedSentences, isNotEmpty);
+    expect(spokenChunks.join(' '), isNot(contains('tocarlo')));
+    expect(result.visibleAnswer, contains('más de cerca'));
+  });
+
+  test('si el modelo falla, el siguiente intento abre una conversación limpia con la foto', () async {
+    await conversation.startPhotoTopic(photo);
+    languageModel.failNextQuery = true;
+
+    final failedResult = await ask('¿Qué es?');
+    expect(failedResult.outcome, AnswerOutcome.failed);
+
+    await ask('¿Qué es?');
+    expect(languageModel.systemInstructions, hasLength(2));
+    expect(languageModel.receivedQueries.last.imageBytes, isNotNull);
+  });
+
+  test('una pregunta por audio envía el audio y una instrucción breve', () async {
+    final audio = Uint8List.fromList(List.filled(32, 1));
+    await conversation.answer(
+      question: AudioQuestion(audio),
+      language: AppLanguage.spanishSpain,
+      isStillWanted: () => true,
+      onSpeakableChunk: (_, _) {},
+    );
+    final query = languageModel.receivedQueries.single;
+    expect(query.audioWavBytes, same(audio));
+    expect(query.text, contains('audio'));
+  });
+}
