@@ -28,3 +28,22 @@ dist/
 # Modelos descargados (pesan GB)
 *.litertlm
 *.tflite
+
+# Archivos de configuración de Android Studio
+local.properties
+
+# Archivos de configuración de Xcode
+*.xcworkspace
+
+# Archivos de configuración de CocoaPods
+Pods/
+
+# Archivos de configuración de Flutter
+.flutter-plugins
+
+# Archivos de configuración de Firebase
+google-services.json
+
+# Capturas de pantalla de `flutter screenshot` en la raíz del proyecto
+# (solo en la raíz, para no ignorar las imágenes de assets/)
+/flutter_*.png
