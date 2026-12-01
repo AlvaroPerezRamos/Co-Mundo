@@ -39,6 +39,7 @@ void main() {
         photoCameraProvider.overrideWithValue(FakePhotoCamera()),
         soundEffectsProvider.overrideWithValue(FakeSoundEffects()),
         memoryRepositoryProvider.overrideWithValue(FakeMemoryRepository()),
+        faceDetectorProvider.overrideWithValue(FakeFaceDetector()),
       ],
     );
     // El personaje nace en `waking` y en esa fase ignora la oreja y el ojo.

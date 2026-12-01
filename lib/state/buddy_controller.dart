@@ -13,7 +13,9 @@ import '../application/diagnostics/turn_trace.dart';
 import '../application/listening/hearing_strategy.dart';
 import '../application/listening/photo_command_listener.dart';
 import '../application/media/photo_preparer.dart';
+import '../application/media/photo_privacy_filter.dart';
 import '../core/config/interaction_timings.dart';
+import '../core/config/model_config.dart';
 import '../core/language/character_phrases.dart';
 import '../domain/models/child_question.dart';
 import '../domain/models/engine_settings.dart';
@@ -49,6 +51,7 @@ class BuddyController extends Notifier<BuddyState> {
   late MemoryRepository _memoryRepository;
   late HearingStrategySelector _hearingSelector;
   late PhotoCommandListener _photoCommandListener;
+  late PhotoPrivacyFilter _photoPrivacyFilter;
 
   final math.Random _random = math.Random();
   int _currentActionId = 0;
@@ -72,6 +75,7 @@ class BuddyController extends Notifier<BuddyState> {
     _memoryRepository = ref.read(memoryRepositoryProvider);
     _hearingSelector = ref.read(hearingStrategySelectorProvider);
     _photoCommandListener = ref.read(photoCommandListenerProvider);
+    _photoPrivacyFilter = ref.read(photoPrivacyFilterProvider);
 
     ref.listen(settingsProvider, _handleSettingsChanged);
     ref.onDispose(() {
@@ -153,18 +157,19 @@ class BuddyController extends Notifier<BuddyState> {
       final photoBytes = await _photoCamera.takePhoto();
       unawaited(_soundEffects.playShutter());
       unawaited(HapticFeedback.heavyImpact());
-      state = state.copyWith(
-        flashCount: state.flashCount + 1,
-        photo: () => photoBytes,
-        answer: '',
-        heardTranscript: '',
-      );
+      state = state.copyWith(flashCount: state.flashCount + 1, answer: '', heardTranscript: '');
       await Future<void>.delayed(InteractionTimings.afterShutter);
       await _photoCamera.close();
 
-      final photoForModel = await PhotoPreparer.prepareForModel(photoBytes);
-      await _conversation.startPhotoTopic(photoForModel);
+      // La foto original se descarta aquí: a partir de este punto solo existe
+      // la versión recortada y con las caras pixeladas, que es la que ve el
+      // modelo, se muestra en pantalla y se guarda en los recuerdos.
+      final preparedPhoto = await PhotoPreparer.prepareForModel(photoBytes);
+      final privatePhoto = await _photoPrivacyFilter.protect(preparedPhoto, sidePixels: ModelConfig.imageSidePixels);
+      state = state.copyWith(photo: () => privatePhoto.pngBytes);
+      await _conversation.startPhotoTopic(privatePhoto.pngBytes);
       trace
+        ..facesHidden = privatePhoto.detectionFailed ? 'error del detector' : '${privatePhoto.hiddenFaces}'
         ..totalMilliseconds = trace.elapsedMilliseconds
         ..outcome = 'correcto';
       _diagnostics.refresh();

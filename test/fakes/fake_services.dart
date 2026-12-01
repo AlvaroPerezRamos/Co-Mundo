@@ -6,8 +6,10 @@ library;
 
 import 'package:co_mundo/domain/models/conversation_turn.dart';
 import 'package:co_mundo/domain/models/engine_settings.dart';
+import 'package:co_mundo/domain/models/face_region.dart';
 import 'package:co_mundo/domain/models/permission_outcome.dart';
 import 'package:co_mundo/domain/models/recorded_audio.dart';
+import 'package:co_mundo/domain/ports/face_detector.dart';
 import 'package:co_mundo/domain/ports/language_model.dart';
 import 'package:co_mundo/domain/ports/memory_repository.dart';
 import 'package:co_mundo/domain/ports/photo_camera.dart';
@@ -308,4 +310,22 @@ class FakeMemoryRepository implements MemoryRepository {
 
   @override
   Future<void> clear() async => savedTurns.clear();
+}
+
+/// Detector de caras simulado: devuelve las caras indicadas.
+class FakeFaceDetector implements FaceDetector {
+  /// Caras que «encontrará» en la siguiente foto.
+  List<FaceRegion> facesToReport = const [];
+
+  /// Si es `true`, la detección falla.
+  bool failDetection = false;
+
+  @override
+  Future<List<FaceRegion>> detectFaces(Uint8List pngBytes, {required int width, required int height}) async {
+    if (failDetection) throw Exception('Fallo simulado del detector');
+    return facesToReport;
+  }
+
+  @override
+  Future<void> dispose() async {}
 }

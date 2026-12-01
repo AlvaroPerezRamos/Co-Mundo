@@ -38,6 +38,9 @@ class TurnTrace {
   /// tiempos entre CPU y GPU.
   String engine = '';
 
+  /// En los turnos de foto: cuántas caras se pixelaron, o el fallo del detector.
+  String facesHidden = '';
+
   /// Momento en que empezó el turno (el niño suelta la oreja o pulsa el ojo).
   final DateTime startedAt = DateTime.now();
 

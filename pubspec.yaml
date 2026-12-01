@@ -23,6 +23,9 @@ dependencies:
 
   # Cámara, micrófono y permisos.
   camera: ^0.12.1
+
+  # Detección de caras en el dispositivo (ML Kit, modelos de MediaPipe), para pixelarlas.
+  google_mlkit_face_detection: ^0.13.1
   record: ^7.1.2
   permission_handler: ^12.0.3
 

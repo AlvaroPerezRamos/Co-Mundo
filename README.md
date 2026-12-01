@@ -102,6 +102,7 @@ El código sigue una arquitectura en capas con inversión de dependencias. Las c
 | Strategy | `HearingStrategy` (`OnDeviceTranscriptionHearing`, `DirectAudioHearing`) | Elegir cómo escuchar sin condicionales repartidos |
 | Facade | `ConversationService` | Ocultar foto, contexto, filtro y troceado tras `answer` y `preparePhoto` |
 | Observer | `ValueListenable`, `Notifier`, `ref.listen` | Animar la boca y la oreja y reaccionar a los ajustes |
+| Pipeline de visión | `PhotoPreparer` → `PhotoPrivacyFilter` (`FaceDetector` + `FacePixelator`) | Encadenar recorte y anonimización antes de que la foto se use |
 | Token de cancelación | Identificador de acción en `BuddyController` | Descartar operaciones obsoletas tras una interrupción |
 
 ### Decisiones sobre el modelo
@@ -133,7 +134,7 @@ lib/
 ├── application/
 │   ├── conversation/                   # ConversationService
 │   ├── listening/                      # Estrategias de escucha y orden «saca la foto»
-│   ├── media/photo_preparer.dart       # Recorte de la foto para el modelo
+│   ├── media/                          # Recorte de la foto y pixelado de caras
 │   └── diagnostics/turn_trace.dart     # Traza de cada turno
 ├── infrastructure/                     # Implementaciones con plugins
 ├── state/                              # Controladores Riverpod y raíz de composición
@@ -215,6 +216,7 @@ Si el proyecto está en una ruta con caracteres no ASCII (por ejemplo, «ñ»), 
 
 - Inferencia, síntesis y reconocimiento de voz se hacen en el dispositivo. Internet solo se usa para descargar el modelo.
 - El reconocimiento de voz se usa solo si es local. `speech_to_text`, sin reconocedor local, recurriría al del sistema, que puede enviar la voz a un servidor; por eso ninguna escucha (ni la de la oreja ni la de «saca la foto») empieza si el idioma no tiene reconocedor local. En ese caso, el audio va directamente al modelo, también en el dispositivo.
+- **Caras pixeladas:** nada más hacer la foto, un detector de caras (ML Kit, con modelos de MediaPipe, sin conexión) localiza las caras y las pixela. La foto original se descarta: solo la versión pixelada llega al modelo, a la pantalla y a los recuerdos. Es una protección más, no una garantía, porque el detector puede no ver caras de perfil, muy pequeñas o tapadas. El diagnóstico indica cuántas caras se ocultaron en cada foto.
 - Fotos y audios se mantienen en memoria; los ficheros temporales se borran al momento y se purgan al arrancar.
 - La conversación se olvida si la app pasa más de 2 minutos en segundo plano.
 - «Guardar recuerdos» está desactivado por defecto y, si se activa, los datos quedan en el almacenamiento privado de la app, fuera de las copias de seguridad.

@@ -258,6 +258,8 @@ class _TraceTile extends StatelessWidget {
         expandedCrossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _KeyValueRow(label: 'Motor', value: trace.engine.isEmpty ? '–' : trace.engine),
+          if (trace.kind == TurnKind.photo)
+            _KeyValueRow(label: 'Caras ocultas', value: trace.facesHidden.isEmpty ? '–' : trace.facesHidden),
           _KeyValueRow(label: 'Oído por', value: trace.hearingMethod),
           _KeyValueRow(label: 'Texto listo', value: TurnTrace.formatSeconds(trace.transcriptMilliseconds)),
           _KeyValueRow(label: 'Espera a la foto', value: TurnTrace.formatSeconds(trace.photoWaitMilliseconds)),

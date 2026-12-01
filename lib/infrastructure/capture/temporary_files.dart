@@ -11,6 +11,9 @@ abstract final class TemporaryFiles {
   /// Prefijo de los ficheros de grabación que crea la app.
   static const String recordingPrefix = 'pregunta_';
 
+  /// Prefijo de las copias de la foto que se crean para detectar caras.
+  static const String faceDetectionPrefix = 'caras_';
+
   /// Borra [path] sin lanzar errores si ya no existe.
   static Future<void> deleteQuietly(String path) async {
     try {
@@ -28,7 +31,10 @@ abstract final class TemporaryFiles {
         if (entity is! File) continue;
         final fileName = entity.uri.pathSegments.isEmpty ? '' : entity.uri.pathSegments.last;
         final isCapture =
-            fileName.startsWith(recordingPrefix) || fileName.startsWith('CAP') || fileName.endsWith('.jpg');
+            fileName.startsWith(recordingPrefix) ||
+            fileName.startsWith(faceDetectionPrefix) ||
+            fileName.startsWith('CAP') ||
+            fileName.endsWith('.jpg');
         if (isCapture) await deleteQuietly(entity.path);
       }
     } on FileSystemException catch (error) {
