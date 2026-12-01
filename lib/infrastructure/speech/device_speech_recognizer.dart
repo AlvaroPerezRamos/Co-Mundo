@@ -34,12 +34,26 @@ class DeviceSpeechRecognizer implements SpeechRecognizer {
   /// Pausa antes de reabrir la escucha cuando el niño sigue pulsando.
   static const Duration _segmentRestartDelay = Duration(milliseconds: 60);
 
+  /// Errores del motor que solo significan «no se ha dicho nada»: no son fallos
+  /// del reconocedor y no impiden seguir escuchando mientras se pulsa la oreja.
+  static const Set<String> _silenceErrors = {'error_no_match', 'error_speech_timeout'};
+
   final SpeechToText _speechToText = SpeechToText();
   final ValueNotifier<int> _stoppedCount = ValueNotifier(0);
 
   bool _engineReady = false;
   bool? _onDeviceAvailable;
-  String _description = 'sin comprobar';
+  String _availabilityDescription = 'sin comprobar';
+
+  /// Último error real del motor (no de silencio), visible en el diagnóstico.
+  String? _lastFailure;
+
+  /// Indica si hay una escucha abierta cuyo final todavía no se ha procesado.
+  ///
+  /// El motor avisa del mismo final varias veces (`notListening`, `done` y, a
+  /// veces, un error). Sin esta marca, cada aviso cerraría un segmento y
+  /// reabriría la escucha otra vez, con dos escuchas a la vez.
+  bool _segmentActive = false;
 
   // Estado de la escucha mantenida: si el reconocedor corta por una pausa
   // mientras el dedo sigue en la oreja, se reabre y se concatenan los segmentos.
@@ -52,7 +66,8 @@ class DeviceSpeechRecognizer implements SpeechRecognizer {
   void Function(String partialTranscript)? _onPartialTranscript;
 
   @override
-  String get description => _description;
+  String get description =>
+      _lastFailure == null ? _availabilityDescription : '$_availabilityDescription · último error: $_lastFailure';
 
   @override
   bool get isListening => _speechToText.isListening;
@@ -79,12 +94,12 @@ class DeviceSpeechRecognizer implements SpeechRecognizer {
         // Pide al sistema el paquete de idioma; estará listo en próximas sesiones.
         unawaited(_onDeviceRecognitionChannel.invokeMethod<bool>('download', {'lang': localeTag}));
       }
-      _description =
+      _availabilityDescription =
           'reconocedor local: ${onDevice ? 'sí' : 'no'}'
           '${languageInstalled == null ? '' : ', idioma instalado: ${languageInstalled == true ? 'sí' : 'no'}'}';
       return _onDeviceAvailable = onDevice && languageInstalled != false;
     } on PlatformException catch (error) {
-      _description = 'reconocedor local: error ${error.message}';
+      _availabilityDescription = 'reconocedor local: error ${error.message}';
       return _onDeviceAvailable = false;
     }
   }
@@ -95,7 +110,10 @@ class DeviceSpeechRecognizer implements SpeechRecognizer {
       _engineReady = await _speechToText.initialize(
         onError: (error) {
           debugPrint('Reconocimiento de voz: ${error.errorMsg}');
-          _lastError = error.errorMsg;
+          if (!_silenceErrors.contains(error.errorMsg)) {
+            _lastError = error.errorMsg;
+            _lastFailure = error.errorMsg;
+          }
           _handleSegmentEnded();
         },
         onStatus: (status) {
@@ -112,6 +130,9 @@ class DeviceSpeechRecognizer implements SpeechRecognizer {
   }
 
   void _handleSegmentEnded() {
+    // Solo cuenta el primer aviso de cada final; los repetidos se ignoran.
+    if (!_segmentActive) return;
+    _segmentActive = false;
     _stoppedCount.value++;
     if (_currentSegment.trim().isNotEmpty) {
       _completedSegments.add(_currentSegment.trim());
@@ -129,6 +150,7 @@ class DeviceSpeechRecognizer implements SpeechRecognizer {
 
   Future<void> _listenHeldSegment() async {
     _segmentFinished = Completer<void>();
+    _segmentActive = true;
     try {
       await _speechToText.listen(
         onResult: (SpeechRecognitionResult result) {
@@ -145,7 +167,9 @@ class DeviceSpeechRecognizer implements SpeechRecognizer {
         ),
       );
     } on Exception catch (error) {
+      _segmentActive = false;
       _lastError = '$error';
+      _lastFailure = '$error';
       final segmentFinished = _segmentFinished;
       if (segmentFinished != null && !segmentFinished.isCompleted) segmentFinished.complete();
     }
@@ -155,6 +179,7 @@ class DeviceSpeechRecognizer implements SpeechRecognizer {
     _completedSegments.clear();
     _currentSegment = '';
     _lastError = null;
+    _lastFailure = null;
     _onPartialTranscript = onPartialTranscript;
   }
 
@@ -191,6 +216,7 @@ class DeviceSpeechRecognizer implements SpeechRecognizer {
     if (!await _ensureEngineReady()) return false;
     _resetTranscript(onPartialTranscript);
     _isHolding = false;
+    _segmentActive = true;
     try {
       await _speechToText.listen(
         onResult: (SpeechRecognitionResult result) => onPartialTranscript(result.recognizedWords),
@@ -205,6 +231,7 @@ class DeviceSpeechRecognizer implements SpeechRecognizer {
       );
       return true;
     } on Exception catch (error) {
+      _segmentActive = false;
       debugPrint('Escucha corta: $error');
       return false;
     }
@@ -214,6 +241,8 @@ class DeviceSpeechRecognizer implements SpeechRecognizer {
   Future<void> cancel() async {
     _isHolding = false;
     if (_engineReady && _speechToText.isListening) await _speechToText.cancel();
+    // Los avisos de final de una escucha cancelada no deben cerrar la siguiente.
+    _segmentActive = false;
   }
 
   @override
