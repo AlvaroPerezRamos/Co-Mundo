@@ -26,10 +26,16 @@ class DiagnosticsController extends Notifier<List<TurnTrace>> {
   /// Borra todas las trazas.
   void clear() => state = const [];
 
-  /// Medianas de los tiempos de los turnos de pregunta completados.
+  /// Medianas de los tiempos de los turnos de pregunta completados y del
+  /// procesado de las fotos.
   Map<String, String> latencySummary() {
     final completedQuestions = state
-        .where((trace) => trace.totalMilliseconds != null && trace.kind != TurnKind.photo)
+        .where(
+          (trace) => trace.totalMilliseconds != null && (trace.kind == TurnKind.voice || trace.kind == TurnKind.typed),
+        )
+        .toList();
+    final completedPhotoPreparations = state
+        .where((trace) => trace.totalMilliseconds != null && trace.kind == TurnKind.photoPreparation)
         .toList();
     String median(Iterable<int?> values) {
       final sortedValues = values.whereType<int>().toList()..sort();
@@ -44,6 +50,7 @@ class DiagnosticsController extends Notifier<List<TurnTrace>> {
       'Primer token (mediana)': median(completedQuestions.map((trace) => trace.firstTokenMilliseconds)),
       'Primera palabra (mediana)': median(completedQuestions.map((trace) => trace.firstAnswerSoundMilliseconds)),
       'Total (mediana)': median(completedQuestions.map((trace) => trace.totalMilliseconds)),
+      'Foto al modelo (mediana)': median(completedPhotoPreparations.map((trace) => trace.totalMilliseconds)),
     };
   }
 }

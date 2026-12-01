@@ -6,9 +6,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../application/diagnostics/turn_trace.dart';
 import '../../core/theme/app_theme.dart';
+import '../../domain/models/engine_settings.dart';
 import '../../state/buddy_controller.dart';
+import '../../state/buddy_state.dart';
 import '../../state/diagnostics_controller.dart';
 import '../../state/providers.dart';
+import '../../state/settings_controller.dart';
 
 /// Muestra el estado de los componentes y las trazas de los últimos turnos.
 ///
@@ -75,6 +78,8 @@ class _DiagnosticsScreenState extends ConsumerState<DiagnosticsScreen> {
             ],
           ),
           const SizedBox(height: 12),
+          _EngineCard(isReloading: buddyState.phase == BuddyPhase.waking),
+          const SizedBox(height: 12),
           _Card(
             children: [
               const Text('Probar con texto (mismo camino que la voz)', style: TextStyle(fontWeight: FontWeight.w800)),
@@ -113,6 +118,78 @@ class _DiagnosticsScreenState extends ConsumerState<DiagnosticsScreen> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Elección de dónde se ejecuta el modelo, para medir qué va mejor en el móvil.
+///
+/// Cada cambio recarga el modelo (unos segundos) y vuelve a enviarle la foto.
+/// Conviene borrar las trazas antes de medir otra combinación, para que las
+/// medianas no mezclen configuraciones.
+class _EngineCard extends ConsumerWidget {
+  const _EngineCard({required this.isReloading});
+
+  /// Si el modelo se está cargando ahora mismo.
+  final bool isReloading;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final engineSettings = ref.watch(settingsProvider.select((settings) => settings.engineSettings));
+    final settingsController = ref.read(settingsProvider.notifier);
+
+    void changeEngine(EngineSettings Function(EngineSettings current) change) {
+      if (isReloading) return;
+      settingsController.update((settings) => settings.copyWith(engineSettings: change(settings.engineSettings)));
+    }
+
+    SegmentedButton<ComputeUnit> unitSelector({
+      required ComputeUnit selected,
+      required void Function(ComputeUnit unit) onSelected,
+    }) => SegmentedButton<ComputeUnit>(
+      segments: [for (final unit in ComputeUnit.values) ButtonSegment(value: unit, label: Text(unit.label))],
+      selected: {selected},
+      onSelectionChanged: isReloading ? null : (selection) => onSelected(selection.single),
+    );
+
+    return _Card(
+      children: [
+        const Text('Motor del modelo', style: TextStyle(fontWeight: FontWeight.w800)),
+        const SizedBox(height: 4),
+        const Text(
+          'Cada cambio recarga el modelo y vuelve a enviarle la foto. '
+          'Borra las trazas antes de medir otra combinación.',
+          style: TextStyle(color: Colors.black54),
+        ),
+        const SizedBox(height: 12),
+        const Text('Texto'),
+        const SizedBox(height: 4),
+        unitSelector(
+          selected: engineSettings.textUnit,
+          onSelected: (unit) => changeEngine((current) => current.copyWith(textUnit: unit)),
+        ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Precisión completa (fp32)'),
+          subtitle: const Text('Solo GPU. Evita el texto corrupto en algunas GPU; carga más lento y usa más memoria.'),
+          value: engineSettings.fullPrecision,
+          onChanged: isReloading || engineSettings.textUnit != ComputeUnit.gpu
+              ? null
+              : (enabled) => changeEngine((current) => current.copyWith(fullPrecision: enabled)),
+        ),
+        const Text('Foto'),
+        const SizedBox(height: 4),
+        unitSelector(
+          selected: engineSettings.visionUnit,
+          onSelected: (unit) => changeEngine((current) => current.copyWith(visionUnit: unit)),
+        ),
+        if (isReloading) ...[
+          const SizedBox(height: 12),
+          const LinearProgressIndicator(),
+          const SizedBox(height: 4),
+          const Text('Cargando el modelo…'),
+        ],
+      ],
     );
   }
 }
@@ -180,8 +257,10 @@ class _TraceTile extends StatelessWidget {
         childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
         expandedCrossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          _KeyValueRow(label: 'Motor', value: trace.engine.isEmpty ? '–' : trace.engine),
           _KeyValueRow(label: 'Oído por', value: trace.hearingMethod),
           _KeyValueRow(label: 'Texto listo', value: TurnTrace.formatSeconds(trace.transcriptMilliseconds)),
+          _KeyValueRow(label: 'Espera a la foto', value: TurnTrace.formatSeconds(trace.photoWaitMilliseconds)),
           _KeyValueRow(label: 'Primer token', value: TurnTrace.formatSeconds(trace.firstTokenMilliseconds)),
           _KeyValueRow(label: 'Lo que oyó', value: trace.transcript.isEmpty ? '–' : '«${trace.transcript}»'),
           _KeyValueRow(label: 'Foto enviada', value: trace.imageSent ? 'sí' : 'no'),

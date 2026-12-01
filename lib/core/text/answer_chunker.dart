@@ -2,6 +2,7 @@
 library;
 
 import '../safety/safety_guard.dart';
+import 'speech_text_cleaner.dart';
 
 /// Convierte los tokens del modelo en fragmentos listos para la síntesis de
 /// voz, pasando antes cada frase por el [SafetyGuard].
@@ -9,7 +10,8 @@ import '../safety/safety_guard.dart';
 /// - El primer fragmento sale en cuanto hay unas pocas palabras, sin esperar a
 ///   la frase completa: es lo que más reduce el tiempo hasta oír al personaje.
 /// - Los siguientes salen por cláusulas (comas, puntos…), que suenan naturales.
-/// - Una frase que el filtro bloquea no se dice ni se muestra.
+/// - Una frase que el filtro bloquea no se dice ni se muestra. Tampoco una con
+///   letras de otro alfabeto, que indica que el modelo ha generado texto corrupto.
 class AnswerChunker {
   /// Crea un troceador.
   ///
@@ -147,7 +149,9 @@ class AnswerChunker {
   void _emit(String piece, List<String> readyChunks, {required bool endsSentence}) {
     final sentenceSoFar = _currentSentencePrefix + piece;
     if (SafetyGuard.mentionsBodilyFluids(sentenceSoFar)) _bodilyFluidTopic = true;
-    if (!_currentSentenceBlocked && SafetyGuard.isUnsafe(sentenceSoFar, bodilyFluidTopic: _bodilyFluidTopic)) {
+    final isCorrupted = SpeechTextCleaner.containsForeignScript(sentenceSoFar);
+    if (!_currentSentenceBlocked &&
+        (isCorrupted || SafetyGuard.isUnsafe(sentenceSoFar, bodilyFluidTopic: _bodilyFluidTopic))) {
       _currentSentenceBlocked = true;
       blockedSentences.add(sentenceSoFar.trim());
     }

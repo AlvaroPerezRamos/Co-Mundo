@@ -5,6 +5,7 @@
 library;
 
 import 'package:co_mundo/domain/models/conversation_turn.dart';
+import 'package:co_mundo/domain/models/engine_settings.dart';
 import 'package:co_mundo/domain/models/permission_outcome.dart';
 import 'package:co_mundo/domain/models/recorded_audio.dart';
 import 'package:co_mundo/domain/ports/language_model.dart';
@@ -41,8 +42,12 @@ class FakeLanguageModel implements LanguageModel {
   /// Si es `true`, la siguiente consulta falla.
   bool failNextQuery = false;
 
+  /// Configuraciones de motor recibidas, en orden.
+  final List<EngineSettings> configuredEngines = [];
+
   bool _conversationOpen = false;
   bool _stopRequested = false;
+  EngineSettings _engineSettings = const EngineSettings();
 
   @override
   String get description => 'modelo simulado';
@@ -63,7 +68,18 @@ class FakeLanguageModel implements LanguageModel {
   void cancelDownload() {}
 
   @override
+  EngineSettings get engineSettings => _engineSettings;
+
+  @override
   Future<void> load() async {}
+
+  @override
+  Future<void> configureEngine(EngineSettings engineSettings) async {
+    if (engineSettings == _engineSettings) return;
+    _engineSettings = engineSettings;
+    configuredEngines.add(engineSettings);
+    _conversationOpen = false;
+  }
 
   @override
   Future<void> startConversation(String systemInstruction) async {

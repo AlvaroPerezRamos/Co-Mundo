@@ -25,9 +25,9 @@ Proyecto de la asignatura Sistemas Inteligentes (4.º del Grado en Ingeniería I
 
 La interfaz es un personaje con dos controles: un **ojo** (cámara) y una **oreja** (micrófono).
 
-1. **Foto.** Al pulsar el ojo se abre la cámara, el personaje cuenta «tres, dos, uno» y hace la foto. Cada foto nueva empieza una conversación nueva.
-2. **Pregunta.** Mientras el niño mantiene pulsada la oreja, la app le escucha. Al soltarla, el personaje reacciona al instante («¡Mmm!») y la pregunta se envía al modelo junto con la foto.
-3. **Respuesta.** La respuesta llega en streaming. Cada fragmento pasa por un filtro de seguridad y se encola en la síntesis de voz, de modo que el personaje empieza a hablar antes de que termine la generación.
+1. **Foto.** Al pulsar el ojo se abre la cámara, el personaje cuenta «tres, dos, uno» y hace la foto. Cada foto nueva empieza una conversación nueva, y la foto se envía al modelo **en ese mismo momento**, en segundo plano: procesar la imagen es lo más lento de todo el turno, así que se hace mientras el niño piensa qué preguntar.
+2. **Pregunta.** Mientras el niño mantiene pulsada la oreja, la app le escucha. Al soltarla, el personaje reacciona al instante («¡Mmm!») y la pregunta se envía al modelo. Si el modelo aún no ha terminado de procesar la foto, la pregunta espera a que termine en lugar de cortarlo.
+3. **Respuesta.** La respuesta llega en streaming. Cada fragmento pasa por un filtro de seguridad y se encola en la síntesis de voz, de modo que el personaje empieza a hablar antes de que termine la generación. El primer fragmento sale en cuanto hay unas pocas palabras.
 4. **Seguimiento.** Las preguntas siguientes sobre la misma foto mantienen el contexto.
 
 ### Cómo se escucha al niño
@@ -35,9 +35,12 @@ La interfaz es un personaje con dos controles: un **ojo** (cámara) y una **orej
 | Situación | Cómo llega la pregunta al modelo |
 |---|---|
 | El móvil tiene reconocedor de voz local para el idioma (por defecto) | Texto transcrito en el dispositivo; es la opción más rápida |
-| No hay reconocedor local, o el adulto elige «Enviar siempre el audio al modelo» | Audio WAV de 16 kHz mono enviado directamente a Gemma 4 |
+| El reconocedor local dice estar disponible pero no devuelve texto tras una pulsación larga | Esa pregunta se pide de nuevo («¿Me lo repites?») y, durante el resto de la sesión, se envía el audio |
+| No hay reconocedor local para el idioma, o el adulto elige «Enviar siempre el audio al modelo» | Audio WAV de 16 kHz mono enviado directamente a Gemma 4 |
 
-Tras cada respuesta, la app escucha durante 45 s la orden «saca la foto» para hacer una foto sin tocar la pantalla. Si el reconocedor falla tres veces seguidas, esta escucha se desactiva durante la sesión. Se puede apagar en la zona de padres.
+La disponibilidad del reconocedor local se comprueba por idioma, porque cada idioma tiene su propio paquete. Una pulsación de menos de 0,7 s no se envía: el personaje pide que se mantenga pulsada la oreja.
+
+Tras cada respuesta, la app escucha durante 45 s la orden «saca la foto» para hacer una foto sin tocar la pantalla. Solo funciona con reconocedor local; si falla tres veces seguidas, esta escucha se desactiva durante la sesión. Se puede apagar en la zona de padres.
 
 ### Interrupciones
 
@@ -50,7 +53,17 @@ Tras cada respuesta, la app escucha durante 45 s la orden «saca la foto» para 
 
 ### Zona de padres
 
-Se abre manteniendo pulsado 3 s el icono del sol. Permite ajustar la velocidad de la voz, el idioma (español de España, español de Latinoamérica e inglés), la escucha sin manos, el modo de escucha y el guardado de recuerdos, borrar el historial o el modelo, y abrir la pantalla de diagnóstico con los tiempos de cada turno.
+Se abre manteniendo pulsado 3 s el icono del sol. Permite ajustar la velocidad de la voz, el idioma (español de España, español de Latinoamérica e inglés), la escucha sin manos, el modo de escucha y el guardado de recuerdos, borrar el historial o el modelo, y abrir la pantalla de diagnóstico.
+
+### Diagnóstico
+
+Pensado para el desarrollo y las pruebas. Muestra:
+
+- El estado de cada componente: modelo (motor pedido, motor real y tiempo de carga), voz y reconocedor (con su último error).
+- Las medianas de los tiempos: reacción, texto listo, primer token, primera palabra, total y procesado de la foto.
+- Una traza por turno: motor, cómo se oyó la pregunta, tiempos, si se envió la foto, la instrucción exacta, la respuesta en bruto, lo que se dijo y lo que bloqueó el filtro.
+- Un campo para hacer la misma pregunta por escrito y comparar voz y texto.
+- **Motor del modelo:** dónde se ejecuta el texto (CPU o GPU), si la GPU usa precisión completa (fp32) y dónde se procesa la foto (CPU o GPU). Cada cambio recarga el modelo y vuelve a enviarle la foto. Sirve para medir qué combinación va mejor en cada móvil.
 
 ## 2. Arquitectura
 
@@ -87,7 +100,7 @@ El código sigue una arquitectura en capas con inversión de dependencias. Las c
 | Inyección de dependencias | `state/providers.dart` (Riverpod) | Componer la app y sustituir piezas en los tests |
 | Máquina de estados | `BuddyPhase` + `BuddyController` | La interfaz se dibuja solo a partir de la fase |
 | Strategy | `HearingStrategy` (`OnDeviceTranscriptionHearing`, `DirectAudioHearing`) | Elegir cómo escuchar sin condicionales repartidos |
-| Facade | `ConversationService` | Ocultar foto, contexto, filtro y troceado tras un único método `answer` |
+| Facade | `ConversationService` | Ocultar foto, contexto, filtro y troceado tras `answer` y `preparePhoto` |
 | Observer | `ValueListenable`, `Notifier`, `ref.listen` | Animar la boca y la oreja y reaccionar a los ajustes |
 | Token de cancelación | Identificador de acción en `BuddyController` | Descartar operaciones obsoletas tras una interrupción |
 
@@ -97,7 +110,11 @@ El código sigue una arquitectura en capas con inversión de dependencias. Las c
 - `topK` se fija en 50, porque el valor por defecto de la librería es 1 y las respuestas saldrían siempre iguales.
 - Tras interrumpir una generación, el motor puede olvidar la foto, así que se reenvía en el siguiente turno.
 - Al llenarse el contexto, la librería descarta el mensaje más antiguo, que es el de la foto. Por eso, al superar 2600 tokens, la app abre una conversación nueva con la foto y un resumen de los últimos turnos.
-- La instrucción de sistema (`core/language/system_instruction.dart`) pide responder a lo que dice el niño, no describir la foto por sistema, no invitar a manipular objetos, hablar de peligros solo cuando los hay y no dar garantías que el modelo no puede tener.
+- La foto se envía al modelo nada más hacerla (`ConversationService.preparePhoto`), con una instrucción que pide responder solo «Vale». Esa respuesta se descarta y no cuenta como turno. Pulsar la oreja no corta este paso; una foto nueva, el cambio de idioma o el borrado del historial, sí.
+- **Motor configurable** (`domain/models/engine_settings.dart`). La librería procesa la foto en la CPU salvo que se indique otra cosa, y en GPU usa precisión media (fp16). Con Gemma 4 en GPU Adreno, la precisión media puede corromper el texto (LiteRT-LM#3012); la precisión completa (fp32) lo evita a cambio de más memoria. Si la GPU no se puede usar, la librería pasa a la CPU sin avisar, por eso el diagnóstico muestra el motor real. **Por defecto, el texto se genera en la CPU y la foto se procesa en la CPU**: en el móvil de pruebas la CPU generaba unas 20 veces más rápido que la GPU (ver `EVALUACION.md`).
+- La instrucción de la preparación de la foto se presenta como un mensaje automático de la app y pide el «Vale» solo para ese mensaje. Si aun así la primera respuesta empieza por «Vale.», esa palabra se descarta.
+- Como red de seguridad ante texto corrupto, el troceador descarta cualquier frase con letras de un alfabeto distinto del latino, que es el de todos los idiomas de la app.
+- La instrucción de sistema (`core/language/system_instruction.dart`, versión 8) pide responder a lo que dice el niño, no describir la foto por sistema, no invitar a manipular objetos, hablar de peligros solo cuando los hay, no dar garantías que el modelo no puede tener y no usar apelativos cariñosos ni hablar como una persona.
 
 ## 3. Estructura del proyecto
 
@@ -111,7 +128,7 @@ lib/
 │   ├── text/                           # Troceado de la respuesta y limpieza de texto
 │   └── theme/app_theme.dart            # Paleta y tema
 ├── domain/
-│   ├── models/                         # Pregunta, turno, grabación, permiso
+│   ├── models/                         # Pregunta, turno, grabación, permiso, motor del modelo
 │   └── ports/                          # Contratos de modelo, voz, cámara, micrófono, etc.
 ├── application/
 │   ├── conversation/                   # ConversationService
@@ -126,7 +143,7 @@ lib/
 test/
 ├── fakes/fake_services.dart            # Dobles que implementan los contratos
 ├── core/                               # Filtro de seguridad y troceado
-├── application/                        # Servicio de conversación
+├── application/                        # Servicio de conversación y estrategias de escucha
 └── state/                              # Controlador de la experiencia
 ```
 
@@ -134,9 +151,15 @@ test/
 
 | Herramienta | Versión |
 |---|---|
-| Dart SDK | 3.13.5 o superior |
-| Flutter | Versión compatible con ese SDK de Dart |
-| Android SDK | API 30 o superior |
+| Flutter | 3.50 o superior (Material se usa desde el paquete `material_ui`) |
+| Dart SDK | 3.14 o superior |
+| Android SDK | API 30 o superior, con *Command-line Tools* |
+| Android NDK | 28.2.13676358 (instalar desde *SDK Manager → SDK Tools → NDK (Side by side)*) |
+| JDK | 17 o superior; basta el que incluye Android Studio |
+
+El proyecto usa Gradle 9.5.0, Android Gradle Plugin 9.3.1 y Kotlin 2.4.20, las versiones de la plantilla de Flutter 3.50.
+
+En Windows hay que activar el **modo de desarrollador** (necesario para los plugins) y evitar rutas con espacios o caracteres no ASCII (`º`, `ñ`, tildes), que hacen fallar a Gradle.
 
 **Dispositivo:** Android 11 (API 30) o superior, arquitectura arm64, 6 GB de RAM o más recomendados y unos 3 GB libres. El emulador x86 no sirve, porque el motor solo existe para arm64.
 
@@ -144,8 +167,11 @@ test/
 
 ```bash
 flutter pub get
-flutter run --release
+flutter devices                       # identificador del móvil
+flutter run --release -d <identificador>
 ```
+
+El móvil se puede conectar por cable (depuración USB) o por Wi-Fi (*Depuración inalámbrica*, con `adb pair` la primera vez y `adb connect` después).
 
 Para generar el APK:
 
@@ -168,15 +194,19 @@ flutter test
 Los tests usan dobles que implementan los contratos de `domain/ports`, así que se ejecutan sin móvil:
 
 - **Filtro de seguridad:** invitaciones, frases prudentes, garantías y fluidos corporales.
-- **Troceado:** primer fragmento temprano, frases completas y frases bloqueadas.
-- **Servicio de conversación:** envío y reenvío de la foto, conversación nueva con resumen, alternativa prudente, recuperación tras un fallo y preguntas por audio.
+- **Troceado:** primer fragmento temprano, frases completas, frases bloqueadas y frases con letras de otro alfabeto.
+- **Servicio de conversación:** envío y reenvío de la foto, foto procesada al hacerla (sin repetirla, sin que la oreja la corte y cancelada por una foto nueva), conversación nueva con resumen, alternativa prudente, recuperación tras un fallo y preguntas por audio.
+- **Estrategias de escucha:** paso al audio cuando el reconocedor local no devuelve texto, pulsación corta y vuelta al reconocedor en una sesión nueva.
 - **Controlador:** respuesta por fragmentos, interrupciones, escucha por texto y por audio, pulsación corta, cancelación y borrado del historial.
+
+Antes de subir cambios, `dart analyze` debe terminar sin avisos; el formato es el de `dart format` con 120 columnas (fijado en `analysis_options.yaml`).
 
 Si el proyecto está en una ruta con caracteres no ASCII (por ejemplo, «ñ»), `flutter analyze` falla; usa `dart analyze`.
 
 ## 7. Configuración de Android
 
 - `minSdk = 30` (LiteRT-LM no carga en API 29) y solo `arm64-v8a`.
+- Identificador `es.ull.comundo`.
 - Permisos: `INTERNET` y `ACCESS_NETWORK_STATE` (descarga inicial), `CAMERA`, `RECORD_AUDIO`, `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC`, `RUN_USER_INITIATED_JOBS` y `WAKE_LOCK`.
 - `allowBackup="false"` y reglas de extracción de datos que excluyen todo de las copias de seguridad.
 - Canal nativo `co_mundo/asr` (`MainActivity.kt`): comprueba si el reconocimiento de voz puede hacerse en el dispositivo y pide la descarga del paquete de idioma (Android 13+).
@@ -184,7 +214,7 @@ Si el proyecto está en una ruta con caracteres no ASCII (por ejemplo, «ñ»), 
 ## 8. Privacidad
 
 - Inferencia, síntesis y reconocimiento de voz se hacen en el dispositivo. Internet solo se usa para descargar el modelo.
-- El reconocimiento de voz se usa solo si es local; si no, el audio va directamente al modelo, también en el dispositivo.
+- El reconocimiento de voz se usa solo si es local. `speech_to_text`, sin reconocedor local, recurriría al del sistema, que puede enviar la voz a un servidor; por eso ninguna escucha (ni la de la oreja ni la de «saca la foto») empieza si el idioma no tiene reconocedor local. En ese caso, el audio va directamente al modelo, también en el dispositivo.
 - Fotos y audios se mantienen en memoria; los ficheros temporales se borran al momento y se purgan al arrancar.
 - La conversación se olvida si la app pasa más de 2 minutos en segundo plano.
 - «Guardar recuerdos» está desactivado por defecto y, si se activa, los datos quedan en el almacenamiento privado de la app, fuera de las copias de seguridad.
@@ -199,4 +229,6 @@ Si el proyecto está en una ruta con caracteres no ASCII (por ejemplo, «ñ»), 
 
 ## 10. Licencia
 
-[Completar con la licencia elegida.] La fuente Nunito se distribuye bajo la SIL Open Font License 1.1; su texto debe incluirse en `assets/fonts/OFL.txt`.
+Código bajo licencia MIT (ver `LICENSE`).
+
+La fuente Nunito se distribuye bajo la SIL Open Font License 1.1. **Pendiente:** añadir su texto en `assets/fonts/OFL.txt`, que la licencia exige al redistribuir la fuente.

@@ -10,7 +10,17 @@ abstract final class SpeechTextCleaner {
   /// Emojis y símbolos gráficos.
   static final RegExp _emojis = RegExp(r'[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]', unicode: true);
 
+  /// Letras que no pertenecen al alfabeto latino (cirílico, griego, chino…).
+  static final RegExp _nonLatinLetter = RegExp(r'(?!\p{Script=Latin})\p{L}', unicode: true);
+
   /// Devuelve [text] sin Markdown, sin emojis y con los espacios normalizados.
   static String clean(String text) =>
       text.replaceAll(_markdownSymbols, '').replaceAll(_emojis, '').replaceAll(RegExp(r'\s+'), ' ').trim();
+
+  /// Indica si [text] contiene letras de un alfabeto que la app no usa.
+  ///
+  /// Todos los idiomas de la app se escriben con el alfabeto latino. Si el
+  /// modelo mezcla otro alfabeto («unos altav отлисos»), el texto está
+  /// corrupto (le pasa a Gemma 4 en algunas GPU) y no debe llegar al niño.
+  static bool containsForeignScript(String text) => _nonLatinLetter.hasMatch(text);
 }

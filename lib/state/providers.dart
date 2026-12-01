@@ -29,6 +29,7 @@ import '../infrastructure/sound/audioplayers_sound_effects.dart';
 import '../infrastructure/speech/device_speech_recognizer.dart';
 import '../infrastructure/speech/flutter_tts_speech_synthesizer.dart';
 import '../infrastructure/storage/file_memory_repository.dart';
+import 'settings_controller.dart';
 
 /// Preferencias del dispositivo. Se sobrescribe en `main()` con la instancia ya cargada.
 final sharedPreferencesProvider = Provider<SharedPreferences>(
@@ -36,8 +37,14 @@ final sharedPreferencesProvider = Provider<SharedPreferences>(
 );
 
 /// Modelo de lenguaje y visión.
+///
+/// Arranca con la configuración de motor guardada; los cambios posteriores los
+/// aplica `BuddyController` con `configureEngine`, sin recrear el proveedor.
 final languageModelProvider = Provider<LanguageModel>(
-  (ref) => GemmaLanguageModel(preferences: ref.watch(sharedPreferencesProvider)),
+  (ref) => GemmaLanguageModel(
+    preferences: ref.watch(sharedPreferencesProvider),
+    engineSettings: ref.read(settingsProvider).engineSettings,
+  ),
 );
 
 /// Voz del personaje.

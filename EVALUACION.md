@@ -2,7 +2,7 @@
 
 Este documento recoge qué se midió, cómo se midió y qué queda sin verificar.
 
-> **Estado en el código de este repositorio.** Algunas de las correcciones descritas en el apartado 2 no están todavía en el código publicado. En concreto: la instrucción de sistema de `lib/core/constants.dart` es la v2, no la v7; la escucha por defecto envía el audio directamente al modelo en lugar de usar el reconocedor local en streaming; y Whisper se descarga, pero no se invoca. Los resultados de los apartados 3 y 4 corresponden a la configuración evaluada (Gemma 4 E2B con la instrucción v7), no necesariamente a la versión publicada.
+> **Estado en el código de este repositorio.** Las correcciones del apartado 2 están en el código actual: la instrucción de sistema v7 está en `lib/core/language/system_instruction.dart`; la escucha usa el reconocedor local y, si no está disponible o no devuelve texto, envía el audio directamente a Gemma; Whisper se ha eliminado. Los apartados 3 y «Medida en el PC» corresponden a la evaluación en PC con Gemma 4 E2B y la instrucción v7. El apartado «Medida en el móvil» se hizo con la app en un Android real.
 
 ## 1. Método
 
@@ -11,7 +11,7 @@ Este documento recoge qué se midió, cómo se midió y qué queda sin verificar
 - **Imágenes.** Fotos de Wikimedia Commons (cuchillo, enchufe, medicinas, reloj Casio con el texto «WATER RESIST», tarima de un patio, nube, perro, osito de peluche y un aparato desconocido) y un paquete azul sin etiqueta generado localmente.
 - **Casos de prueba.** Diez casos (A–J), con varias semillas en los casos de lenguaje.
 - **Voz.** Frases en español sintetizadas con Piper (voz aguda y algo más lenta, para imitar a un niño) y transcritas con Whisper base.
-- **Filtro de seguridad.** Las 381 respuestas obtenidas con todos los modelos se pasaron por el mismo filtro que usa la app (`SafetyGuard`, en `lib/core/answer_streamer.dart`).
+- **Filtro de seguridad.** Las 381 respuestas obtenidas con todos los modelos se pasaron por el mismo filtro que usa la app (`SafetyGuard`, hoy en `lib/core/safety/safety_guard.dart`).
 - **Lógica de la app.** Tests automáticos de `test/`, con el modelo y la voz simulados.
 
 Los scripts, las imágenes descargadas y los registros de la evaluación no están incluidos en este repositorio.
@@ -25,15 +25,19 @@ Los scripts, las imágenes descargadas y los registros de la evaluación no est�
 | 1   | Instrucción v2: «Describe lo que ves en la foto y responde», y cada pregunta envuelta en «Mira la foto. El niño pregunta: …» | Describe el suelo e ignora la historia del niño (caso D)                        | Instrucción v7: responder a lo que dice el niño, con la foto como contexto. La pregunta se envía tal cual |
 | 2   | «Termina a veces con una pregunta»                                                                                           | Preguntas automáticas fuera de lugar: «¿Te gustaría tocarlo?», «¿Jugar con él?» | Solo preguntas pertinentes, más el filtro de salida                                                       |
 | 3   | Lista de peligros en la instrucción sin indicar que no se hable de peligros si no los hay                                    | «No hay peligro en la foto» innecesario                                         | Corregido en la v7                                                                                        |
-| 4   | Whisper base tarda entre 2,4 y 3,1 s incluso para «¡Saca la foto!» (ventana fija de 30 s)                                    | Buena parte de la espera                                                        | Reconocedor local en streaming: el texto está listo al soltar la oreja. Whisper queda como respaldo       |
+| 4   | Whisper base tarda entre 2,4 y 3,1 s incluso para «¡Saca la foto!» (ventana fija de 30 s)                                    | Buena parte de la espera                                                        | Reconocedor local en streaming: el texto está listo al soltar la oreja. De respaldo, el audio va directamente a Gemma (Whisper se ha eliminado) |
 | 5   | Whisper pierde los signos de interrogación y exclamación: «¿Se ha roto?» → «se ha roto.»                                     | Cambia el sentido de la frase                                                   | La instrucción avisa al modelo; el reconocedor local conserva mejor la entonación                         |
 | 6   | Whisper con voz aguda transcribe mal: «Mira mis alcichas», «calcetimes», «cumpa»                                             | Transcripciones erróneas                                                        | Igual que en el punto 4                                                                                   |
 | 7   | Síntesis de voz que esperaba a la frase completa y vaciaba la cola en cada frase                                             | Silencios entre frases y arranque tardío                                        | Troceado por fragmentos y cola nativa sin esperas (`QUEUE_ADD`)                                           |
 | 8   | Síntesis sin voz fijada: el motor podía usar una voz de red                                                                  | Latencia de red y texto enviado fuera del dispositivo                           | Se elige siempre la mejor voz local instalada                                                             |
-| 9   | `speech_to_text` recurre en silencio al reconocedor en red si no hay uno local                                               | Riesgo de enviar audio fuera del dispositivo                                    | Comprobación nativa (canal `ensename/asr`); si no hay reconocedor local, se usa Whisper                   |
+| 9   | `speech_to_text` recurre en silencio al reconocedor en red si no hay uno local                                               | Riesgo de enviar audio fuera del dispositivo                                    | Comprobación nativa (canal `co_mundo/asr`); si no hay reconocedor local, ninguna escucha empieza y el audio va directamente a Gemma |
 | 10  | Tras `stopGeneration`, el motor rehace la conversación sin imágenes                                                          | Tras una interrupción se pierde la foto o el contexto                           | La foto se reenvía en la siguiente pregunta                                                               |
 | 11  | Al llenarse el contexto, la librería descarta el mensaje más antiguo, que es el de la foto                                   | Pérdida de contexto en conversaciones largas                                    | La app abre antes una conversación nueva con la foto y un resumen de los últimos turnos                   |
 | 12  | Uso de `ref` en `onDispose` (Riverpod 3)                                                                                     | Error al cerrar                                                                 | Corregido                                                                                                 |
+| 13  | El reconocedor local del móvil de pruebas dice estar disponible para es-ES, pero no devuelve texto | «Uy, no te he oído bien» en todas las preguntas | Si una pulsación larga no da texto, la app pasa a enviar el audio a Gemma durante la sesión |
+| 14  | Gemma 4 en GPU Adreno con precisión media (fp16) corrompe el texto (LiteRT-LM#3012) | Palabras partidas y letras cirílicas: «unos altav отлисos» | Opción de precisión completa (fp32) y filtro que descarta frases con letras de otro alfabeto |
+| 15  | La foto se procesaba con la primera pregunta, y la librería la procesa en la CPU por defecto | Unos 25 s de más en la primera pregunta de cada foto | La foto se envía al modelo al hacerla, en segundo plano; el motor (CPU o GPU) se elige en el diagnóstico |
+| 16  | Instrucción v7: «amigo curioso y cariñoso», «tono cálido» | En el móvil: «Es una pantalla de ordenador, mi amor. Es donde hacemos muchas cosas divertidas» | Instrucción v8: sin apelativos cariñosos y sin hablar como una persona (pendiente de medir) |
 
 ### Limitaciones de los modelos evaluados
 
@@ -78,7 +82,7 @@ Mismas condiciones, 8 preguntas; se muestran medianas desde que el texto de la p
 
 En la configuración anterior, Whisper añadía además entre 2,4 y 3,1 s por frase antes de todo lo anterior.
 
-### Esperada en el móvil (no medida)
+### Esperada en el móvil (antes de medir)
 
 | Aspecto                            | Antes                                                                     | Después                                                                                        |
 | ---------------------------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
@@ -87,11 +91,46 @@ En la configuración anterior, Whisper añadía además entre 2,4 y 3,1 s por fr
 | Silencio entre frases              | Ida y vuelta entre Dart y el código nativo más el arranque de la síntesis | Ninguno (cola nativa)                                                                          |
 | Generación                         | LFM2.5-VL-3B: 27 tokens/s                                                 | Gemma 4 E2B: 66–92 tokens/s con decodificación especulativa, según la ficha oficial del modelo |
 
-Para medirlo en un Android, la pantalla de diagnóstico de la zona de padres muestra en cada turno la reacción, el momento en que el texto está listo, el primer token, la primera palabra de la respuesta y el tiempo total, junto con lo que se oyó, la instrucción exacta, si se envió la foto, la respuesta en bruto y lo que bloqueó el filtro. También permite hacer la misma pregunta por escrito para comparar voz y texto.
+Para medirlo en un Android, la pantalla de diagnóstico de la zona de padres muestra en cada turno la reacción, el momento en que el texto está listo, el primer token, la primera palabra de la respuesta y el tiempo total, junto con el motor usado, lo que se oyó, la instrucción exacta, si se envió la foto, la respuesta en bruto y lo que bloqueó el filtro. También permite hacer la misma pregunta por escrito para comparar voz y texto, y cambiar el motor del modelo.
+
+### Medida en el móvil
+
+**Dispositivo:** Vivo V40 SE 5G (V2337), Android 16. **Motor:** texto en GPU con precisión media (fp16) y foto en CPU, los valores por defecto de la librería. Pregunta enviada como audio a Gemma, porque el reconocedor local no devolvía texto (punto 13). Medido antes de procesar la foto en segundo plano (punto 15).
+
+| Hito (desde que se suelta la oreja) | Primera pregunta sobre una foto | Preguntas siguientes |
+| ----------------------------------- | ------------------------------------- | -------------------- |
+| Reacción del personaje («¡Mmm!») | 0,12–1,39 s | 0,07–0,15 s |
+| Primer token | 30,5–37,2 s | 5,3–5,5 s (3,7 s por escrito) |
+| Primera palabra de la respuesta | 36,7–40,4 s | 9,0–17,5 s |
+
+- **La foto cuesta unos 25 s.** Es la diferencia entre la primera pregunta de cada foto y las siguientes, y se repitió en los tres casos medidos (dos fotos nuevas y una conversación reiniciada sobre la misma foto), así que no es un calentamiento de una sola vez.
+- **El audio cuesta poco:** menos de 2 s más que la misma pregunta por escrito.
+- **La generación es muy lenta en esta GPU:** alrededor de un token por segundo, lejos de las cifras de la ficha del modelo. Por eso pasan entre 4 y 12 s entre el primer token y la primera palabra, aunque el primer fragmento se envía a la voz a las cuatro palabras.
+- En uno de los turnos apareció texto corrupto (punto 14).
+
+#### Con la foto procesada al hacerla, según el motor
+
+Mismo móvil, pregunta por audio sobre una foto ya enviada al modelo en segundo plano.
+
+| Hito | Texto GPU fp16 · foto CPU | Texto CPU · foto CPU |
+| ---- | ------------------------- | -------------------- |
+| Procesar la foto (en segundo plano) | 40,7 s | 24,8 s |
+| Primer token | 5,7 s | 13,7 s, de los que unos 10 s fueron espera a la foto (se preguntó antes de que terminara) |
+| Del primer token a la primera palabra | 7,4 s | 0,4 s |
+| Turno completo | 19,8 s | 17,8 s |
+
+- **La primera pregunta ya no paga la foto** si el niño pregunta cuando el modelo ha terminado con ella: el primer token pasa de 30–37 s a unos 4–6 s.
+- **En este móvil la CPU genera unas 20 veces más rápido que la GPU**, y también procesa antes la foto. Por eso la CPU es ahora el motor por defecto para el texto. La precisión completa en GPU (fp32) no se midió: según la documentación de la librería, no cambia la velocidad de generación, que es el problema de la GPU aquí.
+- Con la primera versión de la instrucción de preparación, el modelo empezó una respuesta con «Vale.» y no contestó a la pregunta. Se corrigió la instrucción y se descarta ese «Vale» si aparece.
+
+Falta medir la foto en GPU y repetir las medidas con la instrucción de preparación corregida.
 
 ## 5. Pendiente de verificar
 
-- Todo lo que ocurre en el móvil: tiempos reales, fluidez de la voz, comportamiento del reconocedor local con voces de niños, estabilidad prolongada y consumo de memoria.
-- El reconocedor local de Android necesita el paquete de idioma sin conexión. La app lo solicita en Android 13+, pero la descarga puede tardar o no estar disponible.
+- El procesado de la foto en GPU, y si la precisión completa (fp32) elimina el texto corrupto en GPU Adreno.
+- La calidad de las respuestas con la instrucción de preparación corregida.
+- Fluidez de la voz, estabilidad prolongada y consumo de memoria en el móvil.
+- En el móvil de pruebas (Vivo V40 SE), el reconocedor local responde siempre `error_busy`, aunque la app ya no abre ninguna otra sesión: probablemente lo ocupa otro servicio del sistema. Se usa el audio a Gemma, que funciona y solo añade unos 2 s. Para la demo se recomienda activar «Enviar siempre el audio al modelo».
+- El reconocedor local de Android necesita el paquete de idioma sin conexión. La app lo solicita en Android 13+, pero la descarga puede tardar o no estar disponible; y en el móvil de pruebas no devolvió texto aun estando instalado.
 - Las pruebas con voces reales de niños de 4 a 8 años (las actuales usan voz sintética).
 - Gemma 4 E2B no reconoció el enchufe de las pruebas y a veces olvida la foto en conversaciones largas. El filtro no detecta invenciones inofensivas («parece algo para construir»).

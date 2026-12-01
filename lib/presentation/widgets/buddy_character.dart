@@ -242,8 +242,9 @@ class _BuddyPainter extends CustomPainter {
     if (mood == BuddyMood.thinking) {
       _paintThinkingDots(canvas, Offset(centerX + radius * 0.75, centerY - radius * 1.05), radius);
     }
-    if (mood == BuddyMood.sleeping)
+    if (mood == BuddyMood.sleeping) {
       _paintSnoring(canvas, Offset(centerX + radius * 0.6, centerY - radius * 0.95), radius);
+    }
   }
 
   /// Antena con bolita; se balancea más al pensar o escuchar.

@@ -6,6 +6,9 @@ enum TurnKind {
   /// El niño ha hecho una foto.
   photo('foto'),
 
+  /// El modelo ha procesado la foto en segundo plano, antes de la pregunta.
+  photoPreparation('foto al modelo'),
+
   /// El niño ha preguntado por voz.
   voice('voz'),
 
@@ -30,6 +33,10 @@ class TurnTrace {
 
   /// Cómo se obtuvo la pregunta: reconocedor local, audio al modelo o texto.
   final String hearingMethod;
+
+  /// Configuración del motor del modelo durante el turno, para comparar
+  /// tiempos entre CPU y GPU.
+  String engine = '';
 
   /// Momento en que empezó el turno (el niño suelta la oreja o pulsa el ojo).
   final DateTime startedAt = DateTime.now();
@@ -56,6 +63,10 @@ class TurnTrace {
 
   /// Tokens ocupados antes del turno.
   int? contextTokensBefore;
+
+  /// Milisegundos que la pregunta esperó a que el modelo terminara de procesar
+  /// la foto. Están incluidos en el tiempo hasta el primer token.
+  int? photoWaitMilliseconds;
 
   /// Milisegundos hasta el primer token del modelo.
   int? firstTokenMilliseconds;

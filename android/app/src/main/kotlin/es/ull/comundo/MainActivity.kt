@@ -87,8 +87,13 @@ class MainActivity : FlutterActivity() {
             fun answerOnce(status: Map<String, Any>) {
                 if (alreadyAnswered) return
                 alreadyAnswered = true
-                mainThreadHandler.post { recognizer.destroy() }
-                result.success(status)
+                // Se libera el reconocedor ANTES de responder. El servicio local
+                // solo atiende una sesión a la vez: si Dart empieza a escuchar
+                // mientras este sigue vivo, el sistema responde ERROR_RECOGNIZER_BUSY.
+                mainThreadHandler.post {
+                    recognizer.destroy()
+                    result.success(status)
+                }
             }
             try {
                 recognizer.checkRecognitionSupport(

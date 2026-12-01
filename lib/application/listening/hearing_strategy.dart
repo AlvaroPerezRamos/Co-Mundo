@@ -68,11 +68,26 @@ abstract interface class HearingStrategy {
 /// Transcribe con el reconocedor de voz del móvil y envía texto al modelo.
 ///
 /// Es la opción más rápida: el texto está listo al soltar la oreja.
+///
+/// Algunos móviles dicen tener reconocedor local pero no devuelven nunca texto.
+/// Si el niño mantiene pulsada la oreja el tiempo suficiente y no llega nada,
+/// se avisa con [_onRecognitionFailed] para que las siguientes preguntas se
+/// envíen como audio al modelo.
 final class OnDeviceTranscriptionHearing implements HearingStrategy {
-  /// Crea la estrategia sobre [speechRecognizer].
-  OnDeviceTranscriptionHearing(this._speechRecognizer);
+  /// Crea la estrategia sobre [_speechRecognizer].
+  ///
+  /// `onRecognitionFailed` se llama cuando el reconocedor no devuelve texto
+  /// tras una pulsación larga. `clock` permite fijar la hora en los tests.
+  OnDeviceTranscriptionHearing(
+    this._speechRecognizer, {
+    required this._onRecognitionFailed,
+    this._clock = DateTime.now,
+  });
 
   final SpeechRecognizer _speechRecognizer;
+  final void Function() _onRecognitionFailed;
+  final DateTime Function() _clock;
+  DateTime _listeningStartedAt = DateTime.fromMillisecondsSinceEpoch(0);
 
   @override
   String get methodName => 'reconocedor local';
@@ -84,13 +99,22 @@ final class OnDeviceTranscriptionHearing implements HearingStrategy {
   Future<bool> start({
     required String localeTag,
     required void Function(String partialTranscript) onPartialTranscript,
-  }) => _speechRecognizer.startHeldListening(localeTag: localeTag, onPartialTranscript: onPartialTranscript);
+  }) {
+    _listeningStartedAt = _clock();
+    return _speechRecognizer.startHeldListening(localeTag: localeTag, onPartialTranscript: onPartialTranscript);
+  }
 
   @override
   Future<HearingResult> finish() async {
     final transcript = (await _speechRecognizer.stopHeldListening()).trim();
-    if (transcript.isEmpty) return const NothingHeard();
-    return QuestionHeard(question: TextQuestion(transcript), transcript: transcript);
+    if (transcript.isNotEmpty) return QuestionHeard(question: TextQuestion(transcript), transcript: transcript);
+
+    final heldFor = _clock().difference(_listeningStartedAt);
+    if (heldFor < InteractionTimings.minimumQuestionLength) return const PressTooShort();
+    // Pulsación de pregunta sin ningún texto: el reconocedor local no funciona
+    // en este móvil. Esta vez el niño tendrá que repetir; la próxima irá como audio.
+    _onRecognitionFailed();
+    return const NothingHeard();
   }
 
   @override
@@ -136,13 +160,23 @@ final class DirectAudioHearing implements HearingStrategy {
 /// Elige la estrategia de escucha según la preferencia y el dispositivo.
 class HearingStrategySelector {
   /// Crea el selector con las dos estrategias posibles.
-  HearingStrategySelector({required SpeechRecognizer speechRecognizer, required VoiceRecorder voiceRecorder})
-    : _speechRecognizer = speechRecognizer,
-      _transcriptionHearing = OnDeviceTranscriptionHearing(speechRecognizer),
-      _audioHearing = DirectAudioHearing(voiceRecorder);
+  ///
+  /// [clock] permite fijar la hora en los tests.
+  HearingStrategySelector({
+    required SpeechRecognizer speechRecognizer,
+    required VoiceRecorder voiceRecorder,
+    DateTime Function() clock = DateTime.now,
+  }) : _speechRecognizer = speechRecognizer,
+       _audioHearing = DirectAudioHearing(voiceRecorder) {
+    _transcriptionHearing = OnDeviceTranscriptionHearing(
+      speechRecognizer,
+      onRecognitionFailed: reportOnDeviceRecognitionFailure,
+      clock: clock,
+    );
+  }
 
   final SpeechRecognizer _speechRecognizer;
-  final HearingStrategy _transcriptionHearing;
+  late final HearingStrategy _transcriptionHearing;
   final HearingStrategy _audioHearing;
   bool _onDeviceRecognitionFailed = false;
 
@@ -156,6 +190,12 @@ class HearingStrategySelector {
   /// Registra que el reconocedor local ha fallado en uso real: durante el
   /// resto de la sesión se enviará el audio al modelo.
   void reportOnDeviceRecognitionFailure() => _onDeviceRecognitionFailed = true;
+
+  /// Consulta ya si hay reconocedor local para [localeTag], para que la
+  /// comprobación no coincida con la primera pulsación de la oreja.
+  Future<void> prewarm(String localeTag) async {
+    await _speechRecognizer.isOnDeviceAvailable(localeTag);
+  }
 
   /// Vuelve a dar una oportunidad al reconocedor local (sesión nueva).
   void resetSession() => _onDeviceRecognitionFailed = false;
