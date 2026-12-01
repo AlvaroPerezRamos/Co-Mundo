@@ -130,6 +130,7 @@ Falta medir la foto en GPU y repetir las medidas con la instrucción de preparac
 - El procesado de la foto en GPU, y si la precisión completa (fp32) elimina el texto corrupto en GPU Adreno.
 - La calidad de las respuestas con la instrucción de preparación corregida.
 - Fluidez de la voz, estabilidad prolongada y consumo de memoria en el móvil.
+- En el móvil de pruebas (Vivo V40 SE), el reconocedor local responde siempre `error_busy`, aunque la app ya no abre ninguna otra sesión: probablemente lo ocupa otro servicio del sistema. Se usa el audio a Gemma, que funciona y solo añade unos 2 s. Para la demo se recomienda activar «Enviar siempre el audio al modelo».
 - El reconocedor local de Android necesita el paquete de idioma sin conexión. La app lo solicita en Android 13+, pero la descarga puede tardar o no estar disponible; y en el móvil de pruebas no devolvió texto aun estando instalado.
 - Las pruebas con voces reales de niños de 4 a 8 años (las actuales usan voz sintética).
 - Gemma 4 E2B no reconoció el enchufe de las pruebas y a veces olvida la foto en conversaciones largas. El filtro no detecta invenciones inofensivas («parece algo para construir»).

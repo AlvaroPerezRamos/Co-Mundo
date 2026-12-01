@@ -35,6 +35,16 @@ class DeviceSpeechRecognizer implements SpeechRecognizer {
   /// Pausa antes de reabrir la escucha cuando el niño sigue pulsando.
   static const Duration _segmentRestartDelay = Duration(milliseconds: 60);
 
+  /// Pausa antes de reintentar cuando el motor responde que está ocupado
+  /// (`error_busy`): da tiempo a que se libere la sesión anterior.
+  static const Duration _busyRetryDelay = Duration(milliseconds: 350);
+
+  /// Reintentos seguidos ante `error_busy` antes de darlo por fallo.
+  static const int _maximumBusyRetries = 3;
+
+  /// Error del motor que indica que otra sesión de reconocimiento sigue viva.
+  static const String _busyError = 'error_busy';
+
   /// Errores del motor que solo significan «no se ha dicho nada»: no son fallos
   /// del reconocedor y no impiden seguir escuchando mientras se pulsa la oreja.
   static const Set<String> _silenceErrors = {'error_no_match', 'error_speech_timeout'};
@@ -58,6 +68,12 @@ class DeviceSpeechRecognizer implements SpeechRecognizer {
   /// veces, un error). Sin esta marca, cada aviso cerraría un segmento y
   /// reabriría la escucha otra vez, con dos escuchas a la vez.
   bool _segmentActive = false;
+
+  /// Reintentos consumidos ante `error_busy` en la escucha mantenida actual.
+  int _busyRetries = 0;
+
+  /// Si el próximo reinicio de segmento es un reintento por `error_busy`.
+  bool _retryingAfterBusy = false;
 
   // Estado de la escucha mantenida: si el reconocedor corta por una pausa
   // mientras el dedo sigue en la oreja, se reabre y se concatenan los segmentos.
@@ -114,7 +130,14 @@ class DeviceSpeechRecognizer implements SpeechRecognizer {
       _engineReady = await _speechToText.initialize(
         onError: (error) {
           debugPrint('Reconocimiento de voz: ${error.errorMsg}');
-          if (!_silenceErrors.contains(error.errorMsg)) {
+          final canRetryBusy = error.errorMsg == _busyError && _isHolding && _busyRetries < _maximumBusyRetries;
+          if (canRetryBusy) {
+            // El motor aún no ha soltado la sesión anterior: se reintenta en
+            // lugar de dar la pregunta por perdida.
+            _busyRetries++;
+            _retryingAfterBusy = true;
+            _lastFailure = error.errorMsg;
+          } else if (!_silenceErrors.contains(error.errorMsg)) {
             _lastError = error.errorMsg;
             _lastFailure = error.errorMsg;
           }
@@ -146,7 +169,9 @@ class DeviceSpeechRecognizer implements SpeechRecognizer {
     if (segmentFinished != null && !segmentFinished.isCompleted) segmentFinished.complete();
     if (_isHolding && _lastError == null) {
       // El niño ha hecho una pausa, pero sigue pulsando: se sigue escuchando.
-      Future.delayed(_segmentRestartDelay, () {
+      final restartDelay = _retryingAfterBusy ? _busyRetryDelay : _segmentRestartDelay;
+      _retryingAfterBusy = false;
+      Future.delayed(restartDelay, () {
         if (_isHolding) _listenHeldSegment();
       });
     }
@@ -199,6 +224,8 @@ class DeviceSpeechRecognizer implements SpeechRecognizer {
     _resetTranscript(onPartialTranscript);
     _heldLocaleTag = localeTag;
     _isHolding = true;
+    _busyRetries = 0;
+    _retryingAfterBusy = false;
     await _listenHeldSegment();
     return _lastError == null;
   }

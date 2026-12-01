@@ -91,6 +91,9 @@ class BuddyController extends Notifier<BuddyState> {
     await _speechSynthesizer.initialize(localeTag: settings.language.localeTag, speechRate: settings.speechRate);
     await _soundEffects.initialize();
     await _photoCamera.purgeTemporaryFiles();
+    // La comprobación del reconocedor local abre y cierra una sesión del
+    // sistema; se hace ahora para que no choque con la primera pulsación.
+    unawaited(_hearingSelector.prewarm(settings.language.localeTag));
     state = const BuddyState(phase: BuddyPhase.waking);
     try {
       await _languageModel.load();

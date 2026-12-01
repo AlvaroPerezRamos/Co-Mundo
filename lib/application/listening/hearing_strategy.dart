@@ -191,6 +191,12 @@ class HearingStrategySelector {
   /// resto de la sesión se enviará el audio al modelo.
   void reportOnDeviceRecognitionFailure() => _onDeviceRecognitionFailed = true;
 
+  /// Consulta ya si hay reconocedor local para [localeTag], para que la
+  /// comprobación no coincida con la primera pulsación de la oreja.
+  Future<void> prewarm(String localeTag) async {
+    await _speechRecognizer.isOnDeviceAvailable(localeTag);
+  }
+
   /// Vuelve a dar una oportunidad al reconocedor local (sesión nueva).
   void resetSession() => _onDeviceRecognitionFailed = false;
 }
