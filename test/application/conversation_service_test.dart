@@ -165,6 +165,19 @@ void main() {
       expect(languageModel.receivedQueries.last.imageBytes, same(otherPhoto));
     });
 
+    test('el «Vale» repetido de la preparación no se dice ni se muestra', () async {
+      await conversation.startPhotoTopic(photo);
+      languageModel.scriptedReplies.addAll(['Vale.', 'Vale. Es un osito de peluche.', 'Vale, es marrón.']);
+
+      await preparePhoto();
+      final firstAnswer = await ask('¿Qué es?');
+      expect(spokenChunks, isNot(contains('Vale.')));
+      expect(firstAnswer.visibleAnswer, 'Es un osito de peluche.');
+
+      final secondAnswer = await ask('¿De qué color es?');
+      expect(secondAnswer.visibleAnswer, startsWith('Vale'), reason: 'solo se descarta tras la preparación');
+    });
+
     test('sin foto no hay nada que preparar', () async {
       expect(await preparePhoto(), isFalse);
       expect(languageModel.receivedQueries, isEmpty);

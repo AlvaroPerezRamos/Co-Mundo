@@ -64,6 +64,10 @@ class TurnTrace {
   /// Tokens ocupados antes del turno.
   int? contextTokensBefore;
 
+  /// Milisegundos que la pregunta esperó a que el modelo terminara de procesar
+  /// la foto. Están incluidos en el tiempo hasta el primer token.
+  int? photoWaitMilliseconds;
+
   /// Milisegundos hasta el primer token del modelo.
   int? firstTokenMilliseconds;
 

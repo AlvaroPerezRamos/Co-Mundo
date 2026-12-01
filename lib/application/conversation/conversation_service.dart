@@ -60,6 +60,7 @@ final class PreparedTurn {
     required this.imageSent,
     required this.startedNewConversation,
     required this.contextTokensBefore,
+    this.photoWaitMilliseconds = 0,
   });
 
   /// Texto exacto que recibe el modelo.
@@ -73,6 +74,9 @@ final class PreparedTurn {
 
   /// Tokens ocupados antes del turno.
   final int? contextTokensBefore;
+
+  /// Milisegundos que la pregunta esperó a que el modelo terminara de procesar la foto.
+  final int photoWaitMilliseconds;
 }
 
 /// Gestiona la conversación con el modelo: la foto, el contexto, el filtro de
@@ -96,6 +100,12 @@ class ConversationService {
   /// Número de turnos previos que se incluyen en el resumen al rehacer la conversación.
   static const int _summaryTurnCount = 3;
 
+  /// Fragmento que es solo el «Vale» con el que el modelo contestó a la preparación de la foto.
+  static final RegExp _preparationAcknowledgementChunk = RegExp(r'^(vale|ok|okay)[.!]*$', caseSensitive: false);
+
+  /// El mismo «Vale» al principio del texto visible.
+  static final RegExp _leadingPreparationAcknowledgement = RegExp(r'^(vale|ok|okay)[.!]*\s*', caseSensitive: false);
+
   final LanguageModel _languageModel;
   final List<ConversationTurn> _turns = [];
   Uint8List? _photoForModel;
@@ -104,6 +114,10 @@ class ConversationService {
   Future<void>? _activeGeneration;
   Future<bool>? _photoPreparation;
   bool _photoPreparationCancelled = false;
+
+  /// Si la próxima respuesta es la primera tras preparar la foto. En ese caso
+  /// el modelo a veces repite el «Vale» de la preparación, y se descarta.
+  bool _nextAnswerFollowsPhotoPreparation = false;
   String _conversationId = '';
 
   /// Turnos de la conversación actual.
@@ -121,6 +135,7 @@ class ConversationService {
   /// Empieza un tema nuevo con una foto ya preparada para el modelo.
   Future<void> startPhotoTopic(Uint8List photoForModel) async {
     await _cancelPhotoPreparation();
+    _nextAnswerFollowsPhotoPreparation = false;
     _photoForModel = photoForModel;
     _photoPendingForModel = true;
     _turns.clear();
@@ -191,6 +206,7 @@ class ConversationService {
         _photoPendingForModel = _photoForModel != null;
         return false;
       }
+      _nextAnswerFollowsPhotoPreparation = true;
       return true;
     } catch (error) {
       debugPrint('Preparación de la foto: $error');
@@ -236,6 +252,7 @@ class ConversationService {
   }) async {
     // Si el modelo aún está procesando la foto, se espera: cortarlo obligaría a
     // enviarla otra vez con la pregunta y se perdería todo lo ya procesado.
+    final photoWaitStopwatch = Stopwatch()..start();
     final preparationInProgress = _photoPreparation;
     if (preparationInProgress != null) {
       final photoPrepared = await preparationInProgress.timeout(
@@ -244,6 +261,7 @@ class ConversationService {
       );
       if (!photoPrepared) await _cancelPhotoPreparation();
     }
+    final photoWaitMilliseconds = preparationInProgress == null ? 0 : photoWaitStopwatch.elapsedMilliseconds;
     // Si había una generación interrumpida, se espera a que el motor la suelte.
     await _activeGeneration?.timeout(InteractionTimings.interruptedGenerationGrace, onTimeout: () {});
     if (!isStillWanted()) return const AnswerResult(outcome: AnswerOutcome.interrupted);
@@ -253,7 +271,12 @@ class ConversationService {
     _generationInProgress = true;
     final phrases = CharacterPhrases.forLanguage(language);
     try {
-      final preparedTurn = await _prepareTurn(question: question, language: language, phrases: phrases);
+      final preparedTurn = await _prepareTurn(
+        question: question,
+        language: language,
+        phrases: phrases,
+        photoWaitMilliseconds: photoWaitMilliseconds,
+      );
       onTurnPrepared?.call(preparedTurn);
       final query = ModelQuery(
         text: preparedTurn.prompt,
@@ -267,24 +290,41 @@ class ConversationService {
 
       final chunker = AnswerChunker(conversationContext: _conversationContext(question));
       final rawAnswer = StringBuffer();
+      // Tras preparar la foto, el modelo a veces empieza repitiendo el «Vale» de
+      // la preparación: si el primer fragmento es solo eso, no se dice ni se muestra.
+      var firstChunkPending = _nextAnswerFollowsPhotoPreparation;
+      var acknowledgementDropped = false;
+      _nextAnswerFollowsPhotoPreparation = false;
+      String visibleSoFar() {
+        final visibleText = SpeechTextCleaner.clean(chunker.visibleText);
+        return acknowledgementDropped ? visibleText.replaceFirst(_leadingPreparationAcknowledgement, '') : visibleText;
+      }
+
+      void deliver(String chunk) {
+        if (firstChunkPending) {
+          firstChunkPending = false;
+          if (_preparationAcknowledgementChunk.hasMatch(chunk.trim())) {
+            acknowledgementDropped = true;
+            return;
+          }
+        }
+        onSpeakableChunk(chunk, visibleSoFar());
+      }
+
       await for (final token in _languageModel.ask(query)) {
         if (!isStillWanted()) return const AnswerResult(outcome: AnswerOutcome.interrupted);
         if (rawAnswer.isEmpty) onFirstToken?.call();
         rawAnswer.write(token);
-        for (final chunk in chunker.add(token)) {
-          onSpeakableChunk(chunk, SpeechTextCleaner.clean(chunker.visibleText));
-        }
+        chunker.add(token).forEach(deliver);
       }
       if (!isStillWanted()) return const AnswerResult(outcome: AnswerOutcome.interrupted);
-      for (final chunk in chunker.close()) {
-        onSpeakableChunk(chunk, SpeechTextCleaner.clean(chunker.visibleText));
-      }
+      chunker.close().forEach(deliver);
 
       if (rawAnswer.toString().trim().isEmpty) {
         await _resetAfterFailure();
         return const AnswerResult(outcome: AnswerOutcome.failed);
       }
-      var visibleAnswer = SpeechTextCleaner.clean(chunker.visibleText);
+      var visibleAnswer = visibleSoFar();
       if (visibleAnswer.isEmpty) {
         // El filtro lo ha bloqueado todo: se responde con la alternativa prudente.
         visibleAnswer = phrases.unsafeAnswerFallback;
@@ -314,6 +354,7 @@ class ConversationService {
     required ChildQuestion question,
     required AppLanguage language,
     required CharacterPhrases phrases,
+    required int photoWaitMilliseconds,
   }) async {
     final contextTokensBefore = _languageModel.usedContextTokens;
     final contextNearlyFull = (contextTokensBefore ?? 0) >= ModelConfig.contextRebuildThresholdTokens;
@@ -344,6 +385,7 @@ class ConversationService {
       imageSent: _photoForModel != null && _photoPendingForModel,
       startedNewConversation: startedNewConversation,
       contextTokensBefore: contextTokensBefore,
+      photoWaitMilliseconds: photoWaitMilliseconds,
     );
   }
 

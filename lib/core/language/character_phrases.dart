@@ -125,8 +125,9 @@ final class SpanishCharacterPhrases implements CharacterPhrases {
 
   @override
   String get photoPreparationInstruction =>
-      'Esta es la foto que acaba de hacer el niño. Mírala con atención: enseguida te preguntará por ella. '
-      'Ahora contesta solo con la palabra «Vale».';
+      '(Mensaje automático de la app, no del niño.) Esta es la foto que el niño acaba de hacer; todavía no '
+      'ha preguntado nada. Mírala con atención. Responde a este mensaje solo con «Vale». Cuando el niño '
+      'pregunte, respóndele con normalidad, según tus instrucciones.';
 
   @override
   String conversationSummary(List<({String question, String answer})> previousTurns) {
@@ -200,8 +201,9 @@ final class EnglishCharacterPhrases implements CharacterPhrases {
 
   @override
   String get photoPreparationInstruction =>
-      'This is the photo the child has just taken. Look at it carefully: they will ask you about it soon. '
-      'For now, reply only with the word "OK".';
+      "(Automatic message from the app, not from the child.) This is the photo the child has just taken; they "
+      "haven't asked anything yet. Look at it carefully. Reply to this message only with \"OK\". When the "
+      'child asks, answer them normally, following your instructions.';
 
   @override
   String conversationSummary(List<({String question, String answer})> previousTurns) {

@@ -37,6 +37,7 @@ Los scripts, las imágenes descargadas y los registros de la evaluación no est�
 | 13  | El reconocedor local del móvil de pruebas dice estar disponible para es-ES, pero no devuelve texto | «Uy, no te he oído bien» en todas las preguntas | Si una pulsación larga no da texto, la app pasa a enviar el audio a Gemma durante la sesión |
 | 14  | Gemma 4 en GPU Adreno con precisión media (fp16) corrompe el texto (LiteRT-LM#3012) | Palabras partidas y letras cirílicas: «unos altav отлисos» | Opción de precisión completa (fp32) y filtro que descarta frases con letras de otro alfabeto |
 | 15  | La foto se procesaba con la primera pregunta, y la librería la procesa en la CPU por defecto | Unos 25 s de más en la primera pregunta de cada foto | La foto se envía al modelo al hacerla, en segundo plano; el motor (CPU o GPU) se elige en el diagnóstico |
+| 16  | Instrucción v7: «amigo curioso y cariñoso», «tono cálido» | En el móvil: «Es una pantalla de ordenador, mi amor. Es donde hacemos muchas cosas divertidas» | Instrucción v8: sin apelativos cariñosos y sin hablar como una persona (pendiente de medir) |
 
 ### Limitaciones de los modelos evaluados
 
@@ -107,12 +108,27 @@ Para medirlo en un Android, la pantalla de diagnóstico de la zona de padres mue
 - **La generación es muy lenta en esta GPU:** alrededor de un token por segundo, lejos de las cifras de la ficha del modelo. Por eso pasan entre 4 y 12 s entre el primer token y la primera palabra, aunque el primer fragmento se envía a la voz a las cuatro palabras.
 - En uno de los turnos apareció texto corrupto (punto 14).
 
-Las mejoras de los puntos 14 y 15 están implementadas, pero falta medirlas en el móvil con cada combinación de motor.
+#### Con la foto procesada al hacerla, según el motor
+
+Mismo móvil, pregunta por audio sobre una foto ya enviada al modelo en segundo plano.
+
+| Hito | Texto GPU fp16 · foto CPU | Texto CPU · foto CPU |
+| ---- | ------------------------- | -------------------- |
+| Procesar la foto (en segundo plano) | 40,7 s | 24,8 s |
+| Primer token | 5,7 s | 13,7 s, de los que unos 10 s fueron espera a la foto (se preguntó antes de que terminara) |
+| Del primer token a la primera palabra | 7,4 s | 0,4 s |
+| Turno completo | 19,8 s | 17,8 s |
+
+- **La primera pregunta ya no paga la foto** si el niño pregunta cuando el modelo ha terminado con ella: el primer token pasa de 30–37 s a unos 4–6 s.
+- **En este móvil la CPU genera unas 20 veces más rápido que la GPU**, y también procesa antes la foto. Por eso la CPU es ahora el motor por defecto para el texto. La precisión completa en GPU (fp32) no se midió: según la documentación de la librería, no cambia la velocidad de generación, que es el problema de la GPU aquí.
+- Con la primera versión de la instrucción de preparación, el modelo empezó una respuesta con «Vale.» y no contestó a la pregunta. Se corrigió la instrucción y se descarta ese «Vale» si aparece.
+
+Falta medir la foto en GPU y repetir las medidas con la instrucción de preparación corregida.
 
 ## 5. Pendiente de verificar
 
-- La latencia con la foto procesada en segundo plano y con cada combinación de motor (texto en CPU o GPU, fp16 o fp32, foto en CPU o GPU), para elegir la configuración por defecto.
-- Si la precisión completa (fp32) elimina el texto corrupto en GPU Adreno.
+- El procesado de la foto en GPU, y si la precisión completa (fp32) elimina el texto corrupto en GPU Adreno.
+- La calidad de las respuestas con la instrucción de preparación corregida.
 - Fluidez de la voz, estabilidad prolongada y consumo de memoria en el móvil.
 - El reconocedor local de Android necesita el paquete de idioma sin conexión. La app lo solicita en Android 13+, pero la descarga puede tardar o no estar disponible; y en el móvil de pruebas no devolvió texto aun estando instalado.
 - Las pruebas con voces reales de niños de 4 a 8 años (las actuales usan voz sintética).

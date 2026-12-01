@@ -21,9 +21,14 @@ enum ComputeUnit {
 /// es más lenta que la CPU o produce texto corrupto. Por eso es configurable
 /// desde el diagnóstico y se puede medir cada combinación.
 final class EngineSettings {
-  /// Crea una configuración. Los valores por defecto son los de la librería.
+  /// Crea una configuración.
+  ///
+  /// Por defecto el texto va en la CPU: en el móvil de pruebas (Snapdragon con
+  /// GPU Adreno) generaba unas 20 veces más rápido que en la GPU, que además
+  /// corrompía el texto con precisión media. La foto va en la CPU, como en la
+  /// librería, a la espera de medir la GPU.
   const EngineSettings({
-    this.textUnit = ComputeUnit.gpu,
+    this.textUnit = ComputeUnit.cpu,
     this.fullPrecision = false,
     this.visionUnit = ComputeUnit.cpu,
   });

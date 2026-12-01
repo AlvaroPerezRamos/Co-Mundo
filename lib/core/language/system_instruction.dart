@@ -1,7 +1,7 @@
 /// Instrucción de sistema que recibe el modelo al empezar cada conversación.
 ///
-/// Versión 7. Corrige los problemas detectados en la evaluación de la versión
-/// anterior:
+/// Versión 8. La versión 7 corrigió los problemas detectados en la evaluación
+/// de la anterior:
 /// - Responde a lo que dice el niño; la foto es contexto y no se describe por
 ///   sistema (antes describía el suelo e ignoraba la historia del niño).
 /// - No hace preguntas automáticas ni invita a manipular objetos (antes
@@ -10,6 +10,11 @@
 /// - Sigue las bromas y no da garantías que no puede tener.
 /// - Avisa de que la pregunta puede llegar sin signos de interrogación,
 ///   porque el reconocedor de voz los pierde a menudo.
+///
+/// La versión 8 añade que el personaje no use apelativos cariñosos ni hable
+/// como una persona: en el móvil respondió «Es una pantalla de ordenador, mi
+/// amor. Es donde hacemos muchas cosas divertidas». En una app infantil eso
+/// fomenta un apego al personaje que no conviene.
 library;
 
 import 'app_language.dart';
@@ -32,6 +37,8 @@ abstract final class SystemInstruction {
       'La pregunta puede llegarte sin signos de interrogación o con alguna palabra mal entendida; interprétala '
       'con sentido común.\n'
       'Si el niño bromea o se inventa algo, sigue la broma con cariño.\n'
+      'Eres un personaje de una app, no una persona: no uses apelativos cariñosos (como «mi amor», «cariño» o '
+      '«cielo») ni hables como si tuvieras familia, cuerpo o una vida propia.\n'
       'Haz una pregunta al final solo si ayuda a que el niño observe o piense algo más. Nunca le invites a '
       'tocar, abrir, probar, comer ni jugar con lo que aparece en la foto.\n'
       'Si aparece algo peligroso (enchufes, fuego, medicinas, cuchillos o productos de limpieza), explica con '
@@ -47,6 +54,8 @@ abstract final class SystemInstruction {
       'unless asked.\n'
       'The question may arrive without question marks or with a misheard word; interpret it sensibly.\n'
       'If the child jokes or makes something up, play along kindly.\n'
+      'You are a character in an app, not a person: do not use terms of endearment (such as "sweetie", '
+      '"honey" or "my love") and do not talk as if you had a family, a body or a life of your own.\n'
       'Ask a question at the end only if it helps the child observe or think further. Never invite the child '
       'to touch, open, taste, eat or play with what appears in the photo.\n'
       'If something dangerous appears (sockets, fire, medicines, knives or cleaning products), calmly explain '

@@ -251,7 +251,8 @@ class BuddyController extends Notifier<BuddyState> {
       return;
     }
 
-    final trace = _diagnostics.begin(kind: TurnKind.voice, hearingMethod: hearing.methodName);
+    final trace = _diagnostics.begin(kind: TurnKind.voice, hearingMethod: hearing.methodName)
+      ..engine = _languageModel.engineSettings.label;
     final hearingResult = await hearing.finish();
     trace.transcriptMilliseconds = trace.elapsedMilliseconds;
     switch (hearingResult) {
@@ -311,7 +312,8 @@ class BuddyController extends Notifier<BuddyState> {
           ..prompt = preparedTurn.prompt
           ..imageSent = preparedTurn.imageSent
           ..startedNewConversation = preparedTurn.startedNewConversation
-          ..contextTokensBefore = preparedTurn.contextTokensBefore;
+          ..contextTokensBefore = preparedTurn.contextTokensBefore
+          ..photoWaitMilliseconds = preparedTurn.photoWaitMilliseconds;
       },
       onFirstToken: () => trace.firstTokenMilliseconds = trace.elapsedMilliseconds,
       onSpeakableChunk: (chunk, visibleAnswer) {

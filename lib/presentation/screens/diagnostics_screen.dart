@@ -260,6 +260,7 @@ class _TraceTile extends StatelessWidget {
           _KeyValueRow(label: 'Motor', value: trace.engine.isEmpty ? '–' : trace.engine),
           _KeyValueRow(label: 'Oído por', value: trace.hearingMethod),
           _KeyValueRow(label: 'Texto listo', value: TurnTrace.formatSeconds(trace.transcriptMilliseconds)),
+          _KeyValueRow(label: 'Espera a la foto', value: TurnTrace.formatSeconds(trace.photoWaitMilliseconds)),
           _KeyValueRow(label: 'Primer token', value: TurnTrace.formatSeconds(trace.firstTokenMilliseconds)),
           _KeyValueRow(label: 'Lo que oyó', value: trace.transcript.isEmpty ? '–' : '«${trace.transcript}»'),
           _KeyValueRow(label: 'Foto enviada', value: trace.imageSent ? 'sí' : 'no'),
