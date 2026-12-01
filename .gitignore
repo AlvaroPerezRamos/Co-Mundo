@@ -1,49 +1,89 @@
-# Flutter / Dart
+# ─────────────────────────────── Flutter / Dart ───────────────────────────────
+# Caché de herramientas y dependencias (se regeneran con `flutter pub get`).
 .dart_tool/
-.flutter-plugins
-.flutter-plugins-dependencies
 .packages
 .pub-cache/
 .pub/
+.flutter-plugins
+.flutter-plugins-dependencies
+# Carpetas de compilación (raíz, android/, android/app/…).
 build/
+# Cobertura de tests y documentación generada.
+coverage/
+doc/api/
+# Versión local de Flutter gestionada con FVM.
+.fvm/flutter_sdk
+# Ficheros temporales de los símbolos de depuración y de `--split-debug-info`.
+*.symbols
+app.*.symbols
+app.*.map.json
 
-# IDE
+# ─────────────────────────────── Android ───────────────────────────────
+# Rutas locales del SDK de Android y de Flutter (cada equipo tiene las suyas).
+local.properties
+# Cachés de Gradle y Kotlin.
+.gradle/
+.kotlin/
+.cxx/
+.externalNativeBuild/
+android/captures/
+# Generados por Flutter en cada compilación.
+android/gradlew
+android/gradlew.bat
+android/gradle/wrapper/gradle-wrapper.jar
+GeneratedPluginRegistrant.java
+# Firma de la app: nunca se publica.
+key.properties
+*.keystore
+*.jks
+
+# ─────────────────────────────── iOS (por si se añade la plataforma) ───────────────────────────────
+Pods/
+*.xcworkspace
+**/ios/Flutter/Generated.xcconfig
+**/ios/Flutter/ephemeral/
+**/ios/Flutter/flutter_export_environment.sh
+**/ios/.symlinks/
+xcuserdata/
+DerivedData/
+
+# ─────────────────────────────── Servicios y secretos ───────────────────────────────
+google-services.json
+GoogleService-Info.plist
+.env
+.env.*
+
+# ─────────────────────────────── Artefactos ───────────────────────────────
+# El APK se publica como Release de GitHub, no en el repositorio.
+dist/
+*.apk
+*.aab
+# Modelos descargados (pesan GB).
+*.litertlm
+*.tflite
+*.task
+# Registros.
+*.log
+
+# ─────────────────────────────── Editores ───────────────────────────────
+# Android Studio / IntelliJ.
 .idea/
 *.iml
 *.ipr
 *.iws
-
-# Configuración local de VS Code (se comparte solo launch.json)
+# VS Code: solo se comparte launch.json.
 .vscode/*
 !.vscode/launch.json
+# Historial local de VS Code.
+.history/
 
-# Sistema
+# ─────────────────────────────── Sistema operativo ───────────────────────────────
 .DS_Store
+Thumbs.db
+desktop.ini
+*~
 
-# Artefactos compilados: el APK se publica como Release, no en el repositorio
-dist/
-*.apk
-*.aab
-
-# Modelos descargados (pesan GB)
-*.litertlm
-*.tflite
-
-# Archivos de configuración de Android Studio
-local.properties
-
-# Archivos de configuración de Xcode
-*.xcworkspace
-
-# Archivos de configuración de CocoaPods
-Pods/
-
-# Archivos de configuración de Flutter
-.flutter-plugins
-
-# Archivos de configuración de Firebase
-google-services.json
-
-# Capturas de pantalla de `flutter screenshot` en la raíz del proyecto
-# (solo en la raíz, para no ignorar las imágenes de assets/)
+# ─────────────────────────────── Capturas ───────────────────────────────
+# Capturas de `flutter screenshot` en la raíz del proyecto (solo en la raíz,
+# para no ignorar las imágenes de assets/).
 /flutter_*.png

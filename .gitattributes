@@ -1,12 +1,41 @@
 # Todo el texto se guarda en el repositorio con saltos de línea LF.
 * text=auto eol=lf
-# Scripts de Windows con CRLF.
+
+# Scripts de Windows con CRLF; los de Unix, siempre con LF.
 *.bat text eol=crlf
 *.cmd text eol=crlf
-# Binarios.
+*.ps1 text eol=crlf
+*.sh text eol=lf
+gradlew text eol=lf
+
+# Imágenes.
 *.png binary
 *.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+# Fuentes.
 *.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary
+# Sonido.
 *.wav binary
 *.mp3 binary
+*.ogg binary
+*.m4a binary
+# Documentos y comprimidos.
+*.pdf binary
+*.zip binary
+# Compilados y claves.
 *.jar binary
+*.so binary
+*.keystore binary
+*.jks binary
+# Modelos de IA.
+*.litertlm binary
+*.tflite binary
+
+# Ficheros generados: no se muestran en los diffs de las PR.
+pubspec.lock linguist-generated=true
