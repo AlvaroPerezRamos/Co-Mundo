@@ -27,6 +27,11 @@ abstract final class InteractionTimings {
   /// Tiempo máximo de espera a que el motor libere una generación interrumpida.
   static const Duration interruptedGenerationGrace = Duration(seconds: 3);
 
+  /// Tiempo máximo que una pregunta espera a que el modelo termine de procesar
+  /// la foto. Pasado este plazo se cancela la preparación y la foto viaja con
+  /// la pregunta, como si no se hubiera preparado.
+  static const Duration photoPreparationLimit = Duration(seconds: 90);
+
   /// Tiempo en segundo plano tras el que se olvidan la foto y la conversación.
   static const Duration sessionTimeout = Duration(minutes: 2);
 }

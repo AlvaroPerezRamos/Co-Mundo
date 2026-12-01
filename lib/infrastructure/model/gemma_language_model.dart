@@ -10,6 +10,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/config/model_config.dart';
+import '../../domain/models/engine_settings.dart';
 import '../../domain/ports/language_model.dart';
 
 /// Gemma 4 E2B ejecutándose en el móvil con el motor LiteRT-LM.
@@ -20,9 +21,14 @@ import '../../domain/ports/language_model.dart';
 ///   llega vacía.
 /// - El `topK` por defecto es 1 (decodificación voraz): se fija explícitamente.
 /// - Tras `stopGeneration` el motor puede olvidar las imágenes del contexto.
+/// - Si la GPU no se puede usar, la librería cae a la CPU sin avisar: el
+///   backend real se lee de `activeBackend` después de cargar.
 class GemmaLanguageModel implements LanguageModel {
-  /// Crea el modelo. [_preferences] guarda el identificador del modelo instalado.
-  GemmaLanguageModel({required this._preferences});
+  /// Crea el modelo.
+  ///
+  /// `preferences` guarda el identificador del modelo instalado y
+  /// `engineSettings` indica dónde se ejecuta al cargarlo.
+  GemmaLanguageModel({required this._preferences, this._engineSettings = const EngineSettings()});
 
   static const String _installedModelIdKey = 'co_mundo.installed_model_id';
 
@@ -31,11 +37,23 @@ class GemmaLanguageModel implements LanguageModel {
   InferenceModel? _model;
   InferenceChat? _chat;
   CancelToken? _downloadCancelToken;
+  EngineSettings _engineSettings;
+  Future<void>? _loading;
+  int? _lastLoadMilliseconds;
 
   @override
-  String get description => _model == null
-      ? '${ModelConfig.displayName} · sin cargar'
-      : '${ModelConfig.displayName} · ${_model!.activeBackend?.name ?? 'cpu'}';
+  String get description {
+    final model = _model;
+    if (model == null) return '${ModelConfig.displayName} · sin cargar · pedido: ${_engineSettings.label}';
+    final activeTextBackend = model.activeBackend?.name.toUpperCase() ?? 'CPU';
+    final loadMilliseconds = _lastLoadMilliseconds;
+    final loadTime = loadMilliseconds == null ? '' : ' · cargado en ${(loadMilliseconds / 1000).toStringAsFixed(1)} s';
+    // Se muestra el backend real del texto: si la GPU falló, aquí se ve «CPU».
+    return '${ModelConfig.displayName} · pedido: ${_engineSettings.label} · texto en $activeTextBackend$loadTime';
+  }
+
+  @override
+  EngineSettings get engineSettings => _engineSettings;
 
   @override
   bool get hasConversation => _chat != null;
@@ -101,8 +119,14 @@ class GemmaLanguageModel implements LanguageModel {
   void cancelDownload() => _downloadCancelToken?.cancel('Cancelado por el adulto');
 
   @override
-  Future<void> load() async {
-    if (_model != null) return;
+  Future<void> load() {
+    if (_model != null) return Future.value();
+    // Si ya se está cargando, se espera a esa misma carga en vez de lanzar otra.
+    return _loading ??= _loadModel().whenComplete(() => _loading = null);
+  }
+
+  Future<void> _loadModel() async {
+    final loadStopwatch = Stopwatch()..start();
     await _ensureEngineInitialized();
     // Vuelve a marcar el modelo como activo; no descarga nada si ya está en disco.
     try {
@@ -110,15 +134,52 @@ class GemmaLanguageModel implements LanguageModel {
     } on Exception catch (error) {
       debugPrint('Activación del modelo al cargar: $error');
     }
+    final engineSettings = _engineSettings;
     _model = await FlutterEdgeAi.getActiveModel(
       maxTokens: ModelConfig.contextWindowTokens,
       supportImage: true,
       supportAudio: true,
-      // En Android la GPU (OpenCL) es la opción más rápida; en iOS Metal falla
-      // al crear el motor de esta familia de modelos, así que se usa la CPU.
-      preferredBackend: Platform.isIOS ? PreferredBackend.cpu : PreferredBackend.gpu,
+      preferredBackend: _backendFor(engineSettings.textUnit),
+      preferredVisionBackend: _backendFor(engineSettings.visionUnit),
+      // Sin indicarlo, la GPU usa precisión media (fp16), que con Gemma 4 en
+      // Adreno puede corromper el texto. En CPU la librería ignora el valor.
+      activationDataType: engineSettings.fullPrecision ? ActivationDataType.float32 : null,
     );
+    _lastLoadMilliseconds = loadStopwatch.elapsedMilliseconds;
     debugPrint('Modelo cargado: $description');
+  }
+
+  /// Traduce la unidad de cálculo al backend de la librería.
+  ///
+  /// En iOS, Metal falla al crear el motor de esta familia de modelos, así que
+  /// allí se usa siempre la CPU.
+  static PreferredBackend _backendFor(ComputeUnit computeUnit) {
+    if (Platform.isIOS) return PreferredBackend.cpu;
+    return switch (computeUnit) {
+      ComputeUnit.cpu => PreferredBackend.cpu,
+      ComputeUnit.gpu => PreferredBackend.gpu,
+    };
+  }
+
+  @override
+  Future<void> configureEngine(EngineSettings engineSettings) async {
+    if (engineSettings == _engineSettings) return;
+    _engineSettings = engineSettings;
+    // Si había una carga en curso, se deja terminar antes de descargar el modelo.
+    try {
+      await _loading;
+    } catch (error) {
+      debugPrint('Carga anterior al cambiar de motor: $error');
+    }
+    await endConversation();
+    final loadedModel = _model;
+    _model = null;
+    _lastLoadMilliseconds = null;
+    try {
+      await loadedModel?.close();
+    } on Exception catch (error) {
+      debugPrint('Cierre del modelo al cambiar de motor: $error');
+    }
   }
 
   @override

@@ -3,6 +3,8 @@ library;
 
 import 'dart:typed_data';
 
+import '../models/engine_settings.dart';
+
 /// Se lanza cuando el adulto cancela la descarga del modelo.
 final class ModelDownloadCancelledException implements Exception {
   /// Crea la excepción.
@@ -53,8 +55,18 @@ abstract interface class LanguageModel {
   /// Cancela la descarga en curso, si la hay.
   void cancelDownload();
 
+  /// Configuración del motor con la que se carga el modelo.
+  EngineSettings get engineSettings;
+
   /// Carga el modelo en memoria. No hace nada si ya está cargado.
   Future<void> load();
+
+  /// Cambia dónde y cómo se ejecuta el modelo.
+  ///
+  /// Si la configuración es distinta de la actual, cierra la conversación y
+  /// descarga el modelo de memoria; el siguiente [load] lo carga con la nueva.
+  /// Quien llame debe volver a enviar la foto, porque la conversación se pierde.
+  Future<void> configureEngine(EngineSettings engineSettings);
 
   /// Abre una conversación nueva con la [systemInstruction] indicada y cierra
   /// la anterior, si la había.

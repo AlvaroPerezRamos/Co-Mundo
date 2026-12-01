@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../application/listening/hearing_strategy.dart';
 import '../core/language/app_language.dart';
+import '../domain/models/engine_settings.dart';
 import 'providers.dart';
 
 /// Preferencias de la app.
@@ -16,6 +17,7 @@ final class AppSettings {
     this.saveMemories = false,
     this.handsFree = true,
     this.hearingPreference = HearingPreference.automatic,
+    this.engineSettings = const EngineSettings(),
   });
 
   /// Velocidad de la voz (0,25 lenta – 0,7 rápida).
@@ -33,6 +35,9 @@ final class AppSettings {
   /// Cómo llega la pregunta al modelo.
   final HearingPreference hearingPreference;
 
+  /// Dónde y cómo se ejecuta el modelo (se cambia desde el diagnóstico).
+  final EngineSettings engineSettings;
+
   /// Copia con los campos indicados cambiados.
   AppSettings copyWith({
     double? speechRate,
@@ -40,12 +45,14 @@ final class AppSettings {
     bool? saveMemories,
     bool? handsFree,
     HearingPreference? hearingPreference,
+    EngineSettings? engineSettings,
   }) => AppSettings(
     speechRate: speechRate ?? this.speechRate,
     language: language ?? this.language,
     saveMemories: saveMemories ?? this.saveMemories,
     handsFree: handsFree ?? this.handsFree,
     hearingPreference: hearingPreference ?? this.hearingPreference,
+    engineSettings: engineSettings ?? this.engineSettings,
   );
 }
 
@@ -56,18 +63,28 @@ class SettingsController extends Notifier<AppSettings> {
   static const String _saveMemoriesKey = 'co_mundo.save_memories';
   static const String _handsFreeKey = 'co_mundo.hands_free';
   static const String _hearingPreferenceKey = 'co_mundo.hearing_preference';
+  static const String _textUnitKey = 'co_mundo.engine.text_unit';
+  static const String _fullPrecisionKey = 'co_mundo.engine.full_precision';
+  static const String _visionUnitKey = 'co_mundo.engine.vision_unit';
 
   @override
   AppSettings build() {
     final preferences = ref.read(sharedPreferencesProvider);
     const defaults = AppSettings();
     final storedHearingPreference = preferences.getString(_hearingPreferenceKey);
+    final computeUnits = ComputeUnit.values.asNameMap();
+    final defaultEngine = defaults.engineSettings;
     return AppSettings(
       speechRate: preferences.getDouble(_speechRateKey) ?? defaults.speechRate,
       language: AppLanguage.fromLocaleTag(preferences.getString(_languageKey)),
       saveMemories: preferences.getBool(_saveMemoriesKey) ?? defaults.saveMemories,
       handsFree: preferences.getBool(_handsFreeKey) ?? defaults.handsFree,
       hearingPreference: HearingPreference.values.asNameMap()[storedHearingPreference] ?? defaults.hearingPreference,
+      engineSettings: EngineSettings(
+        textUnit: computeUnits[preferences.getString(_textUnitKey)] ?? defaultEngine.textUnit,
+        fullPrecision: preferences.getBool(_fullPrecisionKey) ?? defaultEngine.fullPrecision,
+        visionUnit: computeUnits[preferences.getString(_visionUnitKey)] ?? defaultEngine.visionUnit,
+      ),
     );
   }
 
@@ -80,6 +97,9 @@ class SettingsController extends Notifier<AppSettings> {
     await preferences.setBool(_saveMemoriesKey, state.saveMemories);
     await preferences.setBool(_handsFreeKey, state.handsFree);
     await preferences.setString(_hearingPreferenceKey, state.hearingPreference.name);
+    await preferences.setString(_textUnitKey, state.engineSettings.textUnit.name);
+    await preferences.setBool(_fullPrecisionKey, state.engineSettings.fullPrecision);
+    await preferences.setString(_visionUnitKey, state.engineSettings.visionUnit.name);
   }
 }
 

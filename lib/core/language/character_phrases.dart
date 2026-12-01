@@ -60,6 +60,11 @@ abstract interface class CharacterPhrases {
   /// Texto que acompaña a una pregunta enviada como audio.
   String get audioQuestionInstruction;
 
+  /// Texto que acompaña a la foto cuando se envía al modelo nada más hacerla,
+  /// antes de que el niño pregunte. Pide una respuesta mínima, porque solo
+  /// interesa que el modelo procese la imagen.
+  String get photoPreparationInstruction;
+
   /// Prefijo con el resumen de la conversación anterior, que se envía cuando
   /// se abre una conversación nueva por falta de contexto.
   String conversationSummary(List<({String question, String answer})> previousTurns);
@@ -117,6 +122,11 @@ final class SpanishCharacterPhrases implements CharacterPhrases {
 
   @override
   String get audioQuestionInstruction => 'El audio es la pregunta del niño. Contesta a lo que dice.';
+
+  @override
+  String get photoPreparationInstruction =>
+      'Esta es la foto que acaba de hacer el niño. Mírala con atención: enseguida te preguntará por ella. '
+      'Ahora contesta solo con la palabra «Vale».';
 
   @override
   String conversationSummary(List<({String question, String answer})> previousTurns) {
@@ -187,6 +197,11 @@ final class EnglishCharacterPhrases implements CharacterPhrases {
 
   @override
   String get audioQuestionInstruction => "The audio is the child's question. Answer what they say.";
+
+  @override
+  String get photoPreparationInstruction =>
+      'This is the photo the child has just taken. Look at it carefully: they will ask you about it soon. '
+      'For now, reply only with the word "OK".';
 
   @override
   String conversationSummary(List<({String question, String answer})> previousTurns) {

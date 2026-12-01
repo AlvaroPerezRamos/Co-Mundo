@@ -16,7 +16,8 @@ import '../../domain/ports/speech_recognizer.dart';
 /// `speech_to_text` recurre en silencio a un reconocedor en red si no hay uno
 /// local. Para evitarlo, antes de usarlo se pregunta al sistema, a través del
 /// canal nativo `co_mundo/asr` (`MainActivity.kt`), si el idioma se puede
-/// reconocer en el dispositivo. Además, todas las escuchas piden `onDevice: true`.
+/// reconocer en el dispositivo. Ninguna escucha empieza si la respuesta es
+/// «no» para su idioma, y todas piden además `onDevice: true`.
 class DeviceSpeechRecognizer implements SpeechRecognizer {
   static const MethodChannel _onDeviceRecognitionChannel = MethodChannel('co_mundo/asr');
 
@@ -42,7 +43,10 @@ class DeviceSpeechRecognizer implements SpeechRecognizer {
   final ValueNotifier<int> _stoppedCount = ValueNotifier(0);
 
   bool _engineReady = false;
-  bool? _onDeviceAvailable;
+
+  /// Disponibilidad del reconocedor local por idioma: cada idioma tiene su
+  /// propio paquete, y que uno esté instalado no dice nada de los demás.
+  final Map<String, bool> _onDeviceAvailabilityByLocale = {};
   String _availabilityDescription = 'sin comprobar';
 
   /// Último error real del motor (no de silencio), visible en el diagnóstico.
@@ -80,9 +84,9 @@ class DeviceSpeechRecognizer implements SpeechRecognizer {
 
   @override
   Future<bool> isOnDeviceAvailable(String localeTag) async {
-    final cachedAnswer = _onDeviceAvailable;
+    final cachedAnswer = _onDeviceAvailabilityByLocale[localeTag];
     if (cachedAnswer != null) return cachedAnswer;
-    if (!Platform.isAndroid) return _onDeviceAvailable = false;
+    if (!Platform.isAndroid) return _onDeviceAvailabilityByLocale[localeTag] = false;
     try {
       final rawStatus = await _onDeviceRecognitionChannel.invokeMethod<Map<Object?, Object?>>('status', {
         'lang': localeTag,
@@ -95,12 +99,12 @@ class DeviceSpeechRecognizer implements SpeechRecognizer {
         unawaited(_onDeviceRecognitionChannel.invokeMethod<bool>('download', {'lang': localeTag}));
       }
       _availabilityDescription =
-          'reconocedor local: ${onDevice ? 'sí' : 'no'}'
+          '$localeTag · reconocedor local: ${onDevice ? 'sí' : 'no'}'
           '${languageInstalled == null ? '' : ', idioma instalado: ${languageInstalled == true ? 'sí' : 'no'}'}';
-      return _onDeviceAvailable = onDevice && languageInstalled != false;
+      return _onDeviceAvailabilityByLocale[localeTag] = onDevice && languageInstalled != false;
     } on PlatformException catch (error) {
-      _availabilityDescription = 'reconocedor local: error ${error.message}';
-      return _onDeviceAvailable = false;
+      _availabilityDescription = '$localeTag · reconocedor local: error ${error.message}';
+      return _onDeviceAvailabilityByLocale[localeTag] = false;
     }
   }
 
@@ -188,6 +192,9 @@ class DeviceSpeechRecognizer implements SpeechRecognizer {
     required String localeTag,
     required void Function(String partialTranscript) onPartialTranscript,
   }) async {
+    // Sin reconocedor local, speech_to_text usaría el del sistema, que puede
+    // enviar la voz a un servidor. Por privacidad, en ese caso no se escucha.
+    if (!await isOnDeviceAvailable(localeTag)) return false;
     if (!await _ensureEngineReady()) return false;
     _resetTranscript(onPartialTranscript);
     _heldLocaleTag = localeTag;
@@ -213,6 +220,8 @@ class DeviceSpeechRecognizer implements SpeechRecognizer {
     required String localeTag,
     required void Function(String partialTranscript) onPartialTranscript,
   }) async {
+    // Misma regla de privacidad que en la escucha mantenida.
+    if (!await isOnDeviceAvailable(localeTag)) return false;
     if (!await _ensureEngineReady()) return false;
     _resetTranscript(onPartialTranscript);
     _isHolding = false;

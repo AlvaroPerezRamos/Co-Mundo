@@ -82,7 +82,9 @@ final class PreparedTurn {
 /// controlador decida qué hacer con ellos. Así se puede probar sin móvil.
 ///
 /// Reglas que aplica:
-/// - La foto se envía en el primer turno de cada conversación y no se repite.
+/// - La foto se envía al modelo nada más hacerla ([preparePhoto]), mientras el
+///   niño piensa qué preguntar. Si no se ha podido, viaja con la primera
+///   pregunta. En los dos casos se envía una sola vez por conversación.
 /// - Si una generación se interrumpe, la foto se vuelve a enviar en el turno
 ///   siguiente, porque el motor puede haberla olvidado.
 /// - Antes de que se llene el contexto (y la librería descarte la foto), abre
@@ -100,6 +102,8 @@ class ConversationService {
   bool _photoPendingForModel = false;
   bool _generationInProgress = false;
   Future<void>? _activeGeneration;
+  Future<bool>? _photoPreparation;
+  bool _photoPreparationCancelled = false;
   String _conversationId = '';
 
   /// Turnos de la conversación actual.
@@ -111,8 +115,12 @@ class ConversationService {
   /// Indica si la siguiente pregunta llevará la foto.
   bool get photoPendingForModel => _photoPendingForModel;
 
+  /// Indica si el modelo está procesando la foto ahora mismo.
+  bool get isPreparingPhoto => _photoPreparation != null;
+
   /// Empieza un tema nuevo con una foto ya preparada para el modelo.
   Future<void> startPhotoTopic(Uint8List photoForModel) async {
+    await _cancelPhotoPreparation();
     _photoForModel = photoForModel;
     _photoPendingForModel = true;
     _turns.clear();
@@ -125,12 +133,14 @@ class ConversationService {
   /// Se usa al cambiar de idioma: la instrucción de sistema cambia y hace falta
   /// una conversación nueva, pero el niño sigue hablando de la misma foto.
   Future<void> restartKeepingPhoto() async {
+    await _cancelPhotoPreparation();
     await _languageModel.endConversation();
     _photoPendingForModel = _photoForModel != null;
   }
 
   /// Olvida la foto y la conversación (privacidad).
   Future<void> forget() async {
+    await _cancelPhotoPreparation();
     _photoForModel = null;
     _photoPendingForModel = false;
     _turns.clear();
@@ -138,7 +148,71 @@ class ConversationService {
     await _languageModel.endConversation();
   }
 
+  /// Envía la foto al modelo ya, sin esperar a la primera pregunta.
+  ///
+  /// Procesar la imagen es, con diferencia, lo más lento de un turno. Si se
+  /// hace mientras el niño decide qué preguntar, la primera respuesta solo
+  /// tiene que procesar la pregunta. La respuesta del modelo a este paso se
+  /// descarta y no cuenta como turno.
+  ///
+  /// [interrupt] no la detiene: el niño que pulsa la oreja mientras tanto
+  /// solo hace que su pregunta espere a que termine. Sí la cancelan una foto
+  /// nueva, el cambio de idioma y el borrado del historial.
+  ///
+  /// Devuelve `true` si el modelo ha procesado la foto.
+  Future<bool> preparePhoto({required AppLanguage language}) {
+    final preparationInProgress = _photoPreparation;
+    if (preparationInProgress != null) return preparationInProgress;
+    final photo = _photoForModel;
+    if (photo == null || !_photoPendingForModel) return Future.value(false);
+    _photoPreparationCancelled = false;
+    return _photoPreparation = _sendPhotoToModel(photo, language);
+  }
+
+  Future<bool> _sendPhotoToModel(Uint8List photo, AppLanguage language) async {
+    // Si había una respuesta interrumpida, se espera a que el motor la suelte.
+    await _activeGeneration?.timeout(InteractionTimings.interruptedGenerationGrace, onTimeout: () {});
+    try {
+      if (!_languageModel.hasConversation) {
+        await _languageModel.startConversation(SystemInstruction.forLanguage(language));
+      }
+      // Cancelada mientras se abría la conversación: no se llega a enviar.
+      if (_photoPreparationCancelled) return false;
+      _photoPendingForModel = false;
+      final query = ModelQuery(
+        text: CharacterPhrases.forLanguage(language).photoPreparationInstruction,
+        imageBytes: photo,
+      );
+      await for (final _ in _languageModel.ask(query)) {
+        if (_photoPreparationCancelled) break;
+      }
+      if (_photoPreparationCancelled) {
+        // Al cortar, el motor puede haber olvidado la imagen: irá con la pregunta.
+        _photoPendingForModel = _photoForModel != null;
+        return false;
+      }
+      return true;
+    } catch (error) {
+      debugPrint('Preparación de la foto: $error');
+      await _resetAfterFailure();
+      return false;
+    } finally {
+      _photoPreparation = null;
+    }
+  }
+
+  /// Corta la preparación de la foto, si está en curso, y espera a que acabe.
+  Future<void> _cancelPhotoPreparation() async {
+    final preparationInProgress = _photoPreparation;
+    if (preparationInProgress == null) return;
+    _photoPreparationCancelled = true;
+    await _languageModel.stopGeneration();
+    await preparationInProgress.timeout(InteractionTimings.interruptedGenerationGrace, onTimeout: () => false);
+  }
+
   /// Interrumpe la generación en curso, si la hay.
+  ///
+  /// No afecta a la preparación de la foto (ver [preparePhoto]).
   Future<void> interrupt() async {
     if (!_generationInProgress) return;
     await _languageModel.stopGeneration();
@@ -160,6 +234,16 @@ class ConversationService {
     VoidCallback? onFirstToken,
     void Function(PreparedTurn preparedTurn)? onTurnPrepared,
   }) async {
+    // Si el modelo aún está procesando la foto, se espera: cortarlo obligaría a
+    // enviarla otra vez con la pregunta y se perdería todo lo ya procesado.
+    final preparationInProgress = _photoPreparation;
+    if (preparationInProgress != null) {
+      final photoPrepared = await preparationInProgress.timeout(
+        InteractionTimings.photoPreparationLimit,
+        onTimeout: () => false,
+      );
+      if (!photoPrepared) await _cancelPhotoPreparation();
+    }
     // Si había una generación interrumpida, se espera a que el motor la suelte.
     await _activeGeneration?.timeout(InteractionTimings.interruptedGenerationGrace, onTimeout: () {});
     if (!isStillWanted()) return const AnswerResult(outcome: AnswerOutcome.interrupted);

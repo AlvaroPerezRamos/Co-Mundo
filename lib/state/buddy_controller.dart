@@ -16,6 +16,7 @@ import '../application/media/photo_preparer.dart';
 import '../core/config/interaction_timings.dart';
 import '../core/language/character_phrases.dart';
 import '../domain/models/child_question.dart';
+import '../domain/models/engine_settings.dart';
 import '../domain/models/permission_outcome.dart';
 import '../domain/ports/language_model.dart';
 import '../domain/ports/memory_repository.dart';
@@ -121,7 +122,8 @@ class BuddyController extends Notifier<BuddyState> {
       return;
     }
 
-    final trace = _diagnostics.begin(kind: TurnKind.photo, hearingMethod: '–');
+    final trace = _diagnostics.begin(kind: TurnKind.photo, hearingMethod: '–')
+      ..engine = _languageModel.engineSettings.label;
     state = state.copyWith(
       phase: BuddyPhase.looking,
       cameraReady: false,
@@ -163,6 +165,8 @@ class BuddyController extends Notifier<BuddyState> {
         ..totalMilliseconds = trace.elapsedMilliseconds
         ..outcome = 'correcto';
       _diagnostics.refresh();
+      // El modelo empieza a mirar la foto mientras el niño piensa qué preguntar.
+      unawaited(_preparePhotoInBackground());
 
       if (!_isCurrent(actionId)) return;
       state = state.copyWith(phase: BuddyPhase.idle, cameraReady: false);
@@ -289,6 +293,7 @@ class BuddyController extends Notifier<BuddyState> {
 
   Future<void> _answer(ChildQuestion question, TurnTrace trace) async {
     final actionId = _currentActionId;
+    trace.engine = _languageModel.engineSettings.label;
     state = state.copyWith(phase: BuddyPhase.thinking, answer: '', characterLine: '');
 
     // Reacción inmediata para que el niño sepa que se le ha oído.
@@ -455,8 +460,50 @@ class BuddyController extends Notifier<BuddyState> {
     }
     if (previous?.language != next.language) {
       // La instrucción de sistema cambia de idioma: hace falta conversación nueva.
-      unawaited(_conversation.restartKeepingPhoto());
+      unawaited(_restartConversationKeepingPhoto());
     }
+    if (previous != null && previous.engineSettings != next.engineSettings) {
+      unawaited(_applyEngineSettings(next.engineSettings));
+    }
+  }
+
+  /// Abre una conversación nueva sobre la misma foto y la vuelve a enviar al modelo.
+  Future<void> _restartConversationKeepingPhoto() async {
+    await _conversation.restartKeepingPhoto();
+    if (ref.mounted) await _preparePhotoInBackground();
+  }
+
+  /// Recarga el modelo con otra configuración de motor (CPU o GPU).
+  ///
+  /// Mientras carga, el personaje está «despertándose» y no acepta preguntas.
+  Future<void> _applyEngineSettings(EngineSettings engineSettings) async {
+    await _interruptCurrentAction();
+    await _conversation.restartKeepingPhoto();
+    await _languageModel.configureEngine(engineSettings);
+    if (!ref.mounted) return;
+    state = state.copyWith(phase: BuddyPhase.waking, characterLine: _phrases.waking, answer: '');
+    try {
+      await _languageModel.load();
+    } catch (error) {
+      // Si la combinación no funciona en este móvil, se verá al preguntar y en el diagnóstico.
+      debugPrint('Carga del modelo con el motor nuevo: $error');
+    }
+    if (!ref.mounted) return;
+    state = state.copyWith(phase: BuddyPhase.idle, characterLine: '');
+    await _preparePhotoInBackground();
+  }
+
+  /// Hace que el modelo procese la foto actual en segundo plano y lo registra
+  /// en el diagnóstico. No hace nada si no hay foto pendiente.
+  Future<void> _preparePhotoInBackground() async {
+    if (!_conversation.photoPendingForModel) return;
+    final trace = _diagnostics.begin(kind: TurnKind.photoPreparation, hearingMethod: '–')
+      ..engine = _languageModel.engineSettings.label;
+    final photoPrepared = await _conversation.preparePhoto(language: _settings.language);
+    if (!ref.mounted) return;
+    if (photoPrepared) trace.totalMilliseconds = trace.elapsedMilliseconds;
+    trace.outcome = photoPrepared ? 'correcto' : 'cancelado';
+    _diagnostics.refresh();
   }
 
   // ─────────────────────────────── Frases del personaje ───────────────────────────────

@@ -36,5 +36,24 @@ void main() {
       expect(spokenText, contains('Avisa a un adulto.'));
       expect(chunker.blockedSentences, hasLength(1));
     });
+
+    test('no dice la frase corrupta con letras de otro alfabeto', () {
+      final chunker = AnswerChunker();
+      final chunks = chunkWordByWord(
+        chunker,
+        'Sirven para oír. Son como unos altav отлисos para tu oído. ¿Qué te gustaría escuchar?',
+      );
+      final spokenText = chunks.join(' ');
+      expect(spokenText, isNot(contains('отлисos')));
+      expect(spokenText, contains('Sirven para oír.'));
+      expect(spokenText, contains('¿Qué te gustaría escuchar?'));
+      expect(chunker.blockedSentences, hasLength(1));
+    });
+
+    test('las tildes, la eñe y los signos del español no cuentan como otro alfabeto', () {
+      final chunker = AnswerChunker();
+      chunkWordByWord(chunker, '¡Qué pingüino tan pequeñín! ¿Lo ves?');
+      expect(chunker.blockedSentences, isEmpty);
+    });
   });
 }

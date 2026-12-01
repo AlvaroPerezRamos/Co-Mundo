@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:co_mundo/application/conversation/conversation_service.dart';
 import 'package:co_mundo/core/config/model_config.dart';
 import 'package:co_mundo/core/language/app_language.dart';
+import 'package:co_mundo/core/language/character_phrases.dart';
 import 'package:co_mundo/domain/models/child_question.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -111,5 +112,62 @@ void main() {
     final query = languageModel.receivedQueries.single;
     expect(query.audioWavBytes, same(audio));
     expect(query.text, contains('audio'));
+  });
+
+  group('foto procesada nada más hacerla', () {
+    Future<bool> preparePhoto() => conversation.preparePhoto(language: AppLanguage.spanishSpain);
+
+    test('la foto se envía al prepararla y no se repite en la primera pregunta', () async {
+      await conversation.startPhotoTopic(photo);
+      languageModel.scriptedReplies.addAll(['Vale.', 'Es un osito.']);
+
+      expect(await preparePhoto(), isTrue);
+      await ask('¿Qué es?');
+
+      final preparationQuery = languageModel.receivedQueries.first;
+      expect(preparationQuery.imageBytes, same(photo));
+      expect(preparationQuery.text, CharacterPhrases.forLanguage(AppLanguage.spanishSpain).photoPreparationInstruction);
+      expect(languageModel.receivedQueries.last.imageBytes, isNull);
+      expect(languageModel.systemInstructions, hasLength(1));
+      expect(conversation.turns, hasLength(1), reason: 'la preparación no cuenta como turno');
+    });
+
+    test('la pregunta espera a la preparación y pulsar la oreja no la corta', () async {
+      await conversation.startPhotoTopic(photo);
+      languageModel
+        ..scriptedReplies.addAll(['Vale vale vale vale vale.', 'Es un osito.'])
+        ..delayBetweenWords = const Duration(milliseconds: 20);
+
+      final preparation = preparePhoto();
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      await conversation.interrupt();
+      final answering = ask('¿Qué es?');
+
+      expect(await preparation, isTrue);
+      expect((await answering).outcome, AnswerOutcome.answered);
+      expect(languageModel.stopCount, 0);
+      expect(languageModel.receivedQueries.last.imageBytes, isNull);
+    });
+
+    test('una foto nueva cancela la preparación y viaja con la pregunta', () async {
+      final otherPhoto = Uint8List.fromList(List.filled(16, 9));
+      await conversation.startPhotoTopic(photo);
+      languageModel
+        ..scriptedReplies.addAll(['Vale vale vale vale vale vale.', 'Es otra cosa.'])
+        ..delayBetweenWords = const Duration(milliseconds: 20);
+
+      final preparation = preparePhoto();
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+      await conversation.startPhotoTopic(otherPhoto);
+
+      expect(await preparation, isFalse);
+      await ask('¿Y esto?');
+      expect(languageModel.receivedQueries.last.imageBytes, same(otherPhoto));
+    });
+
+    test('sin foto no hay nada que preparar', () async {
+      expect(await preparePhoto(), isFalse);
+      expect(languageModel.receivedQueries, isEmpty);
+    });
   });
 }
