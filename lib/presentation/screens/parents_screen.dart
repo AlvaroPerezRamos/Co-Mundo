@@ -17,6 +17,7 @@ import '../../state/setup_controller.dart';
 import '../widgets/child_age_selector.dart';
 import 'diagnostics_screen.dart';
 import 'parent_setup_screen.dart';
+import 'tutorial_screen.dart';
 
 /// Ajustes para el adulto. Se abre manteniendo pulsado el sol 3 segundos e
 /// introduciendo el PIN (`ParentUnlockScreen`).
@@ -96,6 +97,14 @@ class _ParentsScreenState extends ConsumerState<ParentsScreen> {
     );
   }
 
+  Future<void> _repeatTutorial() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => TutorialScreen(onFinished: (tutorialContext) => Navigator.of(tutorialContext).pop()),
+      ),
+    );
+  }
+
   String _speechRateLabel(double speechRate, AppLocalizations l10n) {
     if (speechRate < 0.4) return l10n.parentsSpeechRateSlow;
     if (speechRate > 0.55) return l10n.parentsSpeechRateFast;
@@ -140,6 +149,12 @@ class _ParentsScreenState extends ConsumerState<ParentsScreen> {
                 ],
               ),
             ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.school_rounded),
+            title: Text(l10n.parentsTutorialTitle),
+            subtitle: Text(l10n.parentsTutorialSubtitle),
+            onTap: _repeatTutorial,
           ),
           _SectionHeader(l10n.parentsSectionVoice),
           ListTile(

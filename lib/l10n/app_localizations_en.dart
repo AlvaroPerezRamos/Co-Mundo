@@ -473,4 +473,74 @@ class AppLocalizationsEn extends AppLocalizations {
   String semanticsChildAge(int age) {
     return '$age years old';
   }
+
+  @override
+  String get tutorialSkip => 'Skip';
+
+  @override
+  String get tutorialBack => 'Back';
+
+  @override
+  String get tutorialListenAgain => 'Listen again';
+
+  @override
+  String get tutorialFinish => 'We did it together';
+
+  @override
+  String get tutorialAdultTitle => 'Do it together';
+
+  @override
+  String get tutorialAdultBody =>
+      'Sit next to the child for this short tutorial (about two minutes). Co-Mundo will explain out loud how to use it, and how to use it responsibly. Turn up the volume and press Next.';
+
+  @override
+  String get tutorialEyeTitle => 'My eye';
+
+  @override
+  String get tutorialEyeBody =>
+      'Press my eye to take a photo of something you want to discover. I will count to three before taking it.';
+
+  @override
+  String get tutorialEarTitle => 'My ear';
+
+  @override
+  String get tutorialEarBody => 'Hold my ear down while you ask me your question, and let go when you finish.';
+
+  @override
+  String get tutorialPeopleTitle => 'People';
+
+  @override
+  String get tutorialPeopleBody =>
+      'Do not take photos of people without asking them first. If someone appears in a photo, I will cover their face.';
+
+  @override
+  String get tutorialDangerTitle => 'Careful!';
+
+  @override
+  String get tutorialDangerBody =>
+      'If you see something dangerous, like plugs, fire or medicines, do not touch it and tell a grown-up.';
+
+  @override
+  String get tutorialStopTitle => 'Stop me';
+
+  @override
+  String get tutorialStopBody => 'If I am talking and you want to ask something else, tap me or hold my ear again.';
+
+  @override
+  String get tutorialDoneTitle => 'All set!';
+
+  @override
+  String get tutorialDoneBody =>
+      'Remember: Co-Mundo works without internet, and photos are forgotten when the session ends unless you turn on memories. You can repeat this tutorial from the parents\' area.';
+
+  @override
+  String get parentsTutorialTitle => 'Repeat the tutorial';
+
+  @override
+  String get parentsTutorialSubtitle => 'Go through it again together with the child.';
+
+  @override
+  String semanticsTutorialPage(int current, int total) {
+    return 'Page $current of $total';
+  }
 }

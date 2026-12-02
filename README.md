@@ -55,6 +55,16 @@ Tras cada respuesta, la app escucha durante 45 s la orden «saca la foto» para 
 
 En la primera ejecución, antes de la descarga del modelo, el adulto indica la **edad del niño** (de 3 a 12 años) y crea un **PIN de 4 cifras**. La descarga sigue en segundo plano mientras tanto.
 
+### Tutorial de uso responsable
+
+Justo después de la configuración del adulto aparece un tutorial pensado para hacerse **con el adulto al lado**:
+
+1. Una página para el adulto pide que se siente junto al niño y suba el volumen.
+2. El personaje explica en voz alta el ojo (hacer la foto), la oreja (preguntar), que no se hacen fotos a personas sin permiso, qué hacer ante algo peligroso y cómo interrumpirle. Cada página se puede volver a escuchar.
+3. Solo se da por completado cuando el adulto pulsa «Lo hemos hecho juntos» (o «Saltar»).
+
+Se puede repetir desde la zona de padres. Además, si al hacer una foto se pixela alguna cara, el personaje lo dice y recuerda pedir permiso antes de fotografiar a la gente.
+
 Se abre manteniendo pulsado 3 s el icono del sol e introduciendo el PIN:
 
 - El PIN se guarda como `SHA-256(sal:PIN)` con una sal aleatoria, nunca en claro. Se rechazan los PIN obvios (`0000`, `1234`, `9876`…).
@@ -63,7 +73,7 @@ Se abre manteniendo pulsado 3 s el icono del sol e introduciendo el PIN:
 
 La edad adapta la instrucción de sistema en tres niveles de vocabulario: 3–5 años (frases muy cortas y palabras cotidianas), 6–8 (frases cortas y palabras nuevas explicadas) y 9–12 (respuestas algo más largas y términos precisos explicados). Cambiarla abre una conversación nueva sobre la misma foto.
 
-Además, la zona de padres permite cambiar la edad y el PIN, la velocidad de la voz, el idioma (inglés, por defecto; español de España y español de Latinoamérica), la escucha sin manos, el modo de escucha y el guardado de recuerdos, borrar el historial o el modelo, y abrir la pantalla de diagnóstico.
+Además, la zona de padres permite repetir el tutorial, cambiar la edad y el PIN, la velocidad de la voz, el idioma (inglés, por defecto; español de España y español de Latinoamérica), la escucha sin manos, el modo de escucha y el guardado de recuerdos, borrar el historial o el modelo, y abrir la pantalla de diagnóstico.
 
 ### Idiomas
 
@@ -161,13 +171,13 @@ lib/
 ├── infrastructure/                     # Implementaciones con plugins
 ├── state/                              # Controladores Riverpod y raíz de composición
 └── presentation/
-    ├── screens/                        # Configuración del adulto, PIN, descarga, niño, padres, diagnóstico
+    ├── screens/                        # Configuración del adulto, tutorial, PIN, descarga, niño, padres…
     └── widgets/                        # Personaje, ojo, oreja, burbujas, acceso de padres, PIN, edad
 test/
 ├── fakes/fake_services.dart            # Dobles que implementan los contratos
-├── core/                               # Filtro de seguridad, troceado e instrucción por edad
+├── core/                               # Filtro de seguridad, troceado, frases e instrucción por edad
 ├── application/                        # Conversación, escucha, pixelado y PIN
-└── state/                              # Controlador de la experiencia y bloqueo por PIN
+└── state/                              # Experiencia, ajustes y bloqueo por PIN
 ```
 
 ## 4. Requisitos

@@ -152,5 +152,29 @@
 
   "semanticsPinDigits": "{entered} de {total} cifras introducidas",
   "semanticsDeleteDigit": "Borrar cifra",
-  "semanticsChildAge": "{age} años"
+  "semanticsChildAge": "{age} años",
+
+  "tutorialSkip": "Saltar",
+  "tutorialBack": "Atrás",
+  "tutorialListenAgain": "Escuchar otra vez",
+  "tutorialFinish": "Lo hemos hecho juntos",
+  "tutorialAdultTitle": "Hacedlo juntos",
+  "tutorialAdultBody": "Sentaos junto al niño para este tutorial corto (unos dos minutos). Co-Mundo explicará en voz alta cómo se usa y cómo usarlo con responsabilidad. Sube el volumen y pulsa Siguiente.",
+  "tutorialEyeTitle": "Mi ojo",
+  "tutorialEyeBody": "Pulsa mi ojo para hacer una foto de algo que quieras descubrir. Contaré hasta tres antes de hacerla.",
+  "tutorialEarTitle": "Mi oreja",
+  "tutorialEarBody": "Mantén pulsada mi oreja mientras me haces tu pregunta y suéltala cuando termines.",
+  "tutorialPeopleTitle": "Las personas",
+  "tutorialPeopleBody": "No hagas fotos a personas sin pedirles permiso antes. Si alguien sale en una foto, le taparé la cara.",
+  "tutorialDangerTitle": "¡Cuidado!",
+  "tutorialDangerBody": "Si ves algo peligroso, como enchufes, fuego o medicinas, no lo toques y avisa a un adulto.",
+  "tutorialStopTitle": "Para cuando quieras",
+  "tutorialStopBody": "Si estoy hablando y quieres preguntar otra cosa, tócame o vuelve a pulsar mi oreja.",
+  "tutorialDoneTitle": "¡Listo!",
+  "tutorialDoneBody": "Recuerda: Co-Mundo funciona sin internet y las fotos se olvidan al terminar la sesión, salvo que actives los recuerdos. Puedes repetir este tutorial desde la zona de padres.",
+
+  "parentsTutorialTitle": "Repetir el tutorial",
+  "parentsTutorialSubtitle": "Volved a verlo juntos con el niño.",
+
+  "semanticsTutorialPage": "Página {current} de {total}"
 }
