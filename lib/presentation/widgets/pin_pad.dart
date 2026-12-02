@@ -131,7 +131,11 @@ class _PinKey extends StatelessWidget {
         child: Material(
           color: onPressed == null ? Palette.sky.withValues(alpha: 0.5) : Palette.sky,
           shape: const CircleBorder(),
-          child: InkWell(customBorder: const CircleBorder(), onTap: onPressed, child: Center(child: child)),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: onPressed,
+            child: Center(child: child),
+          ),
         ),
       ),
     );

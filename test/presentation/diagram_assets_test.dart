@@ -8,7 +8,11 @@ void main() {
   test('cada tema de diagrama tiene su dibujo y su fuente SVG', () {
     for (final topic in DiagramTopic.values) {
       expect(File(DiagramArtwork.assetPath(topic)).existsSync(), isTrue, reason: 'Falta el PNG de ${topic.toolId}');
-      expect(File('design/diagrams/${topic.toolId}.svg').existsSync(), isTrue, reason: 'Falta el SVG de ${topic.toolId}');
+      expect(
+        File('design/diagrams/${topic.toolId}.svg').existsSync(),
+        isTrue,
+        reason: 'Falta el SVG de ${topic.toolId}',
+      );
     }
   });
 }

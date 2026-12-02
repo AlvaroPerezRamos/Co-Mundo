@@ -98,9 +98,9 @@ class _ParentUnlockScreenState extends ConsumerState<ParentUnlockScreen> {
       MaterialPageRoute<void>(
         builder: (_) => ParentSetupScreen(
           askChildAge: false,
-          onFinished: (setupContext) => Navigator.of(
-            setupContext,
-          ).pushReplacement(MaterialPageRoute<void>(builder: (_) => const ParentsScreen())),
+          onFinished: (setupContext) =>
+              Navigator.of(setupContext)
+                  .pushReplacement(MaterialPageRoute<void>(builder: (_) => const ParentsScreen())),
         ),
       ),
     );
@@ -119,7 +119,9 @@ class _ParentUnlockScreenState extends ConsumerState<ParentUnlockScreen> {
 
     return Scaffold(
       backgroundColor: Palette.cream,
-      appBar: AppBar(title: Text(l10n.parentsTitle, style: const TextStyle(fontWeight: FontWeight.w900))),
+      appBar: AppBar(
+        title: Text(l10n.parentsTitle, style: const TextStyle(fontWeight: FontWeight.w900)),
+      ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(

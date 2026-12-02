@@ -30,10 +30,7 @@ void main() {
     });
 
     test('la sal cambia el hash', () {
-      expect(
-        ParentPinHasher.hash(pin: '2580', salt: 'sal-a'),
-        isNot(ParentPinHasher.hash(pin: '2580', salt: 'sal-b')),
-      );
+      expect(ParentPinHasher.hash(pin: '2580', salt: 'sal-a'), isNot(ParentPinHasher.hash(pin: '2580', salt: 'sal-b')));
     });
 
     test('cada sal nueva es distinta', () {

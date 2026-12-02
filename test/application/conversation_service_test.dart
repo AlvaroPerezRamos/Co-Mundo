@@ -119,10 +119,8 @@ void main() {
   });
 
   group('foto procesada nada más hacerla', () {
-    Future<bool> preparePhoto() => conversation.preparePhoto(
-      language: AppLanguage.spanishSpain,
-      childAge: ChildAge.assumed,
-    );
+    Future<bool> preparePhoto() =>
+        conversation.preparePhoto(language: AppLanguage.spanishSpain, childAge: ChildAge.assumed);
 
     test('la foto se envía al prepararla y no se repite en la primera pregunta', () async {
       await conversation.startPhotoTopic(photo);
