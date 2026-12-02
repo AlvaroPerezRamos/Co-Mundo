@@ -472,4 +472,74 @@ class AppLocalizationsEs extends AppLocalizations {
   String semanticsChildAge(int age) {
     return '$age años';
   }
+
+  @override
+  String get tutorialSkip => 'Saltar';
+
+  @override
+  String get tutorialBack => 'Atrás';
+
+  @override
+  String get tutorialListenAgain => 'Escuchar otra vez';
+
+  @override
+  String get tutorialFinish => 'Lo hemos hecho juntos';
+
+  @override
+  String get tutorialAdultTitle => 'Hacedlo juntos';
+
+  @override
+  String get tutorialAdultBody =>
+      'Sentaos junto al niño para este tutorial corto (unos dos minutos). Co-Mundo explicará en voz alta cómo se usa y cómo usarlo con responsabilidad. Sube el volumen y pulsa Siguiente.';
+
+  @override
+  String get tutorialEyeTitle => 'Mi ojo';
+
+  @override
+  String get tutorialEyeBody =>
+      'Pulsa mi ojo para hacer una foto de algo que quieras descubrir. Contaré hasta tres antes de hacerla.';
+
+  @override
+  String get tutorialEarTitle => 'Mi oreja';
+
+  @override
+  String get tutorialEarBody => 'Mantén pulsada mi oreja mientras me haces tu pregunta y suéltala cuando termines.';
+
+  @override
+  String get tutorialPeopleTitle => 'Las personas';
+
+  @override
+  String get tutorialPeopleBody =>
+      'No hagas fotos a personas sin pedirles permiso antes. Si alguien sale en una foto, le taparé la cara.';
+
+  @override
+  String get tutorialDangerTitle => '¡Cuidado!';
+
+  @override
+  String get tutorialDangerBody =>
+      'Si ves algo peligroso, como enchufes, fuego o medicinas, no lo toques y avisa a un adulto.';
+
+  @override
+  String get tutorialStopTitle => 'Para cuando quieras';
+
+  @override
+  String get tutorialStopBody => 'Si estoy hablando y quieres preguntar otra cosa, tócame o vuelve a pulsar mi oreja.';
+
+  @override
+  String get tutorialDoneTitle => '¡Listo!';
+
+  @override
+  String get tutorialDoneBody =>
+      'Recuerda: Co-Mundo funciona sin internet y las fotos se olvidan al terminar la sesión, salvo que actives los recuerdos. Puedes repetir este tutorial desde la zona de padres.';
+
+  @override
+  String get parentsTutorialTitle => 'Repetir el tutorial';
+
+  @override
+  String get parentsTutorialSubtitle => 'Volved a verlo juntos con el niño.';
+
+  @override
+  String semanticsTutorialPage(int current, int total) {
+    return 'Página $current de $total';
+  }
 }

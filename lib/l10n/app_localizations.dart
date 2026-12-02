@@ -937,6 +937,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{age} years old'**
   String semanticsChildAge(int age);
+
+  /// No description provided for @tutorialSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get tutorialSkip;
+
+  /// No description provided for @tutorialBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get tutorialBack;
+
+  /// No description provided for @tutorialListenAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen again'**
+  String get tutorialListenAgain;
+
+  /// No description provided for @tutorialFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'We did it together'**
+  String get tutorialFinish;
+
+  /// No description provided for @tutorialAdultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Do it together'**
+  String get tutorialAdultTitle;
+
+  /// No description provided for @tutorialAdultBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sit next to the child for this short tutorial (about two minutes). Co-Mundo will explain out loud how to use it, and how to use it responsibly. Turn up the volume and press Next.'**
+  String get tutorialAdultBody;
+
+  /// No description provided for @tutorialEyeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My eye'**
+  String get tutorialEyeTitle;
+
+  /// No description provided for @tutorialEyeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Press my eye to take a photo of something you want to discover. I will count to three before taking it.'**
+  String get tutorialEyeBody;
+
+  /// No description provided for @tutorialEarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My ear'**
+  String get tutorialEarTitle;
+
+  /// No description provided for @tutorialEarBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold my ear down while you ask me your question, and let go when you finish.'**
+  String get tutorialEarBody;
+
+  /// No description provided for @tutorialPeopleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get tutorialPeopleTitle;
+
+  /// No description provided for @tutorialPeopleBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not take photos of people without asking them first. If someone appears in a photo, I will cover their face.'**
+  String get tutorialPeopleBody;
+
+  /// No description provided for @tutorialDangerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Careful!'**
+  String get tutorialDangerTitle;
+
+  /// No description provided for @tutorialDangerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If you see something dangerous, like plugs, fire or medicines, do not touch it and tell a grown-up.'**
+  String get tutorialDangerBody;
+
+  /// No description provided for @tutorialStopTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop me'**
+  String get tutorialStopTitle;
+
+  /// No description provided for @tutorialStopBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If I am talking and you want to ask something else, tap me or hold my ear again.'**
+  String get tutorialStopBody;
+
+  /// No description provided for @tutorialDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All set!'**
+  String get tutorialDoneTitle;
+
+  /// No description provided for @tutorialDoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember: Co-Mundo works without internet, and photos are forgotten when the session ends unless you turn on memories. You can repeat this tutorial from the parents\' area.'**
+  String get tutorialDoneBody;
+
+  /// No description provided for @parentsTutorialTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat the tutorial'**
+  String get parentsTutorialTitle;
+
+  /// No description provided for @parentsTutorialSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Go through it again together with the child.'**
+  String get parentsTutorialSubtitle;
+
+  /// No description provided for @semanticsTutorialPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {current} of {total}'**
+  String semanticsTutorialPage(int current, int total);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

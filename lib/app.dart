@@ -9,6 +9,7 @@ import 'l10n/app_localizations.dart';
 import 'presentation/screens/home_screen.dart';
 import 'presentation/screens/parent_setup_screen.dart';
 import 'presentation/screens/setup_screen.dart';
+import 'presentation/screens/tutorial_screen.dart';
 import 'state/parent_lock_controller.dart';
 import 'state/settings_controller.dart';
 import 'state/setup_controller.dart';
@@ -17,10 +18,13 @@ import 'state/setup_controller.dart';
 ///
 /// Muestra, por orden:
 /// 1. La configuración del adulto (edad del niño y PIN) si falta alguno de los dos.
-///    Va antes que la descarga para que el adulto la complete mientras el modelo
-///    se descarga: la descarga la gestiona [setupProvider], que ya está en marcha.
-/// 2. La pantalla de descarga hasta que el modelo está listo.
-/// 3. La pantalla del niño.
+/// 2. El tutorial de uso responsable, que el niño hace con el adulto al lado:
+///    justo después de la configuración, el adulto sigue delante del móvil.
+/// 3. La pantalla de descarga hasta que el modelo está listo.
+/// 4. La pantalla del niño.
+///
+/// Los dos primeros pasos van antes que la descarga para aprovechar los minutos
+/// que tarda: la gestiona [setupProvider], que ya está en marcha.
 /// La interfaz sigue al idioma elegido en la zona de
 /// padres; los textos están en `lib/l10n/*.arb`.
 class CoMundoApp extends ConsumerWidget {
@@ -32,6 +36,7 @@ class CoMundoApp extends ConsumerWidget {
     final modelReady = ref.watch(setupProvider.select((setupState) => setupState.stage == SetupStage.ready));
     final childAgeSet = ref.watch(settingsProvider.select((settings) => settings.childAge != null));
     final pinCreated = ref.watch(parentLockProvider.select((lockState) => lockState.hasPin));
+    final tutorialCompleted = ref.watch(settingsProvider.select((settings) => settings.tutorialCompleted));
     final languageCode = ref.watch(settingsProvider.select((settings) => settings.language.languageCode));
     return MaterialApp(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
@@ -44,11 +49,23 @@ class CoMundoApp extends ConsumerWidget {
       // desde Flutter 3.50. Sin esto, los widgets de Material no encuentran sus textos.
       localizationsDelegates: const [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
       supportedLocales: AppLocalizations.supportedLocales,
-      home: switch ((childAgeSet && pinCreated, modelReady)) {
-        (false, _) => const ParentSetupScreen(),
-        (true, false) => const SetupScreen(),
-        (true, true) => const HomeScreen(),
-      },
+      home: _firstPendingScreen(
+        adultSetupDone: childAgeSet && pinCreated,
+        tutorialCompleted: tutorialCompleted,
+        modelReady: modelReady,
+      ),
     );
+  }
+
+  /// Primera pantalla del arranque que aún no se ha completado, en el orden de la documentación de la clase.
+  static Widget _firstPendingScreen({
+    required bool adultSetupDone,
+    required bool tutorialCompleted,
+    required bool modelReady,
+  }) {
+    if (!adultSetupDone) return const ParentSetupScreen();
+    if (!tutorialCompleted) return const TutorialScreen();
+    if (!modelReady) return const SetupScreen();
+    return const HomeScreen();
   }
 }

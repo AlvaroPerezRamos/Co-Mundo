@@ -178,7 +178,7 @@ class BuddyController extends Notifier<BuddyState> {
 
       if (!_isCurrent(actionId)) return;
       state = state.copyWith(phase: BuddyPhase.idle, cameraReady: false);
-      await _sayCharacterLine(_phrases.photoTaken);
+      await _sayCharacterLine(_phrases.afterPhoto(hiddenFaces: privatePhoto.hiddenFaces));
     } catch (error) {
       debugPrint('Cámara: $error');
       trace.outcome = TurnOutcome.cameraError;

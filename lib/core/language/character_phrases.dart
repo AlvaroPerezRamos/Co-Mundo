@@ -24,6 +24,15 @@ abstract interface class CharacterPhrases {
   /// Tras hacer la foto.
   String get photoTaken;
 
+  /// Tras hacer una foto en la que se han pixelado caras: recuerda pedir permiso.
+  String get photoTakenWithFacesHidden;
+
+  /// Frase que se dice tras hacer la foto, según cuántas caras se han pixelado.
+  ///
+  /// Si se ha tapado alguna cara, el personaje lo dice y recuerda pedir
+  /// permiso: refuerza el tutorial justo en el momento en que hace falta.
+  String afterPhoto({required int hiddenFaces});
+
   /// No se ha entendido la pregunta.
   String get notHeard;
 
@@ -86,6 +95,12 @@ final class SpanishCharacterPhrases implements CharacterPhrases {
 
   @override
   String get photoTaken => '¡Qué bonito! Ahora mantén pulsada mi orejita y pregúntame.';
+
+  @override
+  String get photoTakenWithFacesHidden => '¡Uy! He tapado la cara de una persona. Pide permiso antes de hacerle fotos.';
+
+  @override
+  String afterPhoto({required int hiddenFaces}) => hiddenFaces > 0 ? photoTakenWithFacesHidden : photoTaken;
 
   @override
   String get notHeard => 'Uy, no te he oído bien. ¿Me lo repites?';
@@ -162,6 +177,12 @@ final class EnglishCharacterPhrases implements CharacterPhrases {
 
   @override
   String get photoTaken => 'How lovely! Now hold my little ear and ask me.';
+
+  @override
+  String get photoTakenWithFacesHidden => "Oops! I covered someone's face. Ask before taking their photo.";
+
+  @override
+  String afterPhoto({required int hiddenFaces}) => hiddenFaces > 0 ? photoTakenWithFacesHidden : photoTaken;
 
   @override
   String get notHeard => "Oops, I didn't hear you well. Can you say it again?";

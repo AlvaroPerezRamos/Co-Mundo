@@ -20,6 +20,7 @@ final class AppSettings {
     this.hearingPreference = HearingPreference.automatic,
     this.engineSettings = const EngineSettings(),
     this.childAge,
+    this.tutorialCompleted = false,
   });
 
   /// Velocidad de la voz (0,25 lenta – 0,7 rápida).
@@ -45,6 +46,11 @@ final class AppSettings {
   /// Mientras sea `null` la app pide al adulto que la configure antes de usarse.
   final int? childAge;
 
+  /// Si el niño ya ha hecho el tutorial de uso responsable con un adulto.
+  ///
+  /// Mientras sea `false`, la app muestra el tutorial antes de la pantalla del niño.
+  final bool tutorialCompleted;
+
   /// Edad con la que se adapta el lenguaje: la indicada o, si falta, [ChildAge.assumed].
   int get effectiveChildAge => childAge ?? ChildAge.assumed;
 
@@ -57,6 +63,7 @@ final class AppSettings {
     HearingPreference? hearingPreference,
     EngineSettings? engineSettings,
     int? childAge,
+    bool? tutorialCompleted,
   }) => AppSettings(
     speechRate: speechRate ?? this.speechRate,
     language: language ?? this.language,
@@ -65,6 +72,7 @@ final class AppSettings {
     hearingPreference: hearingPreference ?? this.hearingPreference,
     engineSettings: engineSettings ?? this.engineSettings,
     childAge: childAge ?? this.childAge,
+    tutorialCompleted: tutorialCompleted ?? this.tutorialCompleted,
   );
 }
 
@@ -79,6 +87,7 @@ class SettingsController extends Notifier<AppSettings> {
   static const String _fullPrecisionKey = 'co_mundo.engine.full_precision';
   static const String _visionUnitKey = 'co_mundo.engine.vision_unit';
   static const String _childAgeKey = 'co_mundo.child_age';
+  static const String _tutorialCompletedKey = 'co_mundo.tutorial_completed';
 
   @override
   AppSettings build() {
@@ -100,6 +109,7 @@ class SettingsController extends Notifier<AppSettings> {
         visionUnit: computeUnits[preferences.getString(_visionUnitKey)] ?? defaultEngine.visionUnit,
       ),
       childAge: storedChildAge == null ? null : ChildAge.clamp(storedChildAge),
+      tutorialCompleted: preferences.getBool(_tutorialCompletedKey) ?? defaults.tutorialCompleted,
     );
   }
 
@@ -117,6 +127,7 @@ class SettingsController extends Notifier<AppSettings> {
     await preferences.setString(_visionUnitKey, state.engineSettings.visionUnit.name);
     final childAge = state.childAge;
     if (childAge != null) await preferences.setInt(_childAgeKey, childAge);
+    await preferences.setBool(_tutorialCompletedKey, state.tutorialCompleted);
   }
 }
 
