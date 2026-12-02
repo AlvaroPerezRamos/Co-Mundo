@@ -110,13 +110,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
               final eyeRect = isLooking ? openEyeRect : closedEyeRect;
               final memoryBubbleSize = (screenWidth * 0.28).clamp(90.0, 150.0);
               const memoryBubbleTop = 12.0;
+              // El sol de la zona de padres ocupa la esquina superior derecha (4 px de
+              // margen + 60 px de alto): la burbuja nunca debe empezar por encima, o lo
+              // tapa y se queda con sus toques.
+              const parentGateBottom = 4.0 + 60 + 8;
               final diagram = buddyState.diagram;
               final diagramWidth = (screenWidth * 0.6).clamp(200.0, 360.0);
               // La burbuja de diálogo puede crecer hasta justo debajo de lo que haya
               // arriba (el diagrama o la foto): así las respuestas largas caben.
               final dialogueTop = switch ((diagram, buddyState.photo)) {
                 (DiagramTopic(), _) => memoryBubbleTop + diagramWidth * DiagramCard.heightRatio + 8,
-                (null, null) => 24.0,
+                (null, null) => parentGateBottom,
                 (null, _) => memoryBubbleTop + memoryBubbleSize + 8,
               };
 
