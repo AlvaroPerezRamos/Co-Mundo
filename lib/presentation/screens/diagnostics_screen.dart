@@ -5,8 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../application/diagnostics/turn_trace.dart';
-import '../../core/theme/app_theme.dart';
 import '../../application/listening/hearing_strategy.dart';
+import '../../core/theme/app_theme.dart';
 import '../../domain/models/engine_settings.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/buddy_controller.dart';

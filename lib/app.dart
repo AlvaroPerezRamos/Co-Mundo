@@ -29,7 +29,11 @@ class CoMundoApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       locale: Locale(languageCode),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      // Se usan los delegados de material_ui y no AppLocalizations.localizationsDelegates:
+      // gen-l10n registra los de flutter_localizations, que traducen la versión de
+      // Material integrada en el framework, no la del paquete material_ui que usa la app
+      // desde Flutter 3.50. Sin esto, los widgets de Material no encuentran sus textos.
+      localizationsDelegates: const [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
       supportedLocales: AppLocalizations.supportedLocales,
       home: modelReady ? const HomeScreen() : const SetupScreen(),
     );

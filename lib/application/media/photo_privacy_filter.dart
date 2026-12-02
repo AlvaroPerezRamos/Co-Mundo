@@ -1,8 +1,6 @@
 /// Protección de la privacidad de las personas que aparecen en la foto.
 library;
 
-import 'dart:typed_data';
-
 import 'package:flutter/foundation.dart';
 
 import '../../domain/ports/face_detector.dart';
