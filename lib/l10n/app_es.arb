@@ -188,5 +188,34 @@
   "diagnosticsTraceDiagram": "Dibujo enseñado",
   "diagnosticsTraceNoDiagram": "ninguno",
 
-  "semanticsDiagram": "Dibujo: {name}. Toca para cerrarlo"
+  "semanticsDiagram": "Dibujo: {name}. Toca para verlo en grande",
+
+  "diagramLabelFlower": "Flor",
+  "diagramLabelLeaves": "Hojas",
+  "diagramLabelStem": "Tallo",
+  "diagramLabelRoots": "Raíces",
+  "diagramLabelSun": "Sol",
+  "diagramLabelVapour": "Vapor",
+  "diagramLabelCloud": "Nube",
+  "diagramLabelRain": "Lluvia",
+  "diagramLabelRiver": "Río",
+  "diagramLabelSea": "Mar",
+  "diagramLabelAntennae": "Antenas",
+  "diagramLabelHead": "Cabeza",
+  "diagramLabelThorax": "Tórax",
+  "diagramLabelAbdomen": "Abdomen",
+  "diagramLabelLegs": "Patas",
+  "diagramLabelEgg": "Huevos",
+  "diagramLabelCaterpillar": "Oruga",
+  "diagramLabelChrysalis": "Crisálida",
+  "diagramLabelButterfly": "Mariposa",
+  "diagramLabelBeak": "Pico",
+  "diagramLabelWing": "Ala",
+  "diagramLabelTail": "Cola",
+  "diagramLabelFeet": "Patas",
+  "diagramLabelDay": "Día",
+  "diagramLabelNight": "Noche",
+  "diagramLabelEarthTurns": "La Tierra gira",
+
+  "semanticsCloseDiagram": "Cerrar el dibujo"
 }

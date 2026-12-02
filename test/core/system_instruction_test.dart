@@ -41,4 +41,14 @@ void main() {
       }
     });
   });
+
+  test('en todos los idiomas recuerda los dibujos y la herramienta show_diagram', () {
+    for (final language in AppLanguage.values) {
+      expect(
+        SystemInstruction.build(language: language, childAge: ChildAge.assumed),
+        contains('show_diagram'),
+        reason: language.localeTag,
+      );
+    }
+  });
 }

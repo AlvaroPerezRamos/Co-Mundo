@@ -81,7 +81,10 @@ El modelo tiene una herramienta, `show_diagram(topic)`, para enseñar un dibujo 
 
 - El modelo se instala y se carga como `ModelType.gemma4`. La librería envía las herramientas al motor nativo según el tipo del modelo **cargado**; con `general` nunca le llegaban.
 - Cuando Gemma 4 E2B usa la herramienta, devuelve solo la llamada, sin texto. `generateChatResponseWithTools` ejecuta la herramienta, le devuelve «el niño ya ve el dibujo» y vuelve a generar para que siga hablando (como mucho 2 vueltas).
-- El diagrama aparece en una tarjeta arriba, en el sitio de la foto, y se cierra tocándolo. Por ahora muestra un icono y el nombre del tema: los dibujos definitivos son la tarea 5.2.
+- La instrucción de sistema (v10) lista los temas con dibujo y le pide usarlos siempre que la pregunta trate de ellos. Solo con la declaración de la herramienta, E2B la usaba a veces y otras solo si el niño pedía un dibujo.
+- Si el modelo escribe texto antes de llamar a la herramienta, la librería devuelve también el JSON de la llamada como texto. `ToolCallTextFilter` lo quita antes de que llegue a la burbuja y a la voz.
+- El diagrama aparece en una tarjeta arriba, en el sitio de la foto. Tocarlo lo abre en grande con las etiquetas de sus partes; la X de la esquina lo cierra.
+- Los dibujos están en `design/diagrams/*.svg` (lienzo de 400 × 300, estilo del personaje) y la app usa los PNG de 1200 × 900 generados a partir de ellos, en `assets/diagrams/`. Las etiquetas («raíz», «tallo»…) no están en la imagen: las pone `DiagramArtwork` en el punto donde termina cada línea guía, para que se traduzcan con los ARB. Si se mueve una parte en el SVG, hay que ajustar su punto en `DiagramArtwork`.
 - En el diagnóstico, cada turno muestra qué dibujo se enseñó, y la consola escribe `[co_mundo.tool_call]` con cada llamada.
 
 ### Idiomas

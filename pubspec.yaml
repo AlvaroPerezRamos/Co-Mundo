@@ -56,6 +56,8 @@ flutter:
 
   assets:
     - assets/sounds/
+    # Dibujos de los diagramas (PNG generados desde design/diagrams/*.svg).
+    - assets/diagrams/
 
   fonts:
     - family: Nunito

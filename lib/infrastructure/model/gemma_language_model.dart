@@ -10,6 +10,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/config/model_config.dart';
+import '../../core/text/tool_call_text_filter.dart';
 import '../../domain/models/diagram_topic.dart';
 import '../../domain/models/engine_settings.dart';
 import '../../domain/ports/language_model.dart';
@@ -47,8 +48,8 @@ class GemmaLanguageModel implements LanguageModel {
   static final Tool _showDiagramTool = Tool(
     name: _showDiagramToolName,
     description:
-        'Shows the child a simple picture that helps explain your answer. Use it only when the child asks what '
-        'parts something has or how something works, and the topic is in the list. Keep answering with words too.',
+        'Shows the child a simple picture of one of the listed topics. Call it every time the question is about '
+        'one of these topics, even if the child does not ask for a picture, and also answer with words.',
     parameters: {
       'type': 'object',
       'properties': {
@@ -272,15 +273,21 @@ class GemmaLanguageModel implements LanguageModel {
       maxToolTurns: _maxToolTurns,
       isCancelled: () => _generationStopped,
     );
+    // Si el modelo escribe texto antes de llamar a la herramienta, la librería
+    // devuelve también el JSON de la llamada como texto: se quita aquí.
+    final toolCallFilter = ToolCallTextFilter();
     await for (final response in responses) {
       switch (response) {
         case TextResponse(:final token):
-          yield token;
+          final visibleText = toolCallFilter.add(token);
+          if (visibleText.isNotEmpty) yield visibleText;
         // El bucle ya ha respondido a las llamadas; aquí solo llega texto o razonamiento.
         case FunctionCallResponse() || ParallelFunctionCallResponse() || ThinkingResponse():
           break;
       }
     }
+    final remainingText = toolCallFilter.close();
+    if (remainingText.isNotEmpty) yield remainingText;
   }
 
   /// Ejecuta una llamada a herramienta del modelo y devuelve lo que se le contesta.

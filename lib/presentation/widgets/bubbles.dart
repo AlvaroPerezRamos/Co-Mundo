@@ -11,7 +11,9 @@ import '../../l10n/app_localizations.dart';
 
 /// Burbuja de diálogo con letra grande y redondeada.
 ///
-/// Muestra el texto en streaming y se desplaza sola hasta el final. Si el
+/// Muestra el texto en streaming anclado al final: lo último que dice el
+/// personaje siempre se ve, aunque la burbuja cambie de tamaño (por ejemplo,
+/// cuando aparece un diagrama a mitad de respuesta y la deja más baja). Si el
 /// texto no cabe, el borde superior se difumina para que se vea que hay más
 /// texto arriba en lugar de cortar las letras. Mientras el personaje piensa
 /// sin texto todavía, muestra tres puntos animados.
@@ -38,23 +40,22 @@ class _SpeechBubbleState extends State<SpeechBubble> with SingleTickerProviderSt
   static const double _topFadeHeight = 28;
 
   final ScrollController _scrollController = ScrollController();
+
+  /// Si hay texto oculto por encima del que se ve.
+  bool _textHiddenAbove = false;
   late final AnimationController _thinkingDots = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1100),
   )..repeat();
 
-  @override
-  void didUpdateWidget(covariant SpeechBubble oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.text == oldWidget.text) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!_scrollController.hasClients) return;
-      _scrollController.animateTo(
-        _scrollController.position.maxScrollExtent,
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeOut,
-      );
-    });
+  /// Actualiza el difuminado con las medidas del desplazamiento.
+  ///
+  /// El desplazamiento está invertido (el final del texto está en la posición
+  /// 0), así que lo que queda oculto arriba es `extentAfter`.
+  bool _updateTextHiddenAbove(ScrollMetrics metrics) {
+    final textHiddenAbove = metrics.extentAfter > 0;
+    if (textHiddenAbove != _textHiddenAbove) setState(() => _textHiddenAbove = textHiddenAbove);
+    return false;
   }
 
   @override
@@ -116,27 +117,29 @@ class _SpeechBubbleState extends State<SpeechBubble> with SingleTickerProviderSt
   Widget _buildText() {
     // El ShaderMask está siempre en el árbol (sin difuminar si no hace falta)
     // para que el desplazamiento no se reinicie al aparecer o desaparecer.
-    return ListenableBuilder(
-      listenable: _scrollController,
-      builder: (_, scrollableText) {
-        final textHiddenAbove = _scrollController.hasClients && _scrollController.offset > 0;
-        return ShaderMask(
-          blendMode: BlendMode.dstIn,
-          shaderCallback: (bounds) => LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [textHiddenAbove ? Colors.transparent : Colors.black, Colors.black],
-            stops: [0, bounds.height == 0 ? 0 : (_topFadeHeight / bounds.height).clamp(0.0, 1.0)],
-          ).createShader(bounds),
-          child: scrollableText,
-        );
-      },
-      child: SingleChildScrollView(
-        controller: _scrollController,
-        child: Text(
-          widget.text,
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 24, height: 1.3, fontWeight: FontWeight.w700, color: Palette.ink),
+    return ShaderMask(
+      blendMode: BlendMode.dstIn,
+      shaderCallback: (bounds) => LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [_textHiddenAbove ? Colors.transparent : Colors.black, Colors.black],
+        stops: [0, bounds.height == 0 ? 0 : (_topFadeHeight / bounds.height).clamp(0.0, 1.0)],
+      ).createShader(bounds),
+      // Avisa tanto al desplazarse el niño como al cambiar el tamaño del texto o de la burbuja.
+      child: NotificationListener<ScrollMetricsNotification>(
+        onNotification: (notification) => _updateTextHiddenAbove(notification.metrics),
+        child: NotificationListener<ScrollNotification>(
+          onNotification: (notification) => _updateTextHiddenAbove(notification.metrics),
+          child: SingleChildScrollView(
+            controller: _scrollController,
+            // Invertido: la posición 0 es el final del texto, que queda siempre a la vista.
+            reverse: true,
+            child: Text(
+              widget.text,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 24, height: 1.3, fontWeight: FontWeight.w700, color: Palette.ink),
+            ),
+          ),
         ),
       ),
     );
