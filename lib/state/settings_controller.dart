@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../application/listening/hearing_strategy.dart';
 import '../core/language/app_language.dart';
+import '../domain/models/child_age.dart';
 import '../domain/models/engine_settings.dart';
 import 'providers.dart';
 
@@ -18,6 +19,7 @@ final class AppSettings {
     this.handsFree = true,
     this.hearingPreference = HearingPreference.automatic,
     this.engineSettings = const EngineSettings(),
+    this.childAge,
   });
 
   /// Velocidad de la voz (0,25 lenta – 0,7 rápida).
@@ -38,6 +40,14 @@ final class AppSettings {
   /// Dónde y cómo se ejecuta el modelo (se cambia desde el diagnóstico).
   final EngineSettings engineSettings;
 
+  /// Edad del niño que indicó el adulto, o `null` si aún no la ha indicado.
+  ///
+  /// Mientras sea `null` la app pide al adulto que la configure antes de usarse.
+  final int? childAge;
+
+  /// Edad con la que se adapta el lenguaje: la indicada o, si falta, [ChildAge.assumed].
+  int get effectiveChildAge => childAge ?? ChildAge.assumed;
+
   /// Copia con los campos indicados cambiados.
   AppSettings copyWith({
     double? speechRate,
@@ -46,6 +56,7 @@ final class AppSettings {
     bool? handsFree,
     HearingPreference? hearingPreference,
     EngineSettings? engineSettings,
+    int? childAge,
   }) => AppSettings(
     speechRate: speechRate ?? this.speechRate,
     language: language ?? this.language,
@@ -53,6 +64,7 @@ final class AppSettings {
     handsFree: handsFree ?? this.handsFree,
     hearingPreference: hearingPreference ?? this.hearingPreference,
     engineSettings: engineSettings ?? this.engineSettings,
+    childAge: childAge ?? this.childAge,
   );
 }
 
@@ -66,6 +78,7 @@ class SettingsController extends Notifier<AppSettings> {
   static const String _textUnitKey = 'co_mundo.engine.text_unit';
   static const String _fullPrecisionKey = 'co_mundo.engine.full_precision';
   static const String _visionUnitKey = 'co_mundo.engine.vision_unit';
+  static const String _childAgeKey = 'co_mundo.child_age';
 
   @override
   AppSettings build() {
@@ -74,6 +87,7 @@ class SettingsController extends Notifier<AppSettings> {
     final storedHearingPreference = preferences.getString(_hearingPreferenceKey);
     final computeUnits = ComputeUnit.values.asNameMap();
     final defaultEngine = defaults.engineSettings;
+    final storedChildAge = preferences.getInt(_childAgeKey);
     return AppSettings(
       speechRate: preferences.getDouble(_speechRateKey) ?? defaults.speechRate,
       language: AppLanguage.fromLocaleTag(preferences.getString(_languageKey)),
@@ -85,6 +99,7 @@ class SettingsController extends Notifier<AppSettings> {
         fullPrecision: preferences.getBool(_fullPrecisionKey) ?? defaultEngine.fullPrecision,
         visionUnit: computeUnits[preferences.getString(_visionUnitKey)] ?? defaultEngine.visionUnit,
       ),
+      childAge: storedChildAge == null ? null : ChildAge.clamp(storedChildAge),
     );
   }
 
@@ -100,6 +115,8 @@ class SettingsController extends Notifier<AppSettings> {
     await preferences.setString(_textUnitKey, state.engineSettings.textUnit.name);
     await preferences.setBool(_fullPrecisionKey, state.engineSettings.fullPrecision);
     await preferences.setString(_visionUnitKey, state.engineSettings.visionUnit.name);
+    final childAge = state.childAge;
+    if (childAge != null) await preferences.setInt(_childAgeKey, childAge);
   }
 }
 

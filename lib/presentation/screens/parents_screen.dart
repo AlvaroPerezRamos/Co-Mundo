@@ -14,9 +14,12 @@ import '../../state/buddy_controller.dart';
 import '../../state/providers.dart';
 import '../../state/settings_controller.dart';
 import '../../state/setup_controller.dart';
+import '../widgets/child_age_selector.dart';
 import 'diagnostics_screen.dart';
+import 'parent_setup_screen.dart';
 
-/// Ajustes para el adulto. Se abre manteniendo pulsado el sol 3 segundos.
+/// Ajustes para el adulto. Se abre manteniendo pulsado el sol 3 segundos e
+/// introduciendo el PIN (`ParentUnlockScreen`).
 class ParentsScreen extends ConsumerStatefulWidget {
   /// Crea la pantalla.
   const ParentsScreen({super.key});
@@ -76,6 +79,23 @@ class _ParentsScreenState extends ConsumerState<ParentsScreen> {
     if (mounted) Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
+  Future<void> _changePin() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ParentSetupScreen(
+          askChildAge: false,
+          onFinished: (setupContext) {
+            // Se obtienen antes de cerrar la pantalla, mientras su contexto sigue activo.
+            final messenger = ScaffoldMessenger.of(setupContext);
+            final savedMessage = AppLocalizations.of(setupContext).pinSaved;
+            Navigator.of(setupContext).pop();
+            messenger.showSnackBar(SnackBar(content: Text(savedMessage)));
+          },
+        ),
+      ),
+    );
+  }
+
   String _speechRateLabel(double speechRate, AppLocalizations l10n) {
     if (speechRate < 0.4) return l10n.parentsSpeechRateSlow;
     if (speechRate > 0.55) return l10n.parentsSpeechRateFast;
@@ -102,6 +122,25 @@ class _ParentsScreenState extends ConsumerState<ParentsScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          _SectionHeader(l10n.parentsSectionChild),
+          ListTile(
+            leading: const Icon(Icons.child_care_rounded),
+            title: Text(l10n.parentsChildAgeTitle),
+            subtitle: Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.parentsChildAgeSubtitle),
+                  const SizedBox(height: 8),
+                  ChildAgeSelector(
+                    selectedAge: settings.effectiveChildAge,
+                    onSelected: (age) => settingsController.update((current) => current.copyWith(childAge: age)),
+                  ),
+                ],
+              ),
+            ),
+          ),
           _SectionHeader(l10n.parentsSectionVoice),
           ListTile(
             leading: const Icon(Icons.speed_rounded),
@@ -171,6 +210,12 @@ class _ParentsScreenState extends ConsumerState<ParentsScreen> {
             title: Text(l10n.parentsPermissionsTitle),
             subtitle: Text(l10n.parentsPermissionsSubtitle),
             onTap: ref.read(systemSettingsProvider).openAppPermissions,
+          ),
+          ListTile(
+            leading: const Icon(Icons.password_rounded),
+            title: Text(l10n.parentsChangePinTitle),
+            subtitle: Text(l10n.parentsChangePinSubtitle),
+            onTap: _changePin,
           ),
           _SectionHeader(l10n.parentsSectionModel),
           ListTile(

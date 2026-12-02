@@ -43,7 +43,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'After that, everything works offline and inside the phone: the child\'s photos and voice never leave the device and are forgotten when the session ends.';
 
   @override
-  String get setupParentsTip => 'Parents\' area: press and hold the sun in the top right corner for 3 seconds.';
+  String get setupParentsTip =>
+      'Parents\' area: press and hold the sun in the top right corner for 3 seconds and enter your PIN.';
 
   @override
   String setupProgress(int percent, String downloaded, String total) {
@@ -366,4 +367,110 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get semanticsParentGate => 'Parents\' area: press and hold for three seconds';
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String get check => 'Check';
+
+  @override
+  String get parentSetupTitle => 'Set up for adults';
+
+  @override
+  String get parentSetupIntro =>
+      'Before the child uses Co-Mundo, tell us their age and choose a PIN that only adults know. The model keeps downloading in the meantime.';
+
+  @override
+  String get parentSetupAgeQuestion => 'How old is the child?';
+
+  @override
+  String get parentSetupAgeHelp =>
+      'Answers adapt their words and length to this age: a 4-year-old does not understand the same words as a 10-year-old. You can change it later in the parents\' area.';
+
+  @override
+  String get pinCreateTitle => 'Choose a 4-digit PIN';
+
+  @override
+  String get pinCreateHelp =>
+      'It protects the parents\' area. Do not use your phone\'s unlock code or easy sequences such as 1234.';
+
+  @override
+  String get pinConfirmTitle => 'Enter the PIN again';
+
+  @override
+  String get pinConfirmHelp => 'To make sure there are no typos.';
+
+  @override
+  String get pinTooObvious => 'That PIN is too easy to guess. Choose another one.';
+
+  @override
+  String get pinMismatch => 'The PINs do not match. Start again.';
+
+  @override
+  String get pinSaved => 'PIN saved';
+
+  @override
+  String get pinEnterTitle => 'Enter the parents\' PIN';
+
+  @override
+  String pinWrong(int remaining) {
+    String _temp0 = intl.Intl.pluralLogic(
+      remaining,
+      locale: localeName,
+      other: 'Wrong PIN. $remaining attempts left.',
+      one: 'Wrong PIN. 1 attempt left.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pinLocked(int seconds) {
+    return 'Too many attempts. Try again in $seconds s.';
+  }
+
+  @override
+  String get pinForgot => 'Forgot the PIN?';
+
+  @override
+  String get pinChallengeTitle => 'Adults only';
+
+  @override
+  String pinChallengeQuestion(int left, int right) {
+    return 'To create a new PIN, work out: $left × $right';
+  }
+
+  @override
+  String get pinChallengeHint => 'Result';
+
+  @override
+  String get pinChallengeWrong => 'That is not the right result.';
+
+  @override
+  String get parentsSectionChild => 'Child';
+
+  @override
+  String get parentsChildAgeTitle => 'Child\'s age';
+
+  @override
+  String get parentsChildAgeSubtitle => 'Answers adapt their words and length to this age.';
+
+  @override
+  String get parentsChangePinTitle => 'Change PIN';
+
+  @override
+  String get parentsChangePinSubtitle => 'The PIN protects this area.';
+
+  @override
+  String semanticsPinDigits(int entered, int total) {
+    return '$entered of $total digits entered';
+  }
+
+  @override
+  String get semanticsDeleteDigit => 'Delete digit';
+
+  @override
+  String semanticsChildAge(int age) {
+    return '$age years old';
+  }
 }

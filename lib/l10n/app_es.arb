@@ -12,7 +12,7 @@
   "setupModelDownload": "Co-Mundo necesita descargar una sola vez su modelo de inteligencia artificial, {modelName}. Ocupa unos 2,4 GB.",
   "setupWifiTip": "Conviene usar Wi-Fi y tener el móvil enchufado. Asegúrate de tener al menos 3 GB libres.",
   "setupOfflineTip": "Después, todo funciona sin internet y dentro del móvil: las fotos y la voz del niño nunca salen del dispositivo y se olvidan al cerrar la sesión.",
-  "setupParentsTip": "Zona de padres: mantén pulsado el sol de la esquina superior derecha durante 3 segundos.",
+  "setupParentsTip": "Zona de padres: mantén pulsado el sol de la esquina superior derecha 3 segundos e introduce tu PIN.",
   "setupProgress": "{percent} %  ·  {downloaded} de {total} GB",
   "setupBackgroundTip": "Puedes dejar la app en segundo plano: la descarga continúa.",
   "setupDownload": "Descargar (2,4 GB)",
@@ -119,5 +119,38 @@
   "semanticsStop": "Parar",
   "semanticsEar": "Oreja: mantén pulsado para hablar",
   "semanticsEye": "Ojo: hacer una foto",
-  "semanticsParentGate": "Zona de padres: mantener pulsado tres segundos"
+  "semanticsParentGate": "Zona de padres: mantener pulsado tres segundos",
+
+  "next": "Siguiente",
+  "check": "Comprobar",
+
+  "parentSetupTitle": "Configuración para adultos",
+  "parentSetupIntro": "Antes de que el niño use Co-Mundo, indica su edad y elige un PIN que solo conozcan los adultos. Mientras tanto, el modelo sigue descargándose.",
+  "parentSetupAgeQuestion": "¿Cuántos años tiene el niño?",
+  "parentSetupAgeHelp": "Las respuestas adaptan sus palabras y su longitud a esta edad: un niño de 4 años no entiende las mismas palabras que uno de 10. Puedes cambiarla después en la zona de padres.",
+  "pinCreateTitle": "Elige un PIN de 4 cifras",
+  "pinCreateHelp": "Protege la zona de padres. No uses el código de desbloqueo del móvil ni secuencias fáciles como 1234.",
+  "pinConfirmTitle": "Repite el PIN",
+  "pinConfirmHelp": "Así nos aseguramos de que no hay erratas.",
+  "pinTooObvious": "Ese PIN es muy fácil de adivinar. Elige otro.",
+  "pinMismatch": "Los PIN no coinciden. Empieza de nuevo.",
+  "pinSaved": "PIN guardado",
+  "pinEnterTitle": "Introduce el PIN de padres",
+  "pinWrong": "{remaining, plural, =1{PIN incorrecto. Queda 1 intento.} other{PIN incorrecto. Quedan {remaining} intentos.}}",
+  "pinLocked": "Demasiados intentos. Vuelve a probar en {seconds} s.",
+  "pinForgot": "¿Has olvidado el PIN?",
+  "pinChallengeTitle": "Solo para adultos",
+  "pinChallengeQuestion": "Para crear un PIN nuevo, calcula: {left} × {right}",
+  "pinChallengeHint": "Resultado",
+  "pinChallengeWrong": "Ese no es el resultado correcto.",
+
+  "parentsSectionChild": "Niño",
+  "parentsChildAgeTitle": "Edad del niño",
+  "parentsChildAgeSubtitle": "Las respuestas adaptan sus palabras y su longitud a esta edad.",
+  "parentsChangePinTitle": "Cambiar el PIN",
+  "parentsChangePinSubtitle": "El PIN protege esta zona.",
+
+  "semanticsPinDigits": "{entered} de {total} cifras introducidas",
+  "semanticsDeleteDigit": "Borrar cifra",
+  "semanticsChildAge": "{age} años"
 }

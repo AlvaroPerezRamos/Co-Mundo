@@ -314,6 +314,7 @@ class BuddyController extends Notifier<BuddyState> {
     final result = await _conversation.answer(
       question: question,
       language: _settings.language,
+      childAge: _settings.effectiveChildAge,
       isStillWanted: () => _isCurrent(actionId),
       onTurnPrepared: (preparedTurn) {
         trace
@@ -468,8 +469,10 @@ class BuddyController extends Notifier<BuddyState> {
     if (voiceChanged) {
       unawaited(_speechSynthesizer.configure(localeTag: next.language.localeTag, speechRate: next.speechRate));
     }
-    if (previous?.language != next.language) {
-      // La instrucción de sistema cambia de idioma: hace falta conversación nueva.
+    final instructionChanged =
+        previous?.language != next.language || previous?.effectiveChildAge != next.effectiveChildAge;
+    if (instructionChanged) {
+      // La instrucción de sistema depende del idioma y de la edad: hace falta conversación nueva.
       unawaited(_restartConversationKeepingPhoto());
     }
     if (previous != null && previous.engineSettings != next.engineSettings) {
@@ -508,7 +511,10 @@ class BuddyController extends Notifier<BuddyState> {
   Future<void> _preparePhotoInBackground() async {
     if (!_conversation.photoPendingForModel) return;
     final trace = _diagnostics.begin(kind: TurnKind.photoPreparation)..engine = _languageModel.engineSettings;
-    final photoPrepared = await _conversation.preparePhoto(language: _settings.language);
+    final photoPrepared = await _conversation.preparePhoto(
+      language: _settings.language,
+      childAge: _settings.effectiveChildAge,
+    );
     if (!ref.mounted) return;
     if (photoPrepared) trace.totalMilliseconds = trace.elapsedMilliseconds;
     trace.outcome = photoPrepared ? TurnOutcome.correct : TurnOutcome.cancelled;

@@ -1,0 +1,44 @@
+import 'package:co_mundo/core/language/app_language.dart';
+import 'package:co_mundo/core/language/system_instruction.dart';
+import 'package:co_mundo/domain/models/child_age.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  group('nivel de vocabulario por edad', () {
+    test('cada edad cae en su nivel y los límites están incluidos', () {
+      expect(VocabularyLevel.forAge(3), VocabularyLevel.earlyYears);
+      expect(VocabularyLevel.forAge(5), VocabularyLevel.earlyYears);
+      expect(VocabularyLevel.forAge(6), VocabularyLevel.primary);
+      expect(VocabularyLevel.forAge(8), VocabularyLevel.primary);
+      expect(VocabularyLevel.forAge(9), VocabularyLevel.older);
+      expect(VocabularyLevel.forAge(12), VocabularyLevel.older);
+    });
+
+    test('las edades guardadas fuera de rango se ajustan', () {
+      expect(ChildAge.clamp(1), ChildAge.minimum);
+      expect(ChildAge.clamp(40), ChildAge.maximum);
+    });
+  });
+
+  group('instrucción de sistema', () {
+    test('incluye la edad del niño', () {
+      expect(SystemInstruction.build(language: AppLanguage.spanishSpain, childAge: 4), contains('niño de 4 años'));
+      expect(SystemInstruction.build(language: AppLanguage.english, childAge: 10), contains('10-year-old'));
+    });
+
+    test('cambia la longitud permitida según el nivel', () {
+      String spanishFor(int age) => SystemInstruction.build(language: AppLanguage.spanishSpain, childAge: age);
+      expect(spanishFor(4), contains('tres frases muy cortas'));
+      expect(spanishFor(7), contains('cuatro frases cortas'));
+      expect(spanishFor(10), contains('cinco frases'));
+    });
+
+    test('mantiene las reglas comunes en todos los niveles', () {
+      for (final age in ChildAge.selectable) {
+        final instruction = SystemInstruction.build(language: AppLanguage.spanishLatinAmerica, childAge: age);
+        expect(instruction, contains('español de Latinoamérica'));
+        expect(instruction, contains('no uses apelativos cariñosos'));
+      }
+    });
+  });
+}

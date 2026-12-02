@@ -11,8 +11,10 @@ import '../../l10n/app_localizations.dart';
 
 /// Burbuja de diálogo con letra grande y redondeada.
 ///
-/// Muestra el texto en streaming y se desplaza sola hasta el final. Mientras
-/// el personaje piensa sin texto todavía, muestra tres puntos animados.
+/// Muestra el texto en streaming y se desplaza sola hasta el final. Si el
+/// texto no cabe, el borde superior se difumina para que se vea que hay más
+/// texto arriba en lugar de cortar las letras. Mientras el personaje piensa
+/// sin texto todavía, muestra tres puntos animados.
 class SpeechBubble extends StatefulWidget {
   /// Crea la burbuja.
   const SpeechBubble({super.key, required this.text, this.isThinking = false, this.maxHeight = 220});
@@ -23,7 +25,8 @@ class SpeechBubble extends StatefulWidget {
   /// Si el personaje está pensando.
   final bool isThinking;
 
-  /// Altura máxima antes de desplazar el texto.
+  /// Altura máxima antes de desplazar el texto; `double.infinity` deja que
+  /// la limite el espacio que le da su contenedor.
   final double maxHeight;
 
   @override
@@ -31,6 +34,9 @@ class SpeechBubble extends StatefulWidget {
 }
 
 class _SpeechBubbleState extends State<SpeechBubble> with SingleTickerProviderStateMixin {
+  /// Altura de la zona difuminada cuando hay texto oculto arriba.
+  static const double _topFadeHeight = 28;
+
   final ScrollController _scrollController = ScrollController();
   late final AnimationController _thinkingDots = AnimationController(
     vsync: this,
@@ -108,12 +114,30 @@ class _SpeechBubbleState extends State<SpeechBubble> with SingleTickerProviderSt
   }
 
   Widget _buildText() {
-    return SingleChildScrollView(
-      controller: _scrollController,
-      child: Text(
-        widget.text,
-        textAlign: TextAlign.center,
-        style: const TextStyle(fontSize: 24, height: 1.3, fontWeight: FontWeight.w700, color: Palette.ink),
+    // El ShaderMask está siempre en el árbol (sin difuminar si no hace falta)
+    // para que el desplazamiento no se reinicie al aparecer o desaparecer.
+    return ListenableBuilder(
+      listenable: _scrollController,
+      builder: (_, scrollableText) {
+        final textHiddenAbove = _scrollController.hasClients && _scrollController.offset > 0;
+        return ShaderMask(
+          blendMode: BlendMode.dstIn,
+          shaderCallback: (bounds) => LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [textHiddenAbove ? Colors.transparent : Colors.black, Colors.black],
+            stops: [0, bounds.height == 0 ? 0 : (_topFadeHeight / bounds.height).clamp(0.0, 1.0)],
+          ).createShader(bounds),
+          child: scrollableText,
+        );
+      },
+      child: SingleChildScrollView(
+        controller: _scrollController,
+        child: Text(
+          widget.text,
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 24, height: 1.3, fontWeight: FontWeight.w700, color: Palette.ink),
+        ),
       ),
     );
   }

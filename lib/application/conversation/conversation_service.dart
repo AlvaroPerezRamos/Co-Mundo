@@ -145,7 +145,7 @@ class ConversationService {
 
   /// Cierra la conversación del motor conservando la foto y el historial.
   ///
-  /// Se usa al cambiar de idioma: la instrucción de sistema cambia y hace falta
+  /// Se usa al cambiar de idioma o de edad: la instrucción de sistema cambia y hace falta
   /// una conversación nueva, pero el niño sigue hablando de la misma foto.
   Future<void> restartKeepingPhoto() async {
     await _cancelPhotoPreparation();
@@ -175,21 +175,21 @@ class ConversationService {
   /// nueva, el cambio de idioma y el borrado del historial.
   ///
   /// Devuelve `true` si el modelo ha procesado la foto.
-  Future<bool> preparePhoto({required AppLanguage language}) {
+  Future<bool> preparePhoto({required AppLanguage language, required int childAge}) {
     final preparationInProgress = _photoPreparation;
     if (preparationInProgress != null) return preparationInProgress;
     final photo = _photoForModel;
     if (photo == null || !_photoPendingForModel) return Future.value(false);
     _photoPreparationCancelled = false;
-    return _photoPreparation = _sendPhotoToModel(photo, language);
+    return _photoPreparation = _sendPhotoToModel(photo, language: language, childAge: childAge);
   }
 
-  Future<bool> _sendPhotoToModel(Uint8List photo, AppLanguage language) async {
+  Future<bool> _sendPhotoToModel(Uint8List photo, {required AppLanguage language, required int childAge}) async {
     // Si había una respuesta interrumpida, se espera a que el motor la suelte.
     await _activeGeneration?.timeout(InteractionTimings.interruptedGenerationGrace, onTimeout: () {});
     try {
       if (!_languageModel.hasConversation) {
-        await _languageModel.startConversation(SystemInstruction.forLanguage(language));
+        await _languageModel.startConversation(SystemInstruction.build(language: language, childAge: childAge));
       }
       // Cancelada mientras se abría la conversación: no se llega a enviar.
       if (_photoPreparationCancelled) return false;
@@ -236,7 +236,7 @@ class ConversationService {
     _photoPendingForModel = _photoForModel != null;
   }
 
-  /// Responde a [question] en el idioma [language].
+  /// Responde a [question] en el idioma [language], para un niño de [childAge] años.
   ///
   /// - [isStillWanted] permite cortar la respuesta si el niño ya ha hecho otra cosa.
   /// - [onSpeakableChunk] recibe cada fragmento seguro que se puede decir y el
@@ -245,6 +245,7 @@ class ConversationService {
   Future<AnswerResult> answer({
     required ChildQuestion question,
     required AppLanguage language,
+    required int childAge,
     required bool Function() isStillWanted,
     required void Function(String chunk, String visibleAnswer) onSpeakableChunk,
     VoidCallback? onFirstToken,
@@ -274,6 +275,7 @@ class ConversationService {
       final preparedTurn = await _prepareTurn(
         question: question,
         language: language,
+        childAge: childAge,
         phrases: phrases,
         photoWaitMilliseconds: photoWaitMilliseconds,
       );
@@ -353,6 +355,7 @@ class ConversationService {
   Future<PreparedTurn> _prepareTurn({
     required ChildQuestion question,
     required AppLanguage language,
+    required int childAge,
     required CharacterPhrases phrases,
     required int photoWaitMilliseconds,
   }) async {
@@ -364,7 +367,7 @@ class ConversationService {
 
     var startedNewConversation = false;
     if (!_languageModel.hasConversation) {
-      await _languageModel.startConversation(SystemInstruction.forLanguage(language));
+      await _languageModel.startConversation(SystemInstruction.build(language: language, childAge: childAge));
       startedNewConversation = true;
       _photoPendingForModel = _photoForModel != null;
     }

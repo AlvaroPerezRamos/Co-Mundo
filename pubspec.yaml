@@ -34,6 +34,9 @@ dependencies:
   record: ^7.1.2
   permission_handler: ^12.0.3
 
+  # Hash del PIN de la zona de padres (el PIN nunca se guarda en claro).
+  crypto: ^3.0.6
+
   # Estado, red, almacenamiento y sonidos.
   flutter_riverpod: ^3.4.3
   connectivity_plus: ^7.3.2
