@@ -87,6 +87,10 @@ El modelo tiene una herramienta, `show_diagram(topic)`, para enseñar un dibujo 
 - Los dibujos están en `design/diagrams/*.svg` (lienzo de 400 × 300, estilo del personaje) y la app usa los PNG de 1200 × 900 generados a partir de ellos, en `assets/diagrams/`. Las etiquetas («raíz», «tallo»…) no están en la imagen: las pone `DiagramArtwork` en el punto donde termina cada línea guía, para que se traduzcan con los ARB. Si se mueve una parte en el SVG, hay que ajustar su punto en `DiagramArtwork`.
 - En el diagnóstico, cada turno muestra qué dibujo se enseñó, y la consola escribe `[co_mundo.tool_call]` con cada llamada.
 
+### Prueba de herramientas
+
+En el diagnóstico, «Prueba de herramientas» lanza 20 preguntas escritas en el idioma de la app (`ToolBenchmarkCases`): 12 que deberían enseñar un dibujo (2 por tema) y 8 que no. Cada pregunta va en una conversación nueva y sin foto. Muestra el acierto global (objetivo ≥ 75 %), los dibujos correctos cuando tocaban, los que se enseñaron sin tocar y la mediana del tiempo hasta el dibujo. «Copiar resultados» deja una tabla separada por tabuladores para pegarla en una hoja de cálculo o en el informe. Al terminar, la conversación del niño se reabre con su foto.
+
 ### Idiomas
 
 La app arranca en **inglés**, como exige la guía docente de la asignatura. El idioma elegido en la zona de padres cambia a la vez la interfaz, la voz y el reconocimiento, las frases del personaje y la instrucción de sistema del modelo.

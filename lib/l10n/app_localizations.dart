@@ -1279,6 +1279,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close the picture'**
   String get semanticsCloseDiagram;
+
+  /// No description provided for @toolBenchmarkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tool calling test'**
+  String get toolBenchmarkTitle;
+
+  /// No description provided for @toolBenchmarkNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Asks {count} written questions, each in a new conversation without a photo, and checks whether the right picture is shown. It takes a few minutes; afterwards the child\'s conversation reopens with the photo.'**
+  String toolBenchmarkNote(int count);
+
+  /// No description provided for @toolBenchmarkRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Run test'**
+  String get toolBenchmarkRun;
+
+  /// No description provided for @toolBenchmarkCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy results'**
+  String get toolBenchmarkCopy;
+
+  /// No description provided for @toolBenchmarkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Results copied. Paste them into a spreadsheet or the report.'**
+  String get toolBenchmarkCopied;
+
+  /// No description provided for @toolBenchmarkProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total}'**
+  String toolBenchmarkProgress(int done, int total);
+
+  /// No description provided for @toolBenchmarkAccuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'Accuracy'**
+  String get toolBenchmarkAccuracy;
+
+  /// No description provided for @toolBenchmarkAccuracyValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{correct} of {total} ({percent} %)'**
+  String toolBenchmarkAccuracyValue(int correct, int total, String percent);
+
+  /// No description provided for @toolBenchmarkDiagramWhenExpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Right picture when it should'**
+  String get toolBenchmarkDiagramWhenExpected;
+
+  /// No description provided for @toolBenchmarkDiagramWhenNotExpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture when it should not'**
+  String get toolBenchmarkDiagramWhenNotExpected;
+
+  /// No description provided for @toolBenchmarkCountValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total}'**
+  String toolBenchmarkCountValue(int count, int total);
+
+  /// No description provided for @toolBenchmarkMedianDiagram.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to picture (median)'**
+  String get toolBenchmarkMedianDiagram;
+
+  /// No description provided for @toolBenchmarkExpectedGot.
+  ///
+  /// In en, this message translates to:
+  /// **'expected: {expected} · got: {got}'**
+  String toolBenchmarkExpectedGot(String expected, String got);
+
+  /// No description provided for @toolBenchmarkModelError.
+  ///
+  /// In en, this message translates to:
+  /// **'model error'**
+  String get toolBenchmarkModelError;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

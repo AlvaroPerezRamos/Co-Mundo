@@ -217,5 +217,20 @@
   "diagramLabelNight": "Noche",
   "diagramLabelEarthTurns": "La Tierra gira",
 
-  "semanticsCloseDiagram": "Cerrar el dibujo"
+  "semanticsCloseDiagram": "Cerrar el dibujo",
+
+  "toolBenchmarkTitle": "Prueba de herramientas",
+  "toolBenchmarkNote": "Lanza {count} preguntas escritas, cada una en una conversación nueva y sin foto, y comprueba si se enseña el dibujo correcto. Tarda unos minutos; después la conversación del niño se reabre con su foto.",
+  "toolBenchmarkRun": "Lanzar prueba",
+  "toolBenchmarkCopy": "Copiar resultados",
+  "toolBenchmarkCopied": "Resultados copiados. Pégalos en una hoja de cálculo o en el informe.",
+  "toolBenchmarkProgress": "{done} de {total}",
+  "toolBenchmarkAccuracy": "Acierto",
+  "toolBenchmarkAccuracyValue": "{correct} de {total} ({percent} %)",
+  "toolBenchmarkDiagramWhenExpected": "Dibujo correcto cuando tocaba",
+  "toolBenchmarkDiagramWhenNotExpected": "Dibujo cuando no tocaba",
+  "toolBenchmarkCountValue": "{count} de {total}",
+  "toolBenchmarkMedianDiagram": "Tiempo hasta el dibujo (mediana)",
+  "toolBenchmarkExpectedGot": "esperado: {expected} · obtenido: {got}",
+  "toolBenchmarkModelError": "error del modelo"
 }

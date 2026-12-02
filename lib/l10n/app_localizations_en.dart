@@ -653,4 +653,56 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get semanticsCloseDiagram => 'Close the picture';
+
+  @override
+  String get toolBenchmarkTitle => 'Tool calling test';
+
+  @override
+  String toolBenchmarkNote(int count) {
+    return 'Asks $count written questions, each in a new conversation without a photo, and checks whether the right picture is shown. It takes a few minutes; afterwards the child\'s conversation reopens with the photo.';
+  }
+
+  @override
+  String get toolBenchmarkRun => 'Run test';
+
+  @override
+  String get toolBenchmarkCopy => 'Copy results';
+
+  @override
+  String get toolBenchmarkCopied => 'Results copied. Paste them into a spreadsheet or the report.';
+
+  @override
+  String toolBenchmarkProgress(int done, int total) {
+    return '$done of $total';
+  }
+
+  @override
+  String get toolBenchmarkAccuracy => 'Accuracy';
+
+  @override
+  String toolBenchmarkAccuracyValue(int correct, int total, String percent) {
+    return '$correct of $total ($percent %)';
+  }
+
+  @override
+  String get toolBenchmarkDiagramWhenExpected => 'Right picture when it should';
+
+  @override
+  String get toolBenchmarkDiagramWhenNotExpected => 'Picture when it should not';
+
+  @override
+  String toolBenchmarkCountValue(int count, int total) {
+    return '$count of $total';
+  }
+
+  @override
+  String get toolBenchmarkMedianDiagram => 'Time to picture (median)';
+
+  @override
+  String toolBenchmarkExpectedGot(String expected, String got) {
+    return 'expected: $expected · got: $got';
+  }
+
+  @override
+  String get toolBenchmarkModelError => 'model error';
 }

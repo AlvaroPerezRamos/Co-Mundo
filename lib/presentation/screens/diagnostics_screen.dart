@@ -15,6 +15,7 @@ import '../../state/diagnostics_controller.dart';
 import '../../state/providers.dart';
 import '../../state/settings_controller.dart';
 import '../widgets/diagram_card.dart';
+import '../widgets/tool_benchmark_card.dart';
 
 /// Muestra el estado de los componentes y las trazas de los últimos turnos.
 ///
@@ -125,6 +126,8 @@ class _DiagnosticsScreenState extends ConsumerState<DiagnosticsScreen> {
               ],
             ],
           ),
+          const SizedBox(height: 12),
+          const ToolBenchmarkCard(),
           const SizedBox(height: 12),
           if (traces.isEmpty)
             Padding(
