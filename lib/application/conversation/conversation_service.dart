@@ -15,6 +15,7 @@ import '../../core/text/answer_chunker.dart';
 import '../../core/text/speech_text_cleaner.dart';
 import '../../domain/models/child_question.dart';
 import '../../domain/models/conversation_turn.dart';
+import '../../domain/models/diagram_topic.dart';
 import '../../domain/ports/language_model.dart';
 
 /// Cómo terminó un intento de respuesta.
@@ -37,6 +38,7 @@ final class AnswerResult {
     this.visibleAnswer = '',
     this.rawAnswer = '',
     this.blockedSentences = const [],
+    this.diagram,
   });
 
   /// Cómo terminó el intento.
@@ -50,6 +52,9 @@ final class AnswerResult {
 
   /// Frases bloqueadas por el filtro de seguridad.
   final List<String> blockedSentences;
+
+  /// Diagrama que el modelo pidió enseñar durante la respuesta, si pidió alguno.
+  final DiagramTopic? diagram;
 }
 
 /// Datos del turno que se van a enviar al modelo (para el diagnóstico).
@@ -241,6 +246,8 @@ class ConversationService {
   /// - [isStillWanted] permite cortar la respuesta si el niño ya ha hecho otra cosa.
   /// - [onSpeakableChunk] recibe cada fragmento seguro que se puede decir y el
   ///   texto visible acumulado.
+  /// - [onDiagramRequested] recibe el diagrama que el modelo quiere enseñar,
+  ///   en cuanto lo pide y antes de que termine de hablar.
   /// - [onFirstToken] y [onTurnPrepared] sirven para el diagnóstico.
   Future<AnswerResult> answer({
     required ChildQuestion question,
@@ -248,6 +255,7 @@ class ConversationService {
     required int childAge,
     required bool Function() isStillWanted,
     required void Function(String chunk, String visibleAnswer) onSpeakableChunk,
+    void Function(DiagramTopic topic)? onDiagramRequested,
     VoidCallback? onFirstToken,
     void Function(PreparedTurn preparedTurn)? onTurnPrepared,
   }) async {
@@ -313,7 +321,14 @@ class ConversationService {
         onSpeakableChunk(chunk, visibleSoFar());
       }
 
-      await for (final token in _languageModel.ask(query)) {
+      DiagramTopic? requestedDiagram;
+      void handleDiagramRequest(DiagramTopic topic) {
+        if (!isStillWanted()) return;
+        requestedDiagram = topic;
+        onDiagramRequested?.call(topic);
+      }
+
+      await for (final token in _languageModel.ask(query, onDiagramRequested: handleDiagramRequest)) {
         if (!isStillWanted()) return const AnswerResult(outcome: AnswerOutcome.interrupted);
         if (rawAnswer.isEmpty) onFirstToken?.call();
         rawAnswer.write(token);
@@ -322,12 +337,18 @@ class ConversationService {
       if (!isStillWanted()) return const AnswerResult(outcome: AnswerOutcome.interrupted);
       chunker.close().forEach(deliver);
 
-      if (rawAnswer.toString().trim().isEmpty) {
+      final shownDiagram = requestedDiagram;
+      if (rawAnswer.toString().trim().isEmpty && shownDiagram == null) {
         await _resetAfterFailure();
         return const AnswerResult(outcome: AnswerOutcome.failed);
       }
       var visibleAnswer = visibleSoFar();
-      if (visibleAnswer.isEmpty) {
+      if (visibleAnswer.isEmpty && shownDiagram != null) {
+        // El modelo enseñó el diagrama pero no dijo nada: no es un fallo, y
+        // reconstruir la conversación obligaría a volver a procesar la foto.
+        visibleAnswer = phrases.lookAtDiagram;
+        onSpeakableChunk(visibleAnswer, visibleAnswer);
+      } else if (visibleAnswer.isEmpty) {
         // El filtro lo ha bloqueado todo: se responde con la alternativa prudente.
         visibleAnswer = phrases.unsafeAnswerFallback;
         onSpeakableChunk(visibleAnswer, visibleAnswer);
@@ -338,6 +359,7 @@ class ConversationService {
         visibleAnswer: visibleAnswer,
         rawAnswer: rawAnswer.toString(),
         blockedSentences: List.unmodifiable(chunker.blockedSentences),
+        diagram: shownDiagram,
       );
     } catch (error) {
       // Cualquier fallo del motor (excepción o error) se trata igual: el niño

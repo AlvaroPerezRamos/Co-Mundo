@@ -189,5 +189,18 @@
   "parentsTutorialSubtitle": "Go through it again together with the child.",
 
   "semanticsTutorialPage": "Page {current} of {total}",
-  "@semanticsTutorialPage": {"placeholders": {"current": {"type": "int"}, "total": {"type": "int"}}}
+  "@semanticsTutorialPage": {"placeholders": {"current": {"type": "int"}, "total": {"type": "int"}}},
+
+  "diagramPlantParts": "Parts of a plant",
+  "diagramWaterCycle": "The water cycle",
+  "diagramInsectParts": "Parts of an insect",
+  "diagramButterflyLifeCycle": "How a butterfly grows",
+  "diagramBirdParts": "Parts of a bird",
+  "diagramDayAndNight": "Day and night",
+
+  "diagnosticsTraceDiagram": "Picture shown",
+  "diagnosticsTraceNoDiagram": "none",
+
+  "semanticsDiagram": "Picture: {name}. Tap to close it",
+  "@semanticsDiagram": {"placeholders": {"name": {"type": "String"}}}
 }

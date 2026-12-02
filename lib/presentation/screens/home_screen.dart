@@ -5,11 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../domain/models/diagram_topic.dart';
 import '../../state/buddy_controller.dart';
 import '../../state/buddy_state.dart';
 import '../../state/providers.dart';
 import '../widgets/bubbles.dart';
 import '../widgets/buddy_character.dart';
+import '../widgets/diagram_card.dart';
 import '../widgets/magic_ear.dart';
 import '../widgets/magic_eye.dart';
 import '../widgets/parent_gate.dart';
@@ -108,9 +110,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
               final eyeRect = isLooking ? openEyeRect : closedEyeRect;
               final memoryBubbleSize = (screenWidth * 0.28).clamp(90.0, 150.0);
               const memoryBubbleTop = 12.0;
-              // La burbuja de diálogo puede crecer hasta justo debajo de la foto: así
-              // las respuestas largas (niños de 9 a 12 años) caben sin desplazarse.
-              final dialogueTop = buddyState.photo == null ? 24.0 : memoryBubbleTop + memoryBubbleSize + 8;
+              final diagram = buddyState.diagram;
+              final diagramWidth = (screenWidth * 0.6).clamp(200.0, 360.0);
+              // La burbuja de diálogo puede crecer hasta justo debajo de lo que haya
+              // arriba (el diagrama o la foto): así las respuestas largas caben.
+              final dialogueTop = switch ((diagram, buddyState.photo)) {
+                (DiagramTopic(), _) => memoryBubbleTop + diagramWidth * DiagramCard.heightRatio + 8,
+                (null, null) => 24.0,
+                (null, _) => memoryBubbleTop + memoryBubbleSize + 8,
+              };
 
               return Stack(
                 children: [
@@ -120,9 +128,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
                       left: 16,
                       top: memoryBubbleTop,
                       child: AnimatedOpacity(
-                        opacity: isLooking ? 0 : 1,
+                        // Mientras se enseña un diagrama, ocupa el sitio de la foto.
+                        opacity: isLooking || diagram != null ? 0 : 1,
                         duration: const Duration(milliseconds: 250),
                         child: MemoryBubble(photo: buddyState.photo!, size: memoryBubbleSize),
+                      ),
+                    ),
+                  if (diagram != null && !isLooking)
+                    Positioned(
+                      top: memoryBubbleTop,
+                      left: (screenWidth - diagramWidth) / 2,
+                      child: DiagramCard(
+                        // La clave reinicia la animación de entrada al cambiar de diagrama.
+                        key: ValueKey(diagram),
+                        topic: diagram,
+                        width: diagramWidth,
+                        onClose: buddyController.closeDiagram,
                       ),
                     ),
                   Positioned(right: 4, top: 4, child: ParentGate(onUnlocked: _openParentsZone)),

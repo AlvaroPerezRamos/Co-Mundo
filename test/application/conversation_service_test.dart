@@ -6,6 +6,7 @@ import 'package:co_mundo/core/language/app_language.dart';
 import 'package:co_mundo/core/language/character_phrases.dart';
 import 'package:co_mundo/domain/models/child_age.dart';
 import 'package:co_mundo/domain/models/child_question.dart';
+import 'package:co_mundo/domain/models/diagram_topic.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../fakes/fake_services.dart';
@@ -187,6 +188,52 @@ void main() {
     test('sin foto no hay nada que preparar', () async {
       expect(await preparePhoto(), isFalse);
       expect(languageModel.receivedQueries, isEmpty);
+    });
+  });
+
+  group('diagramas con la herramienta show_diagram', () {
+    test('el diagrama se avisa al pedirlo y la respuesta hablada sigue llegando', () async {
+      await conversation.startPhotoTopic(photo);
+      languageModel
+        ..scriptedDiagrams.add(DiagramTopic.plantParts)
+        ..scriptedReplies.add('Tiene raíz, tallo y hojas.');
+      final requestedDiagrams = <DiagramTopic>[];
+
+      final result = await conversation.answer(
+        question: const TextQuestion('¿Qué partes tiene una planta?'),
+        language: AppLanguage.spanishSpain,
+        childAge: ChildAge.assumed,
+        isStillWanted: () => true,
+        onSpeakableChunk: (chunk, _) => spokenChunks.add(chunk),
+        onDiagramRequested: requestedDiagrams.add,
+      );
+
+      expect(requestedDiagrams, [DiagramTopic.plantParts]);
+      expect(result.diagram, DiagramTopic.plantParts);
+      expect(result.outcome, AnswerOutcome.answered);
+      expect(spokenChunks.join(), contains('raíz'));
+    });
+
+    test('un diagrama sin palabras no es un fallo y no reconstruye la conversación', () async {
+      await conversation.startPhotoTopic(photo);
+      languageModel
+        ..scriptedDiagrams.add(DiagramTopic.waterCycle)
+        ..scriptedReplies.add('');
+
+      final result = await ask('¿Cómo se forma la lluvia?');
+
+      expect(result.outcome, AnswerOutcome.answered);
+      expect(result.visibleAnswer, CharacterPhrases.forLanguage(AppLanguage.spanishSpain).lookAtDiagram);
+      // Una sola conversación: no se ha vuelto a procesar la foto.
+      expect(languageModel.systemInstructions, hasLength(1));
+    });
+
+    test('sin diagrama, una respuesta vacía sigue contando como fallo', () async {
+      await conversation.startPhotoTopic(photo);
+      languageModel.scriptedReplies.add('');
+      final result = await ask('¿Qué es?');
+      expect(result.outcome, AnswerOutcome.failed);
+      expect(result.diagram, isNull);
     });
   });
 }

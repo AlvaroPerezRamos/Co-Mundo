@@ -136,6 +136,7 @@ class BuddyController extends Notifier<BuddyState> {
       countdown: () => null,
       characterLine: '',
       answer: '',
+      diagram: () => null,
     );
     try {
       await _photoCamera.open();
@@ -303,7 +304,7 @@ class BuddyController extends Notifier<BuddyState> {
   Future<void> _answer(ChildQuestion question, TurnTrace trace) async {
     final actionId = _currentActionId;
     trace.engine = _languageModel.engineSettings;
-    state = state.copyWith(phase: BuddyPhase.thinking, answer: '', characterLine: '');
+    state = state.copyWith(phase: BuddyPhase.thinking, answer: '', characterLine: '', diagram: () => null);
 
     // Reacción inmediata para que el niño sepa que se le ha oído.
     final reactions = _phrases.thinkingReactions;
@@ -325,6 +326,10 @@ class BuddyController extends Notifier<BuddyState> {
           ..photoWaitMilliseconds = preparedTurn.photoWaitMilliseconds;
       },
       onFirstToken: () => trace.firstTokenMilliseconds = trace.elapsedMilliseconds,
+      onDiagramRequested: (topic) {
+        trace.diagram = topic;
+        if (_isCurrent(actionId)) state = state.copyWith(diagram: () => topic);
+      },
       onSpeakableChunk: (chunk, visibleAnswer) {
         if (firstAnswerChunk) {
           firstAnswerChunk = false;
@@ -439,6 +444,9 @@ class BuddyController extends Notifier<BuddyState> {
       await _greet();
     }
   }
+
+  /// El niño toca el diagrama para cerrarlo.
+  void closeDiagram() => state = state.copyWith(diagram: () => null);
 
   /// Zona de padres → «Borrar historial».
   Future<void> forgetEverything() async {

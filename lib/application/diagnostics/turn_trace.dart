@@ -4,6 +4,7 @@
 /// el adulto los pone la interfaz en su idioma.
 library;
 
+import '../../domain/models/diagram_topic.dart';
 import '../../domain/models/engine_settings.dart';
 import '../listening/hearing_strategy.dart';
 
@@ -75,6 +76,9 @@ class TurnTrace {
 
   /// En los turnos de foto: si falló el detector de caras.
   bool faceDetectionFailed = false;
+
+  /// Diagrama que el modelo pidió enseñar con la herramienta, si pidió alguno.
+  DiagramTopic? diagram;
 
   /// Momento en que empezó el turno (el niño suelta la oreja o pulsa el ojo).
   final DateTime startedAt = DateTime.now();

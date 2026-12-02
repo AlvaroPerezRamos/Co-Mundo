@@ -87,3 +87,6 @@ desktop.ini
 # Capturas de `flutter screenshot` en la raíz del proyecto (solo en la raíz,
 # para no ignorar las imágenes de assets/).
 /flutter_*.png
+
+# Logs de flutter run redirigidos a archivo durante las pruebas en el móvil.
+/log*.txt
