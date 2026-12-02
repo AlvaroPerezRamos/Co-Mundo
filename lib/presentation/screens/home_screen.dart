@@ -13,7 +13,7 @@ import '../widgets/buddy_character.dart';
 import '../widgets/magic_ear.dart';
 import '../widgets/magic_eye.dart';
 import '../widgets/parent_gate.dart';
-import 'parents_screen.dart';
+import 'parent_unlock_screen.dart';
 
 /// Pantalla principal. No necesita leer: todo se entiende con dibujos y voz.
 class HomeScreen extends ConsumerStatefulWidget {
@@ -66,7 +66,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
   Future<void> _openParentsZone() async {
     await ref.read(buddyProvider.notifier).onPaused();
     if (!mounted) return;
-    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ParentsScreen()));
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ParentUnlockScreen()));
   }
 
   @override
@@ -106,6 +106,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
                 height: openEyeWidth * 0.78,
               );
               final eyeRect = isLooking ? openEyeRect : closedEyeRect;
+              final memoryBubbleSize = (screenWidth * 0.28).clamp(90.0, 150.0);
+              const memoryBubbleTop = 12.0;
+              // La burbuja de diálogo puede crecer hasta justo debajo de la foto: así
+              // las respuestas largas (niños de 9 a 12 años) caben sin desplazarse.
+              final dialogueTop = buddyState.photo == null ? 24.0 : memoryBubbleTop + memoryBubbleSize + 8;
 
               return Stack(
                 children: [
@@ -113,11 +118,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
                   if (buddyState.photo != null)
                     Positioned(
                       left: 16,
-                      top: 12,
+                      top: memoryBubbleTop,
                       child: AnimatedOpacity(
                         opacity: isLooking ? 0 : 1,
                         duration: const Duration(milliseconds: 250),
-                        child: MemoryBubble(photo: buddyState.photo!, size: (screenWidth * 0.28).clamp(90.0, 150.0)),
+                        child: MemoryBubble(photo: buddyState.photo!, size: memoryBubbleSize),
                       ),
                     ),
                   Positioned(right: 4, top: 4, child: ParentGate(onUnlocked: _openParentsZone)),
@@ -125,19 +130,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
                   // Personaje y burbuja.
                   Positioned.fill(
                     bottom: controlSize + 24,
-                    top: 24,
+                    top: dialogueTop,
                     child: AnimatedOpacity(
                       opacity: isLooking ? 0.25 : 1,
                       duration: const Duration(milliseconds: 300),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: [
-                          Padding(
-                            padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.06),
-                            child: SpeechBubble(
-                              text: _bubbleTextFor(buddyState),
-                              isThinking: buddyState.phase == BuddyPhase.thinking,
-                              maxHeight: screenHeight * 0.30,
+                          // Flexible: la burbuja ocupa como mucho el espacio que deja el personaje.
+                          Flexible(
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.06),
+                              child: SpeechBubble(
+                                text: _bubbleTextFor(buddyState),
+                                isThinking: buddyState.phase == BuddyPhase.thinking,
+                                maxHeight: double.infinity,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 8),

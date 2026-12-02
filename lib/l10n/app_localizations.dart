@@ -155,7 +155,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupParentsTip.
   ///
   /// In en, this message translates to:
-  /// **'Parents\' area: press and hold the sun in the top right corner for 3 seconds.'**
+  /// **'Parents\' area: press and hold the sun in the top right corner for 3 seconds and enter your PIN.'**
   String get setupParentsTip;
 
   /// No description provided for @setupProgress.
@@ -763,6 +763,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Parents\' area: press and hold for three seconds'**
   String get semanticsParentGate;
+
+  /// No description provided for @next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get next;
+
+  /// No description provided for @check.
+  ///
+  /// In en, this message translates to:
+  /// **'Check'**
+  String get check;
+
+  /// No description provided for @parentSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up for adults'**
+  String get parentSetupTitle;
+
+  /// No description provided for @parentSetupIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Before the child uses Co-Mundo, tell us their age and choose a PIN that only adults know. The model keeps downloading in the meantime.'**
+  String get parentSetupIntro;
+
+  /// No description provided for @parentSetupAgeQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'How old is the child?'**
+  String get parentSetupAgeQuestion;
+
+  /// No description provided for @parentSetupAgeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers adapt their words and length to this age: a 4-year-old does not understand the same words as a 10-year-old. You can change it later in the parents\' area.'**
+  String get parentSetupAgeHelp;
+
+  /// No description provided for @pinCreateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a 4-digit PIN'**
+  String get pinCreateTitle;
+
+  /// No description provided for @pinCreateHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'It protects the parents\' area. Do not use your phone\'s unlock code or easy sequences such as 1234.'**
+  String get pinCreateHelp;
+
+  /// No description provided for @pinConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the PIN again'**
+  String get pinConfirmTitle;
+
+  /// No description provided for @pinConfirmHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'To make sure there are no typos.'**
+  String get pinConfirmHelp;
+
+  /// No description provided for @pinTooObvious.
+  ///
+  /// In en, this message translates to:
+  /// **'That PIN is too easy to guess. Choose another one.'**
+  String get pinTooObvious;
+
+  /// No description provided for @pinMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The PINs do not match. Start again.'**
+  String get pinMismatch;
+
+  /// No description provided for @pinSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN saved'**
+  String get pinSaved;
+
+  /// No description provided for @pinEnterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the parents\' PIN'**
+  String get pinEnterTitle;
+
+  /// No description provided for @pinWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'{remaining, plural, =1{Wrong PIN. 1 attempt left.} other{Wrong PIN. {remaining} attempts left.}}'**
+  String pinWrong(int remaining);
+
+  /// No description provided for @pinLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Try again in {seconds} s.'**
+  String pinLocked(int seconds);
+
+  /// No description provided for @pinForgot.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot the PIN?'**
+  String get pinForgot;
+
+  /// No description provided for @pinChallengeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Adults only'**
+  String get pinChallengeTitle;
+
+  /// No description provided for @pinChallengeQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'To create a new PIN, work out: {left} × {right}'**
+  String pinChallengeQuestion(int left, int right);
+
+  /// No description provided for @pinChallengeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Result'**
+  String get pinChallengeHint;
+
+  /// No description provided for @pinChallengeWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'That is not the right result.'**
+  String get pinChallengeWrong;
+
+  /// No description provided for @parentsSectionChild.
+  ///
+  /// In en, this message translates to:
+  /// **'Child'**
+  String get parentsSectionChild;
+
+  /// No description provided for @parentsChildAgeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Child\'s age'**
+  String get parentsChildAgeTitle;
+
+  /// No description provided for @parentsChildAgeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers adapt their words and length to this age.'**
+  String get parentsChildAgeSubtitle;
+
+  /// No description provided for @parentsChangePinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change PIN'**
+  String get parentsChangePinTitle;
+
+  /// No description provided for @parentsChangePinSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The PIN protects this area.'**
+  String get parentsChangePinSubtitle;
+
+  /// No description provided for @semanticsPinDigits.
+  ///
+  /// In en, this message translates to:
+  /// **'{entered} of {total} digits entered'**
+  String semanticsPinDigits(int entered, int total);
+
+  /// No description provided for @semanticsDeleteDigit.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete digit'**
+  String get semanticsDeleteDigit;
+
+  /// No description provided for @semanticsChildAge.
+  ///
+  /// In en, this message translates to:
+  /// **'{age} years old'**
+  String semanticsChildAge(int age);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

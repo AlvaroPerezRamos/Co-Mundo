@@ -53,7 +53,17 @@ Tras cada respuesta, la app escucha durante 45 s la orden «saca la foto» para 
 
 ### Zona de padres
 
-Se abre manteniendo pulsado 3 s el icono del sol. Permite ajustar la velocidad de la voz, el idioma (inglés, por defecto; español de España y español de Latinoamérica), la escucha sin manos, el modo de escucha y el guardado de recuerdos, borrar el historial o el modelo, y abrir la pantalla de diagnóstico.
+En la primera ejecución, antes de la descarga del modelo, el adulto indica la **edad del niño** (de 3 a 12 años) y crea un **PIN de 4 cifras**. La descarga sigue en segundo plano mientras tanto.
+
+Se abre manteniendo pulsado 3 s el icono del sol e introduciendo el PIN:
+
+- El PIN se guarda como `SHA-256(sal:PIN)` con una sal aleatoria, nunca en claro. Se rechazan los PIN obvios (`0000`, `1234`, `9876`…).
+- Tras 5 fallos seguidos la entrada se bloquea 60 s. El bloqueo se guarda, así que cerrar la app no lo quita.
+- «¿Has olvidado el PIN?» pide resolver una multiplicación de dos números de dos cifras (13–49) y permite crear uno nuevo.
+
+La edad adapta la instrucción de sistema en tres niveles de vocabulario: 3–5 años (frases muy cortas y palabras cotidianas), 6–8 (frases cortas y palabras nuevas explicadas) y 9–12 (respuestas algo más largas y términos precisos explicados). Cambiarla abre una conversación nueva sobre la misma foto.
+
+Además, la zona de padres permite cambiar la edad y el PIN, la velocidad de la voz, el idioma (inglés, por defecto; español de España y español de Latinoamérica), la escucha sin manos, el modo de escucha y el guardado de recuerdos, borrar el historial o el modelo, y abrir la pantalla de diagnóstico.
 
 ### Idiomas
 
@@ -140,23 +150,24 @@ lib/
 │   ├── text/                           # Troceado de la respuesta y limpieza de texto
 │   └── theme/app_theme.dart            # Paleta y tema
 ├── domain/
-│   ├── models/                         # Pregunta, turno, grabación, permiso, motor del modelo
+│   ├── models/                         # Pregunta, turno, grabación, permiso, motor, edad del niño
 │   └── ports/                          # Contratos de modelo, voz, cámara, micrófono, etc.
 ├── application/
 │   ├── conversation/                   # ConversationService
 │   ├── listening/                      # Estrategias de escucha y orden «saca la foto»
 │   ├── media/                          # Recorte de la foto y pixelado de caras
+│   ├── security/parent_pin.dart        # Reglas y hash del PIN, reto para adultos
 │   └── diagnostics/turn_trace.dart     # Traza de cada turno
 ├── infrastructure/                     # Implementaciones con plugins
 ├── state/                              # Controladores Riverpod y raíz de composición
 └── presentation/
-    ├── screens/                        # Descarga, niño, zona de padres y diagnóstico
-    └── widgets/                        # Personaje, ojo, oreja, burbujas y acceso de padres
+    ├── screens/                        # Configuración del adulto, PIN, descarga, niño, padres, diagnóstico
+    └── widgets/                        # Personaje, ojo, oreja, burbujas, acceso de padres, PIN, edad
 test/
 ├── fakes/fake_services.dart            # Dobles que implementan los contratos
-├── core/                               # Filtro de seguridad y troceado
-├── application/                        # Servicio de conversación y estrategias de escucha
-└── state/                              # Controlador de la experiencia
+├── core/                               # Filtro de seguridad, troceado e instrucción por edad
+├── application/                        # Conversación, escucha, pixelado y PIN
+└── state/                              # Controlador de la experiencia y bloqueo por PIN
 ```
 
 ## 4. Requisitos

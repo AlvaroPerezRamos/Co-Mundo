@@ -4,6 +4,7 @@ import 'package:co_mundo/application/conversation/conversation_service.dart';
 import 'package:co_mundo/core/config/model_config.dart';
 import 'package:co_mundo/core/language/app_language.dart';
 import 'package:co_mundo/core/language/character_phrases.dart';
+import 'package:co_mundo/domain/models/child_age.dart';
 import 'package:co_mundo/domain/models/child_question.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -24,6 +25,7 @@ void main() {
   Future<AnswerResult> ask(String question, {bool Function()? isStillWanted}) => conversation.answer(
     question: TextQuestion(question),
     language: AppLanguage.spanishSpain,
+    childAge: ChildAge.assumed,
     isStillWanted: isStillWanted ?? () => true,
     onSpeakableChunk: (chunk, _) => spokenChunks.add(chunk),
   );
@@ -106,6 +108,7 @@ void main() {
     await conversation.answer(
       question: AudioQuestion(audio),
       language: AppLanguage.spanishSpain,
+      childAge: ChildAge.assumed,
       isStillWanted: () => true,
       onSpeakableChunk: (_, _) {},
     );
@@ -115,7 +118,10 @@ void main() {
   });
 
   group('foto procesada nada más hacerla', () {
-    Future<bool> preparePhoto() => conversation.preparePhoto(language: AppLanguage.spanishSpain);
+    Future<bool> preparePhoto() => conversation.preparePhoto(
+      language: AppLanguage.spanishSpain,
+      childAge: ChildAge.assumed,
+    );
 
     test('la foto se envía al prepararla y no se repite en la primera pregunta', () async {
       await conversation.startPhotoTopic(photo);

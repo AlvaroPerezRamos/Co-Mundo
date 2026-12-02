@@ -7,14 +7,21 @@ import 'package:material_ui/material_ui.dart';
 import 'core/theme/app_theme.dart';
 import 'l10n/app_localizations.dart';
 import 'presentation/screens/home_screen.dart';
+import 'presentation/screens/parent_setup_screen.dart';
 import 'presentation/screens/setup_screen.dart';
+import 'state/parent_lock_controller.dart';
 import 'state/settings_controller.dart';
 import 'state/setup_controller.dart';
 
 /// Aplicación Co-Mundo.
 ///
-/// Muestra la pantalla de descarga hasta que el modelo está listo y, después,
-/// la pantalla del niño. La interfaz sigue al idioma elegido en la zona de
+/// Muestra, por orden:
+/// 1. La configuración del adulto (edad del niño y PIN) si falta alguno de los dos.
+///    Va antes que la descarga para que el adulto la complete mientras el modelo
+///    se descarga: la descarga la gestiona [setupProvider], que ya está en marcha.
+/// 2. La pantalla de descarga hasta que el modelo está listo.
+/// 3. La pantalla del niño.
+/// La interfaz sigue al idioma elegido en la zona de
 /// padres; los textos están en `lib/l10n/*.arb`.
 class CoMundoApp extends ConsumerWidget {
   /// Crea la aplicación.
@@ -23,6 +30,8 @@ class CoMundoApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final modelReady = ref.watch(setupProvider.select((setupState) => setupState.stage == SetupStage.ready));
+    final childAgeSet = ref.watch(settingsProvider.select((settings) => settings.childAge != null));
+    final pinCreated = ref.watch(parentLockProvider.select((lockState) => lockState.hasPin));
     final languageCode = ref.watch(settingsProvider.select((settings) => settings.language.languageCode));
     return MaterialApp(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
@@ -35,7 +44,11 @@ class CoMundoApp extends ConsumerWidget {
       // desde Flutter 3.50. Sin esto, los widgets de Material no encuentran sus textos.
       localizationsDelegates: const [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
       supportedLocales: AppLocalizations.supportedLocales,
-      home: modelReady ? const HomeScreen() : const SetupScreen(),
+      home: switch ((childAgeSet && pinCreated, modelReady)) {
+        (false, _) => const ParentSetupScreen(),
+        (true, false) => const SetupScreen(),
+        (true, true) => const HomeScreen(),
+      },
     );
   }
 }
