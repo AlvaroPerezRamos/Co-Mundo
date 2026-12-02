@@ -129,8 +129,7 @@ class BuddyController extends Notifier<BuddyState> {
       return;
     }
 
-    final trace = _diagnostics.begin(kind: TurnKind.photo, hearingMethod: '–')
-      ..engine = _languageModel.engineSettings.label;
+    final trace = _diagnostics.begin(kind: TurnKind.photo)..engine = _languageModel.engineSettings;
     state = state.copyWith(
       phase: BuddyPhase.looking,
       cameraReady: false,
@@ -169,9 +168,10 @@ class BuddyController extends Notifier<BuddyState> {
       state = state.copyWith(photo: () => privatePhoto.pngBytes);
       await _conversation.startPhotoTopic(privatePhoto.pngBytes);
       trace
-        ..facesHidden = privatePhoto.detectionFailed ? 'error del detector' : '${privatePhoto.hiddenFaces}'
+        ..facesHidden = privatePhoto.hiddenFaces
+        ..faceDetectionFailed = privatePhoto.detectionFailed
         ..totalMilliseconds = trace.elapsedMilliseconds
-        ..outcome = 'correcto';
+        ..outcome = TurnOutcome.correct;
       _diagnostics.refresh();
       // El modelo empieza a mirar la foto mientras el niño piensa qué preguntar.
       unawaited(_preparePhotoInBackground());
@@ -181,7 +181,7 @@ class BuddyController extends Notifier<BuddyState> {
       await _sayCharacterLine(_phrases.photoTaken);
     } catch (error) {
       debugPrint('Cámara: $error');
-      trace.outcome = 'error de cámara';
+      trace.outcome = TurnOutcome.cameraError;
       _diagnostics.refresh();
       await _photoCamera.close();
       if (!_isCurrent(actionId)) return;
@@ -259,25 +259,25 @@ class BuddyController extends Notifier<BuddyState> {
       return;
     }
 
-    final trace = _diagnostics.begin(kind: TurnKind.voice, hearingMethod: hearing.methodName)
-      ..engine = _languageModel.engineSettings.label;
+    final trace = _diagnostics.begin(kind: TurnKind.voice, hearingMethod: hearing.method)
+      ..engine = _languageModel.engineSettings;
     final hearingResult = await hearing.finish();
     trace.transcriptMilliseconds = trace.elapsedMilliseconds;
     switch (hearingResult) {
       case PressTooShort():
-        trace.outcome = 'pulsación corta';
+        trace.outcome = TurnOutcome.pressTooShort;
         _diagnostics.refresh();
         state = state.copyWith(phase: BuddyPhase.idle);
         await _sayCharacterLine(_phrases.holdLonger);
       case NothingHeard():
-        trace.outcome = 'no oído';
+        trace.outcome = TurnOutcome.notHeard;
         _diagnostics.refresh();
         state = state.copyWith(phase: BuddyPhase.idle);
         await _sayCharacterLine(_phrases.notHeard);
       case QuestionHeard(:final question, :final transcript):
         trace.transcript = transcript;
         if (transcript.isNotEmpty && _phrases.isPhotoCommand(transcript)) {
-          trace.outcome = 'orden de foto';
+          trace.outcome = TurnOutcome.photoCommand;
           _diagnostics.refresh();
           state = state.copyWith(phase: BuddyPhase.idle, heardTranscript: '');
           await tapEye();
@@ -292,7 +292,7 @@ class BuddyController extends Notifier<BuddyState> {
     final trimmedText = text.trim();
     if (trimmedText.isEmpty) return;
     await _interruptCurrentAction();
-    final trace = _diagnostics.begin(kind: TurnKind.typed, hearingMethod: 'texto escrito')
+    final trace = _diagnostics.begin(kind: TurnKind.typed, hearingMethod: HearingMethod.typedText)
       ..transcript = trimmedText
       ..transcriptMilliseconds = 0;
     await _answer(TextQuestion(trimmedText), trace);
@@ -302,7 +302,7 @@ class BuddyController extends Notifier<BuddyState> {
 
   Future<void> _answer(ChildQuestion question, TurnTrace trace) async {
     final actionId = _currentActionId;
-    trace.engine = _languageModel.engineSettings.label;
+    trace.engine = _languageModel.engineSettings;
     state = state.copyWith(phase: BuddyPhase.thinking, answer: '', characterLine: '');
 
     // Reacción inmediata para que el niño sepa que se le ha oído.
@@ -340,10 +340,10 @@ class BuddyController extends Notifier<BuddyState> {
 
     switch (result.outcome) {
       case AnswerOutcome.interrupted:
-        trace.outcome = 'interrumpido';
+        trace.outcome = TurnOutcome.interrupted;
         _diagnostics.refresh();
       case AnswerOutcome.failed:
-        trace.outcome = 'error del modelo';
+        trace.outcome = TurnOutcome.modelError;
         _diagnostics.refresh();
         if (!_isCurrent(actionId)) return;
         state = state.copyWith(phase: BuddyPhase.idle, answer: '');
@@ -354,7 +354,7 @@ class BuddyController extends Notifier<BuddyState> {
         await _speechSynthesizer.waitUntilFinished();
         trace
           ..totalMilliseconds = trace.elapsedMilliseconds
-          ..outcome = 'correcto';
+          ..outcome = TurnOutcome.correct;
         _diagnostics.refresh();
         if (!_isCurrent(actionId)) return;
         state = state.copyWith(phase: BuddyPhase.idle);
@@ -507,12 +507,11 @@ class BuddyController extends Notifier<BuddyState> {
   /// en el diagnóstico. No hace nada si no hay foto pendiente.
   Future<void> _preparePhotoInBackground() async {
     if (!_conversation.photoPendingForModel) return;
-    final trace = _diagnostics.begin(kind: TurnKind.photoPreparation, hearingMethod: '–')
-      ..engine = _languageModel.engineSettings.label;
+    final trace = _diagnostics.begin(kind: TurnKind.photoPreparation)..engine = _languageModel.engineSettings;
     final photoPrepared = await _conversation.preparePhoto(language: _settings.language);
     if (!ref.mounted) return;
     if (photoPrepared) trace.totalMilliseconds = trace.elapsedMilliseconds;
-    trace.outcome = photoPrepared ? 'correcto' : 'cancelado';
+    trace.outcome = photoPrepared ? TurnOutcome.correct : TurnOutcome.cancelled;
     _diagnostics.refresh();
   }
 

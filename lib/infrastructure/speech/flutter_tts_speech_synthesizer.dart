@@ -38,7 +38,9 @@ class FlutterTtsSpeechSynthesizer implements SpeechSynthesizer {
   int _queuedCharacters = 0;
   Completer<void>? _queueFinished;
   VoidCallback? _onFirstSound;
-  String _voiceDescription = 'sin elegir';
+
+  /// Voz elegida, para el diagnóstico. Es un texto técnico y va en inglés.
+  String _voiceDescription = 'not selected';
 
   @override
   String get description => _voiceDescription;
@@ -104,14 +106,14 @@ class FlutterTtsSpeechSynthesizer implements SpeechSynthesizer {
       final localVoices = availableVoices.whereType<Map<dynamic, dynamic>>().where(isUsableLocalVoice).toList()
         ..sort((first, second) => voiceScore(second).compareTo(voiceScore(first)));
       if (localVoices.isEmpty) {
-        _voiceDescription = 'sin voz local para $localeTag (voz por defecto del motor)';
+        _voiceDescription = 'no local voice for $localeTag (engine default voice)';
         return;
       }
       final chosenVoice = localVoices.first;
       await _textToSpeech.setVoice({'name': '${chosenVoice['name']}', 'locale': '${chosenVoice['locale']}'});
-      _voiceDescription = '${chosenVoice['name']} · local · calidad ${chosenVoice['quality']}';
+      _voiceDescription = '${chosenVoice['name']} · local · quality ${chosenVoice['quality']}';
     } on Exception catch (error) {
-      _voiceDescription = 'error al elegir la voz: $error';
+      _voiceDescription = 'error choosing the voice: $error';
     }
   }
 

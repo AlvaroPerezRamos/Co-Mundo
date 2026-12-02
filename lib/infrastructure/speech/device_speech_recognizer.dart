@@ -57,7 +57,10 @@ class DeviceSpeechRecognizer implements SpeechRecognizer {
   /// Disponibilidad del reconocedor local por idioma: cada idioma tiene su
   /// propio paquete, y que uno esté instalado no dice nada de los demás.
   final Map<String, bool> _onDeviceAvailabilityByLocale = {};
-  String _availabilityDescription = 'sin comprobar';
+
+  /// Estado del reconocedor para el diagnóstico. Es un texto técnico y va en
+  /// inglés, igual en todos los idiomas de la interfaz.
+  String _availabilityDescription = 'not checked';
 
   /// Último error real del motor (no de silencio), visible en el diagnóstico.
   String? _lastFailure;
@@ -87,7 +90,7 @@ class DeviceSpeechRecognizer implements SpeechRecognizer {
 
   @override
   String get description =>
-      _lastFailure == null ? _availabilityDescription : '$_availabilityDescription · último error: $_lastFailure';
+      _lastFailure == null ? _availabilityDescription : '$_availabilityDescription · last error: $_lastFailure';
 
   @override
   bool get isListening => _speechToText.isListening;
@@ -115,11 +118,11 @@ class DeviceSpeechRecognizer implements SpeechRecognizer {
         unawaited(_onDeviceRecognitionChannel.invokeMethod<bool>('download', {'lang': localeTag}));
       }
       _availabilityDescription =
-          '$localeTag · reconocedor local: ${onDevice ? 'sí' : 'no'}'
-          '${languageInstalled == null ? '' : ', idioma instalado: ${languageInstalled == true ? 'sí' : 'no'}'}';
+          '$localeTag · on-device recognizer: ${onDevice ? 'yes' : 'no'}'
+          '${languageInstalled == null ? '' : ', language installed: ${languageInstalled == true ? 'yes' : 'no'}'}';
       return _onDeviceAvailabilityByLocale[localeTag] = onDevice && languageInstalled != false;
     } on PlatformException catch (error) {
-      _availabilityDescription = '$localeTag · reconocedor local: error ${error.message}';
+      _availabilityDescription = '$localeTag · on-device recognizer: error ${error.message}';
       return _onDeviceAvailabilityByLocale[localeTag] = false;
     }
   }

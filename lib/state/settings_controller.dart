@@ -13,7 +13,7 @@ final class AppSettings {
   /// Crea unas preferencias. Los valores por defecto son los de la primera ejecución.
   const AppSettings({
     this.speechRate = 0.45,
-    this.language = AppLanguage.spanishSpain,
+    this.language = AppLanguage.defaultLanguage,
     this.saveMemories = false,
     this.handsFree = true,
     this.hearingPreference = HearingPreference.automatic,

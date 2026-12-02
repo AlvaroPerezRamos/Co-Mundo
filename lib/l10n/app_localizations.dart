@@ -1,0 +1,798 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_es.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[Locale('en'), Locale('es')];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Co-Mundo'**
+  String get appTitle;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @yes.
+  ///
+  /// In en, this message translates to:
+  /// **'yes'**
+  String get yes;
+
+  /// No description provided for @no.
+  ///
+  /// In en, this message translates to:
+  /// **'no'**
+  String get no;
+
+  /// No description provided for @notAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'–'**
+  String get notAvailable;
+
+  /// No description provided for @setupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Before you start'**
+  String get setupTitle;
+
+  /// No description provided for @setupModelDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Co-Mundo needs to download its artificial intelligence model, {modelName}, just once. It takes about 2.4 GB.'**
+  String setupModelDownload(String modelName);
+
+  /// No description provided for @setupWifiTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Wi-Fi and keep the phone plugged in. Make sure you have at least 3 GB free.'**
+  String get setupWifiTip;
+
+  /// No description provided for @setupOfflineTip.
+  ///
+  /// In en, this message translates to:
+  /// **'After that, everything works offline and inside the phone: the child\'s photos and voice never leave the device and are forgotten when the session ends.'**
+  String get setupOfflineTip;
+
+  /// No description provided for @setupParentsTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Parents\' area: press and hold the sun in the top right corner for 3 seconds.'**
+  String get setupParentsTip;
+
+  /// No description provided for @setupProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} %  ·  {downloaded} of {total} GB'**
+  String setupProgress(int percent, String downloaded, String total);
+
+  /// No description provided for @setupBackgroundTip.
+  ///
+  /// In en, this message translates to:
+  /// **'You can leave the app in the background: the download will continue.'**
+  String get setupBackgroundTip;
+
+  /// No description provided for @setupDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download (2.4 GB)'**
+  String get setupDownload;
+
+  /// No description provided for @setupRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get setupRetry;
+
+  /// No description provided for @setupDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The download could not be completed. It will resume automatically when Wi-Fi is back, from where it stopped. Check that about 3 GB are free.'**
+  String get setupDownloadFailed;
+
+  /// No description provided for @parentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Parents\' area'**
+  String get parentsTitle;
+
+  /// No description provided for @parentsSectionVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice'**
+  String get parentsSectionVoice;
+
+  /// No description provided for @parentsSpeechRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech rate'**
+  String get parentsSpeechRate;
+
+  /// No description provided for @parentsSpeechRateSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Slow'**
+  String get parentsSpeechRateSlow;
+
+  /// No description provided for @parentsSpeechRateNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get parentsSpeechRateNormal;
+
+  /// No description provided for @parentsSpeechRateFast.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast'**
+  String get parentsSpeechRateFast;
+
+  /// No description provided for @parentsLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get parentsLanguage;
+
+  /// No description provided for @parentsSectionListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening'**
+  String get parentsSectionListening;
+
+  /// No description provided for @parentsHandsFreeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hands-free: \"take the photo!\"'**
+  String get parentsHandsFreeTitle;
+
+  /// No description provided for @parentsHandsFreeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'After each answer, it listens for a few seconds in case the child asks for a photo by voice.'**
+  String get parentsHandsFreeSubtitle;
+
+  /// No description provided for @parentsAlwaysAudioTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Always send the audio to the model'**
+  String get parentsAlwaysAudioTitle;
+
+  /// No description provided for @parentsAlwaysAudioSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'By default the phone\'s own speech recognition is used, which is faster. Turn this on if the character does not understand the child well.'**
+  String get parentsAlwaysAudioSubtitle;
+
+  /// No description provided for @parentsSectionPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get parentsSectionPrivacy;
+
+  /// No description provided for @parentsSaveMemoriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save memories'**
+  String get parentsSaveMemoriesTitle;
+
+  /// No description provided for @parentsSaveMemoriesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saves photos and conversations only on this phone.'**
+  String get parentsSaveMemoriesSubtitle;
+
+  /// No description provided for @parentsSavedMemoriesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved now: {count}.'**
+  String parentsSavedMemoriesCount(int count);
+
+  /// No description provided for @parentsSaveMemoriesOffNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: everything is forgotten when the session ends.'**
+  String get parentsSaveMemoriesOffNote;
+
+  /// No description provided for @parentsClearHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear history'**
+  String get parentsClearHistoryTitle;
+
+  /// No description provided for @parentsClearHistorySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deletes the current photo, the conversation and the saved memories.'**
+  String get parentsClearHistorySubtitle;
+
+  /// No description provided for @parentsClearHistoryConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the history?'**
+  String get parentsClearHistoryConfirmTitle;
+
+  /// No description provided for @parentsClearHistoryConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The current conversation and all saved memories will be deleted.'**
+  String get parentsClearHistoryConfirmBody;
+
+  /// No description provided for @parentsHistoryCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'History cleared'**
+  String get parentsHistoryCleared;
+
+  /// No description provided for @parentsConfirmDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, delete'**
+  String get parentsConfirmDelete;
+
+  /// No description provided for @parentsPermissionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera and microphone permissions'**
+  String get parentsPermissionsTitle;
+
+  /// No description provided for @parentsPermissionsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens the system settings if they were denied.'**
+  String get parentsPermissionsSubtitle;
+
+  /// No description provided for @parentsSectionModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get parentsSectionModel;
+
+  /// No description provided for @parentsModelOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'{modelName} (on the device)'**
+  String parentsModelOnDevice(String modelName);
+
+  /// No description provided for @parentsModelSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About 2.4 GB. Deleting it frees up space; it will have to be downloaded again.'**
+  String get parentsModelSubtitle;
+
+  /// No description provided for @parentsDeleteModelConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the model?'**
+  String get parentsDeleteModelConfirmTitle;
+
+  /// No description provided for @parentsDeleteModelConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'About 2.4 GB will have to be downloaded again.'**
+  String get parentsDeleteModelConfirmBody;
+
+  /// No description provided for @parentsDiagnosticsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Response times and details of each turn.'**
+  String get parentsDiagnosticsSubtitle;
+
+  /// No description provided for @parentsPrivacyFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is processed on the device. No photo, audio or conversation is sent to the internet.'**
+  String get parentsPrivacyFooter;
+
+  /// No description provided for @diagnosticsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostics'**
+  String get diagnosticsTitle;
+
+  /// No description provided for @diagnosticsClearTraces.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear traces'**
+  String get diagnosticsClearTraces;
+
+  /// No description provided for @diagnosticsModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get diagnosticsModel;
+
+  /// No description provided for @diagnosticsVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice'**
+  String get diagnosticsVoice;
+
+  /// No description provided for @diagnosticsHearing.
+  ///
+  /// In en, this message translates to:
+  /// **'Hearing'**
+  String get diagnosticsHearing;
+
+  /// No description provided for @diagnosticsCurrentPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Current photo'**
+  String get diagnosticsCurrentPhoto;
+
+  /// No description provided for @diagnosticsNoPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'no photo'**
+  String get diagnosticsNoPhoto;
+
+  /// No description provided for @diagnosticsContextUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Context used'**
+  String get diagnosticsContextUsed;
+
+  /// No description provided for @diagnosticsTokens.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} tokens'**
+  String diagnosticsTokens(String count);
+
+  /// No description provided for @diagnosticsTurns.
+  ///
+  /// In en, this message translates to:
+  /// **'Turns'**
+  String get diagnosticsTurns;
+
+  /// No description provided for @diagnosticsMedianReaction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reaction (median)'**
+  String get diagnosticsMedianReaction;
+
+  /// No description provided for @diagnosticsMedianTranscript.
+  ///
+  /// In en, this message translates to:
+  /// **'Text ready (median)'**
+  String get diagnosticsMedianTranscript;
+
+  /// No description provided for @diagnosticsMedianFirstToken.
+  ///
+  /// In en, this message translates to:
+  /// **'First token (median)'**
+  String get diagnosticsMedianFirstToken;
+
+  /// No description provided for @diagnosticsMedianFirstWord.
+  ///
+  /// In en, this message translates to:
+  /// **'First word (median)'**
+  String get diagnosticsMedianFirstWord;
+
+  /// No description provided for @diagnosticsMedianTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total (median)'**
+  String get diagnosticsMedianTotal;
+
+  /// No description provided for @diagnosticsMedianPhotoPreparation.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo to model (median)'**
+  String get diagnosticsMedianPhotoPreparation;
+
+  /// No description provided for @diagnosticsTypedTestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Test with text (same path as voice)'**
+  String get diagnosticsTypedTestTitle;
+
+  /// No description provided for @diagnosticsTypedTestHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What is this?'**
+  String get diagnosticsTypedTestHint;
+
+  /// No description provided for @diagnosticsNoTurns.
+  ///
+  /// In en, this message translates to:
+  /// **'No turns yet. Take a photo or ask something.'**
+  String get diagnosticsNoTurns;
+
+  /// No description provided for @diagnosticsMemoryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This data lives only in the phone\'s memory and is deleted when the app is closed.'**
+  String get diagnosticsMemoryNote;
+
+  /// No description provided for @diagnosticsEngineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Model engine'**
+  String get diagnosticsEngineTitle;
+
+  /// No description provided for @diagnosticsEngineNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Each change reloads the model and sends it the photo again. Clear the traces before measuring another combination.'**
+  String get diagnosticsEngineNote;
+
+  /// No description provided for @diagnosticsEngineText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get diagnosticsEngineText;
+
+  /// No description provided for @diagnosticsEnginePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get diagnosticsEnginePhoto;
+
+  /// No description provided for @diagnosticsFullPrecisionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Full precision (fp32)'**
+  String get diagnosticsFullPrecisionTitle;
+
+  /// No description provided for @diagnosticsFullPrecisionSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'GPU only. Prevents corrupted text on some GPUs; loads more slowly and uses more memory.'**
+  String get diagnosticsFullPrecisionSubtitle;
+
+  /// No description provided for @diagnosticsLoadingModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the model…'**
+  String get diagnosticsLoadingModel;
+
+  /// No description provided for @diagnosticsEngineSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'text {textUnit} · photo {photoUnit}'**
+  String diagnosticsEngineSummary(String textUnit, String photoUnit);
+
+  /// No description provided for @diagnosticsTraceTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'reaction {reaction} · 1st word {firstWord} · total {total}'**
+  String diagnosticsTraceTimes(String reaction, String firstWord, String total);
+
+  /// No description provided for @diagnosticsTraceEngine.
+  ///
+  /// In en, this message translates to:
+  /// **'Engine'**
+  String get diagnosticsTraceEngine;
+
+  /// No description provided for @diagnosticsTraceFacesHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Faces hidden'**
+  String get diagnosticsTraceFacesHidden;
+
+  /// No description provided for @diagnosticsTraceDetectorError.
+  ///
+  /// In en, this message translates to:
+  /// **'detector error'**
+  String get diagnosticsTraceDetectorError;
+
+  /// No description provided for @diagnosticsTraceHeardBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Heard by'**
+  String get diagnosticsTraceHeardBy;
+
+  /// No description provided for @diagnosticsTraceTranscriptReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Text ready'**
+  String get diagnosticsTraceTranscriptReady;
+
+  /// No description provided for @diagnosticsTracePhotoWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for photo'**
+  String get diagnosticsTracePhotoWait;
+
+  /// No description provided for @diagnosticsTraceFirstToken.
+  ///
+  /// In en, this message translates to:
+  /// **'First token'**
+  String get diagnosticsTraceFirstToken;
+
+  /// No description provided for @diagnosticsTraceTranscript.
+  ///
+  /// In en, this message translates to:
+  /// **'What it heard'**
+  String get diagnosticsTraceTranscript;
+
+  /// No description provided for @diagnosticsTraceImageSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo sent'**
+  String get diagnosticsTraceImageSent;
+
+  /// No description provided for @diagnosticsTraceNewConversation.
+  ///
+  /// In en, this message translates to:
+  /// **'New conversation'**
+  String get diagnosticsTraceNewConversation;
+
+  /// No description provided for @diagnosticsTraceContextBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Context before'**
+  String get diagnosticsTraceContextBefore;
+
+  /// No description provided for @diagnosticsTracePrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Prompt to the model'**
+  String get diagnosticsTracePrompt;
+
+  /// No description provided for @diagnosticsTraceRawAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Model answer'**
+  String get diagnosticsTraceRawAnswer;
+
+  /// No description provided for @diagnosticsTraceSpokenAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Said to the child'**
+  String get diagnosticsTraceSpokenAnswer;
+
+  /// No description provided for @diagnosticsTraceBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked'**
+  String get diagnosticsTraceBlocked;
+
+  /// No description provided for @turnKindPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'photo'**
+  String get turnKindPhoto;
+
+  /// No description provided for @turnKindPhotoPreparation.
+  ///
+  /// In en, this message translates to:
+  /// **'photo to model'**
+  String get turnKindPhotoPreparation;
+
+  /// No description provided for @turnKindVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'voice'**
+  String get turnKindVoice;
+
+  /// No description provided for @turnKindTyped.
+  ///
+  /// In en, this message translates to:
+  /// **'text'**
+  String get turnKindTyped;
+
+  /// No description provided for @turnOutcomeInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'in progress'**
+  String get turnOutcomeInProgress;
+
+  /// No description provided for @turnOutcomeCorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'correct'**
+  String get turnOutcomeCorrect;
+
+  /// No description provided for @turnOutcomeInterrupted.
+  ///
+  /// In en, this message translates to:
+  /// **'interrupted'**
+  String get turnOutcomeInterrupted;
+
+  /// No description provided for @turnOutcomeModelError.
+  ///
+  /// In en, this message translates to:
+  /// **'model error'**
+  String get turnOutcomeModelError;
+
+  /// No description provided for @turnOutcomeCameraError.
+  ///
+  /// In en, this message translates to:
+  /// **'camera error'**
+  String get turnOutcomeCameraError;
+
+  /// No description provided for @turnOutcomePressTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'press too short'**
+  String get turnOutcomePressTooShort;
+
+  /// No description provided for @turnOutcomeNotHeard.
+  ///
+  /// In en, this message translates to:
+  /// **'not heard'**
+  String get turnOutcomeNotHeard;
+
+  /// No description provided for @turnOutcomePhotoCommand.
+  ///
+  /// In en, this message translates to:
+  /// **'photo command'**
+  String get turnOutcomePhotoCommand;
+
+  /// No description provided for @turnOutcomeCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'cancelled'**
+  String get turnOutcomeCancelled;
+
+  /// No description provided for @hearingMethodOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'on-device recognizer'**
+  String get hearingMethodOnDevice;
+
+  /// No description provided for @hearingMethodAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'audio to the model'**
+  String get hearingMethodAudio;
+
+  /// No description provided for @hearingMethodTyped.
+  ///
+  /// In en, this message translates to:
+  /// **'typed text'**
+  String get hearingMethodTyped;
+
+  /// No description provided for @semanticsStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get semanticsStop;
+
+  /// No description provided for @semanticsEar.
+  ///
+  /// In en, this message translates to:
+  /// **'Ear: press and hold to talk'**
+  String get semanticsEar;
+
+  /// No description provided for @semanticsEye.
+  ///
+  /// In en, this message translates to:
+  /// **'Eye: take a photo'**
+  String get semanticsEye;
+
+  /// No description provided for @semanticsParentGate.
+  ///
+  /// In en, this message translates to:
+  /// **'Parents\' area: press and hold for three seconds'**
+  String get semanticsParentGate;
+}
+
+class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) => <String>['en', 'es'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'es':
+      return AppLocalizationsEs();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

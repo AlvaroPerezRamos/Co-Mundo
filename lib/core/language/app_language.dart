@@ -28,12 +28,19 @@ enum AppLanguage {
   /// formato que pide `speech_to_text`.
   String get underscoredLocale => localeTag.replaceAll('-', '_');
 
-  /// Devuelve el idioma cuya etiqueta coincide con [localeTag], o el español de
-  /// España si no hay ninguno.
+  /// Código de idioma de la interfaz (`es`, `en`), sin región.
+  String get languageCode => localeTag.split('-').first;
+
+  /// Idioma con el que arranca la app la primera vez. Es el inglés porque la
+  /// guía docente de la asignatura exige la interfaz en inglés.
+  static const AppLanguage defaultLanguage = english;
+
+  /// Devuelve el idioma cuya etiqueta coincide con [localeTag], o
+  /// [defaultLanguage] si no hay ninguno.
   static AppLanguage fromLocaleTag(String? localeTag) {
     for (final language in values) {
       if (language.localeTag == localeTag) return language;
     }
-    return spanishSpain;
+    return defaultLanguage;
   }
 }

@@ -11,7 +11,7 @@ enum ComputeUnit {
 
   const ComputeUnit(this.label);
 
-  /// Nombre visible en el diagnóstico.
+  /// Nombre técnico, igual en todos los idiomas.
   final String label;
 }
 
@@ -48,11 +48,10 @@ final class EngineSettings {
   /// Dónde se procesa la foto.
   final ComputeUnit visionUnit;
 
-  /// Resumen legible, por ejemplo «texto GPU fp32 · foto CPU».
-  String get label {
-    final precision = textUnit == ComputeUnit.gpu ? (fullPrecision ? ' fp32' : ' fp16') : '';
-    return 'texto ${textUnit.label}$precision · foto ${visionUnit.label}';
-  }
+  /// Etiqueta técnica del motor del texto, igual en todos los idiomas:
+  /// «CPU», «GPU fp16» o «GPU fp32».
+  String get textEngineLabel =>
+      textUnit == ComputeUnit.gpu ? '${textUnit.label} ${fullPrecision ? 'fp32' : 'fp16'}' : textUnit.label;
 
   /// Copia con los campos indicados cambiados.
   EngineSettings copyWith({ComputeUnit? textUnit, bool? fullPrecision, ComputeUnit? visionUnit}) => EngineSettings(

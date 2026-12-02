@@ -15,6 +15,18 @@ enum HearingPreference {
   alwaysAudio,
 }
 
+/// Cómo llegó la pregunta al modelo (para el diagnóstico).
+enum HearingMethod {
+  /// Transcrita con el reconocedor de voz del móvil.
+  onDeviceRecognizer,
+
+  /// Enviada como audio al modelo.
+  audioToModel,
+
+  /// Escrita por el adulto en el diagnóstico.
+  typedText,
+}
+
 /// Lo que se ha obtenido al soltar la oreja.
 sealed class HearingResult {
   /// Constructor base de los resultados.
@@ -49,8 +61,8 @@ final class PressTooShort extends HearingResult {
 ///
 /// Es un patrón Strategy: el controlador no sabe si se transcribe o se graba.
 abstract interface class HearingStrategy {
-  /// Nombre de la estrategia (para el diagnóstico).
-  String get methodName;
+  /// Método de escucha de la estrategia (para el diagnóstico).
+  HearingMethod get method;
 
   /// Indica si la estrategia muestra la transcripción mientras se habla.
   bool get producesLiveTranscript;
@@ -90,7 +102,7 @@ final class OnDeviceTranscriptionHearing implements HearingStrategy {
   DateTime _listeningStartedAt = DateTime.fromMillisecondsSinceEpoch(0);
 
   @override
-  String get methodName => 'reconocedor local';
+  HearingMethod get method => HearingMethod.onDeviceRecognizer;
 
   @override
   bool get producesLiveTranscript => true;
@@ -131,7 +143,7 @@ final class DirectAudioHearing implements HearingStrategy {
   final VoiceRecorder _voiceRecorder;
 
   @override
-  String get methodName => 'audio al modelo';
+  HearingMethod get method => HearingMethod.audioToModel;
 
   @override
   bool get producesLiveTranscript => false;

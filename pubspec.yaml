@@ -10,6 +10,11 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  # Traducciones de la interfaz (los textos están en lib/l10n/*.arb).
+  flutter_localizations:
+    sdk: flutter
+  # Versión fijada por flutter_localizations; `any` es lo que indica la documentación de Flutter.
+  intl: any
   # Componentes Material (separados del framework desde Flutter 3.50).
   material_ui: 1.11.1
 
@@ -43,6 +48,8 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # Genera AppLocalizations a partir de lib/l10n/*.arb (ver l10n.yaml).
+  generate: true
 
   assets:
     - assets/sounds/
