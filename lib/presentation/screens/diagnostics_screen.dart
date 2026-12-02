@@ -14,6 +14,7 @@ import '../../state/buddy_state.dart';
 import '../../state/diagnostics_controller.dart';
 import '../../state/providers.dart';
 import '../../state/settings_controller.dart';
+import '../widgets/diagram_card.dart';
 
 /// Muestra el estado de los componentes y las trazas de los últimos turnos.
 ///
@@ -265,6 +266,7 @@ class _TraceTile extends StatelessWidget {
     final engine = trace.engine;
     final hearingMethod = trace.hearingMethod;
     final facesHidden = trace.facesHidden;
+    final diagram = trace.diagram;
     return Card(
       color: Colors.white,
       child: ExpansionTile(
@@ -294,6 +296,11 @@ class _TraceTile extends StatelessWidget {
               value: trace.faceDetectionFailed
                   ? l10n.diagnosticsTraceDetectorError
                   : (facesHidden == null ? l10n.notAvailable : '$facesHidden'),
+            ),
+          if (trace.kind != TurnKind.photo)
+            _KeyValueRow(
+              label: l10n.diagnosticsTraceDiagram,
+              value: diagram == null ? l10n.diagnosticsTraceNoDiagram : DiagramCard.topicName(diagram, l10n),
             ),
           _KeyValueRow(
             label: l10n.diagnosticsTraceHeardBy,

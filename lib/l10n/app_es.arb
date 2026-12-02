@@ -176,5 +176,17 @@
   "parentsTutorialTitle": "Repetir el tutorial",
   "parentsTutorialSubtitle": "Volved a verlo juntos con el niño.",
 
-  "semanticsTutorialPage": "Página {current} de {total}"
+  "semanticsTutorialPage": "Página {current} de {total}",
+
+  "diagramPlantParts": "Partes de una planta",
+  "diagramWaterCycle": "El ciclo del agua",
+  "diagramInsectParts": "Partes de un insecto",
+  "diagramButterflyLifeCycle": "Cómo crece una mariposa",
+  "diagramBirdParts": "Partes de un ave",
+  "diagramDayAndNight": "El día y la noche",
+
+  "diagnosticsTraceDiagram": "Dibujo enseñado",
+  "diagnosticsTraceNoDiagram": "ninguno",
+
+  "semanticsDiagram": "Dibujo: {name}. Toca para cerrarlo"
 }

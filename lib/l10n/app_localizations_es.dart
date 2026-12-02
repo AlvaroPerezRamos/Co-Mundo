@@ -542,4 +542,33 @@ class AppLocalizationsEs extends AppLocalizations {
   String semanticsTutorialPage(int current, int total) {
     return 'Página $current de $total';
   }
+
+  @override
+  String get diagramPlantParts => 'Partes de una planta';
+
+  @override
+  String get diagramWaterCycle => 'El ciclo del agua';
+
+  @override
+  String get diagramInsectParts => 'Partes de un insecto';
+
+  @override
+  String get diagramButterflyLifeCycle => 'Cómo crece una mariposa';
+
+  @override
+  String get diagramBirdParts => 'Partes de un ave';
+
+  @override
+  String get diagramDayAndNight => 'El día y la noche';
+
+  @override
+  String get diagnosticsTraceDiagram => 'Dibujo enseñado';
+
+  @override
+  String get diagnosticsTraceNoDiagram => 'ninguno';
+
+  @override
+  String semanticsDiagram(String name) {
+    return 'Dibujo: $name. Toca para cerrarlo';
+  }
 }

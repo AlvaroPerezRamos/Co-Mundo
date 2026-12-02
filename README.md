@@ -75,6 +75,15 @@ La edad adapta la instrucción de sistema en tres niveles de vocabulario: 3–5 
 
 Además, la zona de padres permite repetir el tutorial, cambiar la edad y el PIN, la velocidad de la voz, el idioma (inglés, por defecto; español de España y español de Latinoamérica), la escucha sin manos, el modo de escucha y el guardado de recuerdos, borrar el historial o el modelo, y abrir la pantalla de diagnóstico.
 
+### Diagramas (tool calling)
+
+El modelo tiene una herramienta, `show_diagram(topic)`, para enseñar un dibujo que ayude a explicar la respuesta. Solo puede elegir entre los temas cerrados de `DiagramTopic`: partes de una planta, ciclo del agua, partes de un insecto, cómo crece una mariposa, partes de un ave, y el día y la noche. Si pide otro, la app no enseña nada y le pide que responda solo con palabras.
+
+- El modelo se instala y se carga como `ModelType.gemma4`. La librería envía las herramientas al motor nativo según el tipo del modelo **cargado**; con `general` nunca le llegaban.
+- Cuando Gemma 4 E2B usa la herramienta, devuelve solo la llamada, sin texto. `generateChatResponseWithTools` ejecuta la herramienta, le devuelve «el niño ya ve el dibujo» y vuelve a generar para que siga hablando (como mucho 2 vueltas).
+- El diagrama aparece en una tarjeta arriba, en el sitio de la foto, y se cierra tocándolo. Por ahora muestra un icono y el nombre del tema: los dibujos definitivos son la tarea 5.2.
+- En el diagnóstico, cada turno muestra qué dibujo se enseñó, y la consola escribe `[co_mundo.tool_call]` con cada llamada.
+
 ### Idiomas
 
 La app arranca en **inglés**, como exige la guía docente de la asignatura. El idioma elegido en la zona de padres cambia a la vez la interfaz, la voz y el reconocimiento, las frases del personaje y la instrucción de sistema del modelo.

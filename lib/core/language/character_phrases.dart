@@ -60,6 +60,9 @@ abstract interface class CharacterPhrases {
   /// Respuesta prudente cuando el filtro de seguridad bloquea toda la respuesta.
   String get unsafeAnswerFallback;
 
+  /// El modelo ha enseñado un diagrama sin decir nada más.
+  String get lookAtDiagram;
+
   /// Reacciones breves que se dicen al instante mientras el modelo piensa.
   List<String> get thinkingReactions;
 
@@ -128,6 +131,9 @@ final class SpanishCharacterPhrases implements CharacterPhrases {
 
   @override
   String get unsafeAnswerFallback => 'No estoy seguro de qué es. ¿Me lo enseñas más de cerca?';
+
+  @override
+  String get lookAtDiagram => '¡Mira este dibujo! Te ayuda a entenderlo.';
 
   @override
   List<String> get thinkingReactions => const ['¡Mmm!', '¡A ver!', '¡Uy, qué interesante!'];
@@ -210,6 +216,9 @@ final class EnglishCharacterPhrases implements CharacterPhrases {
 
   @override
   String get unsafeAnswerFallback => "I'm not sure what it is. Can you show me closer?";
+
+  @override
+  String get lookAtDiagram => 'Look at this picture! It helps you understand.';
 
   @override
   List<String> get thinkingReactions => const ['Hmm!', "Let's see!", 'Ooh, interesting!'];

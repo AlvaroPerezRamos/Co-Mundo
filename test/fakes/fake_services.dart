@@ -5,6 +5,7 @@
 library;
 
 import 'package:co_mundo/domain/models/conversation_turn.dart';
+import 'package:co_mundo/domain/models/diagram_topic.dart';
 import 'package:co_mundo/domain/models/engine_settings.dart';
 import 'package:co_mundo/domain/models/face_region.dart';
 import 'package:co_mundo/domain/models/permission_outcome.dart';
@@ -43,6 +44,9 @@ class FakeLanguageModel implements LanguageModel {
 
   /// Si es `true`, la siguiente consulta falla.
   bool failNextQuery = false;
+
+  /// Diagramas que el modelo «pedirá» antes de responder, uno por consulta y en orden.
+  final List<DiagramTopic> scriptedDiagrams = [];
 
   /// Configuraciones de motor recibidas, en orden.
   final List<EngineSettings> configuredEngines = [];
@@ -96,13 +100,15 @@ class FakeLanguageModel implements LanguageModel {
   }
 
   @override
-  Stream<String> ask(ModelQuery query) async* {
+  Stream<String> ask(ModelQuery query, {void Function(DiagramTopic topic)? onDiagramRequested}) async* {
     if (!_conversationOpen) throw StateError('No hay conversación abierta');
     receivedQueries.add(query);
     if (failNextQuery) {
       failNextQuery = false;
       throw Exception('Fallo simulado del modelo');
     }
+    // Como Gemma 4: la llamada a la herramienta llega antes del texto de la respuesta.
+    if (scriptedDiagrams.isNotEmpty) onDiagramRequested?.call(scriptedDiagrams.removeAt(0));
     final reply = scriptedReplies.isEmpty ? 'Vale.' : scriptedReplies.removeAt(0);
     _stopRequested = false;
     for (final word in reply.split(' ')) {

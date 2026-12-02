@@ -1063,6 +1063,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Page {current} of {total}'**
   String semanticsTutorialPage(int current, int total);
+
+  /// No description provided for @diagramPlantParts.
+  ///
+  /// In en, this message translates to:
+  /// **'Parts of a plant'**
+  String get diagramPlantParts;
+
+  /// No description provided for @diagramWaterCycle.
+  ///
+  /// In en, this message translates to:
+  /// **'The water cycle'**
+  String get diagramWaterCycle;
+
+  /// No description provided for @diagramInsectParts.
+  ///
+  /// In en, this message translates to:
+  /// **'Parts of an insect'**
+  String get diagramInsectParts;
+
+  /// No description provided for @diagramButterflyLifeCycle.
+  ///
+  /// In en, this message translates to:
+  /// **'How a butterfly grows'**
+  String get diagramButterflyLifeCycle;
+
+  /// No description provided for @diagramBirdParts.
+  ///
+  /// In en, this message translates to:
+  /// **'Parts of a bird'**
+  String get diagramBirdParts;
+
+  /// No description provided for @diagramDayAndNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Day and night'**
+  String get diagramDayAndNight;
+
+  /// No description provided for @diagnosticsTraceDiagram.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture shown'**
+  String get diagnosticsTraceDiagram;
+
+  /// No description provided for @diagnosticsTraceNoDiagram.
+  ///
+  /// In en, this message translates to:
+  /// **'none'**
+  String get diagnosticsTraceNoDiagram;
+
+  /// No description provided for @semanticsDiagram.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture: {name}. Tap to close it'**
+  String semanticsDiagram(String name);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -3,6 +3,8 @@ library;
 
 import 'dart:typed_data';
 
+import '../domain/models/diagram_topic.dart';
+
 /// Fases de la experiencia. La interfaz se dibuja solo a partir de la fase.
 ///
 /// Transiciones posibles:
@@ -41,6 +43,7 @@ final class BuddyState {
     this.heardTranscript = '',
     this.cameraReady = false,
     this.characterLine = '',
+    this.diagram,
   });
 
   /// Fase actual.
@@ -67,12 +70,15 @@ final class BuddyState {
   /// Frase propia del personaje que se está diciendo (no generada por el modelo).
   final String characterLine;
 
+  /// Diagrama que se está enseñando al niño, si el modelo pidió alguno.
+  final DiagramTopic? diagram;
+
   /// Indica si el personaje está pensando o hablando una respuesta.
   bool get isBusy => phase == BuddyPhase.thinking || phase == BuddyPhase.answering;
 
   /// Copia con los campos indicados cambiados.
   ///
-  /// [countdown] y [photo] se pasan como función para poder ponerlos a `null`.
+  /// [countdown], [photo] y [diagram] se pasan como función para poder ponerlos a `null`.
   BuddyState copyWith({
     BuddyPhase? phase,
     int? Function()? countdown,
@@ -82,6 +88,7 @@ final class BuddyState {
     String? heardTranscript,
     bool? cameraReady,
     String? characterLine,
+    DiagramTopic? Function()? diagram,
   }) => BuddyState(
     phase: phase ?? this.phase,
     countdown: countdown != null ? countdown() : this.countdown,
@@ -91,5 +98,6 @@ final class BuddyState {
     heardTranscript: heardTranscript ?? this.heardTranscript,
     cameraReady: cameraReady ?? this.cameraReady,
     characterLine: characterLine ?? this.characterLine,
+    diagram: diagram != null ? diagram() : this.diagram,
   );
 }

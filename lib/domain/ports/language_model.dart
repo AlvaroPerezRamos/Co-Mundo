@@ -3,6 +3,7 @@ library;
 
 import 'dart:typed_data';
 
+import '../models/diagram_topic.dart';
 import '../models/engine_settings.dart';
 
 /// Se lanza cuando el adulto cancela la descarga del modelo.
@@ -76,7 +77,11 @@ abstract interface class LanguageModel {
   Future<void> endConversation();
 
   /// Envía un turno a la conversación abierta y devuelve la respuesta token a token.
-  Stream<String> ask(ModelQuery query);
+  ///
+  /// Si el modelo pide enseñar un diagrama con la herramienta `show_diagram` y
+  /// el tema existe en [DiagramTopic], se llama a [onDiagramRequested]. Después
+  /// el modelo sigue respondiendo con palabras, que llegan por el mismo flujo.
+  Stream<String> ask(ModelQuery query, {void Function(DiagramTopic topic)? onDiagramRequested});
 
   /// Interrumpe la generación en curso.
   ///

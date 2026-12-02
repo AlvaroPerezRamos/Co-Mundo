@@ -10,6 +10,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/config/model_config.dart';
+import '../../domain/models/diagram_topic.dart';
 import '../../domain/models/engine_settings.dart';
 import '../../domain/ports/language_model.dart';
 
@@ -32,6 +33,35 @@ class GemmaLanguageModel implements LanguageModel {
 
   static const String _installedModelIdKey = 'co_mundo.installed_model_id';
 
+  /// Nombre de la herramienta que enseña un diagrama.
+  static const String _showDiagramToolName = 'show_diagram';
+
+  /// Vueltas máximas del bucle de herramientas: una llamada y la respuesta en
+  /// palabras. Evita que el modelo encadene diagramas sin llegar a hablar.
+  static const int _maxToolTurns = 2;
+
+  /// Herramienta para enseñar un diagrama de la biblioteca de la app.
+  ///
+  /// La descripción va en inglés porque es la que lee el modelo, igual en
+  /// todos los idiomas.
+  static final Tool _showDiagramTool = Tool(
+    name: _showDiagramToolName,
+    description:
+        'Shows the child a simple picture that helps explain your answer. Use it only when the child asks what '
+        'parts something has or how something works, and the topic is in the list. Keep answering with words too.',
+    parameters: {
+      'type': 'object',
+      'properties': {
+        'topic': {
+          'type': 'string',
+          'enum': [for (final topic in DiagramTopic.values) topic.toolId],
+          'description': 'The picture to show.',
+        },
+      },
+      'required': ['topic'],
+    },
+  );
+
   final SharedPreferences _preferences;
   bool _engineInitialized = false;
   InferenceModel? _model;
@@ -39,6 +69,9 @@ class GemmaLanguageModel implements LanguageModel {
   CancelToken? _downloadCancelToken;
   EngineSettings _engineSettings;
   Future<void>? _loading;
+
+  /// Se activa al interrumpir la respuesta; corta el bucle de herramientas.
+  bool _generationStopped = false;
   int? _lastLoadMilliseconds;
 
   @override
@@ -70,8 +103,15 @@ class GemmaLanguageModel implements LanguageModel {
     _engineInitialized = true;
   }
 
+  /// Instalación del modelo. Se repite en cada carga para marcarlo como activo.
+  ///
+  /// El tipo debe ser `gemma4` y no `general`: la librería decide si envía las
+  /// herramientas al motor nativo según el tipo del modelo *cargado*, no según
+  /// el que se pasa al crear el chat. Con `general` las herramientas no
+  /// llegaban al modelo y nunca las usaba. El identificador del modelo sale del
+  /// nombre del archivo, así que cambiar el tipo no provoca otra descarga.
   InferenceInstallationBuilder _installationBuilder() => FlutterEdgeAi.installModel(
-    modelType: ModelType.general,
+    modelType: ModelType.gemma4,
     fileType: ModelFileType.litertlm,
   ).fromNetwork(ModelConfig.downloadUrl, foreground: true);
 
@@ -195,6 +235,12 @@ class GemmaLanguageModel implements LanguageModel {
       temperature: ModelConfig.temperature,
       topK: ModelConfig.topK,
       maxOutputTokens: ModelConfig.maxOutputTokens,
+      // Gemma 4 lleva tokens propios de tool calling: con este tipo, LiteRT-LM
+      // inserta las herramientas en el prompt y extrae las llamadas él mismo.
+      // Debe coincidir con el tipo de la instalación (ver _installationBuilder).
+      modelType: ModelType.gemma4,
+      supportsFunctionCalls: true,
+      tools: [_showDiagramTool],
     );
   }
 
@@ -211,24 +257,56 @@ class GemmaLanguageModel implements LanguageModel {
   }
 
   @override
-  Stream<String> ask(ModelQuery query) async* {
+  Stream<String> ask(ModelQuery query, {void Function(DiagramTopic topic)? onDiagramRequested}) async* {
     final chat = _chat;
     if (chat == null) throw StateError('No hay ninguna conversación abierta');
+    _generationStopped = false;
     await chat.addQueryChunk(
       Message(text: query.text, isUser: true, imageBytes: query.imageBytes, audioBytes: query.audioWavBytes),
     );
-    await for (final response in chat.generateChatResponseAsync()) {
+    // Gemma 4 E2B, cuando usa la herramienta, devuelve solo la llamada y ningún
+    // texto. Este bucle de la librería ejecuta la herramienta, le devuelve el
+    // resultado al modelo y vuelve a generar para que siga hablando.
+    final responses = chat.generateChatResponseWithTools(
+      onToolCall: (call) => _answerToolCall(call, onDiagramRequested),
+      maxToolTurns: _maxToolTurns,
+      isCancelled: () => _generationStopped,
+    );
+    await for (final response in responses) {
       switch (response) {
         case TextResponse(:final token):
           yield token;
-        case ThinkingResponse() || FunctionCallResponse() || ParallelFunctionCallResponse():
+        // El bucle ya ha respondido a las llamadas; aquí solo llega texto o razonamiento.
+        case FunctionCallResponse() || ParallelFunctionCallResponse() || ThinkingResponse():
           break;
       }
     }
   }
 
+  /// Ejecuta una llamada a herramienta del modelo y devuelve lo que se le contesta.
+  ///
+  /// El tema se valida contra [DiagramTopic]: si el modelo se inventa uno, no
+  /// se enseña nada y se le pide que responda solo con palabras.
+  Map<String, dynamic> _answerToolCall(
+    FunctionCallResponse call,
+    void Function(DiagramTopic topic)? onDiagramRequested,
+  ) {
+    final topic = call.name == _showDiagramToolName ? DiagramTopic.fromToolId(call.args['topic']) : null;
+    debugPrint('[co_mundo.tool_call] ${call.name} ${call.args} -> ${topic == null ? 'rejected' : 'shown'}');
+    if (topic == null || onDiagramRequested == null) {
+      return {'shown': false, 'note': 'No picture is available. Answer the child with words only.'};
+    }
+    onDiagramRequested(topic);
+    return {
+      'shown': true,
+      'note': 'The child is looking at the picture now. Answer the question with words, briefly and simply.',
+    };
+  }
+
   @override
   Future<void> stopGeneration() async {
+    // También corta el bucle de herramientas, para que no vuelva a generar tras la parada.
+    _generationStopped = true;
     try {
       await _chat?.stopGeneration();
     } on Exception catch (error) {
