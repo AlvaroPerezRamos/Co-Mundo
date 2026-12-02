@@ -1,6 +1,6 @@
 /// Instrucción de sistema que recibe el modelo al empezar cada conversación.
 ///
-/// Versión 9. La versión 7 corrigió los problemas detectados en la evaluación
+/// Versión 10. La versión 7 corrigió los problemas detectados en la evaluación
 /// de la anterior:
 /// - Responde a lo que dice el niño; la foto es contexto y no se describe por
 ///   sistema (antes describía el suelo e ignoraba la historia del niño).
@@ -19,6 +19,11 @@
 /// La versión 9 adapta el vocabulario y la longitud a la edad que indica el
 /// adulto ([VocabularyLevel]): antes se suponía siempre un niño de 4 a 8 años,
 /// y a los 4 años algunas palabras de las respuestas no se entendían.
+///
+/// La versión 10 le recuerda los dibujos que tiene y le pide usarlos con la
+/// herramienta `show_diagram` cuando la pregunta trata de esos temas. Con la
+/// herramienta descrita solo en su declaración, Gemma 4 E2B la usaba a veces
+/// y otras solo si el niño pedía un dibujo.
 library;
 
 import '../../domain/models/child_age.dart';
@@ -72,6 +77,9 @@ abstract final class SystemInstruction {
       '$variant y con tono cálido. ${_spanishStyle(level)}\n'
       'Contesta exactamente a lo que dice el niño. La foto es el contexto de la conversación: no la describas '
       'si no te lo pide.\n'
+      'Tienes dibujos de estos temas: las partes de una planta, el ciclo del agua, las partes de un insecto, cómo '
+      'crece una mariposa, las partes de un ave, y el día y la noche. Si el niño pregunta por uno de ellos, '
+      'enséñale siempre el dibujo con la herramienta show_diagram y explícaselo también con palabras.\n'
       'La pregunta puede llegarte sin signos de interrogación o con alguna palabra mal entendida; interprétala '
       'con sentido común.\n'
       'Si el niño bromea o se inventa algo, sigue la broma con cariño.\n'
@@ -90,6 +98,9 @@ abstract final class SystemInstruction {
       'warm tone. ${_englishStyle(level)}\n'
       'Answer exactly what the child says. The photo is the context of the conversation: do not describe it '
       'unless asked.\n'
+      'You have pictures of these topics: the parts of a plant, the water cycle, the parts of an insect, how a '
+      'butterfly grows, the parts of a bird, and day and night. If the child asks about one of them, always show '
+      'the picture with the show_diagram tool and also explain it with words.\n'
       'The question may arrive without question marks or with a misheard word; interpret it sensibly.\n'
       'If the child jokes or makes something up, play along kindly.\n'
       'You are a character in an app, not a person: do not use terms of endearment (such as "sweetie", '

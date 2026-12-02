@@ -569,6 +569,87 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String semanticsDiagram(String name) {
-    return 'Dibujo: $name. Toca para cerrarlo';
+    return 'Dibujo: $name. Toca para verlo en grande';
   }
+
+  @override
+  String get diagramLabelFlower => 'Flor';
+
+  @override
+  String get diagramLabelLeaves => 'Hojas';
+
+  @override
+  String get diagramLabelStem => 'Tallo';
+
+  @override
+  String get diagramLabelRoots => 'Raíces';
+
+  @override
+  String get diagramLabelSun => 'Sol';
+
+  @override
+  String get diagramLabelVapour => 'Vapor';
+
+  @override
+  String get diagramLabelCloud => 'Nube';
+
+  @override
+  String get diagramLabelRain => 'Lluvia';
+
+  @override
+  String get diagramLabelRiver => 'Río';
+
+  @override
+  String get diagramLabelSea => 'Mar';
+
+  @override
+  String get diagramLabelAntennae => 'Antenas';
+
+  @override
+  String get diagramLabelHead => 'Cabeza';
+
+  @override
+  String get diagramLabelThorax => 'Tórax';
+
+  @override
+  String get diagramLabelAbdomen => 'Abdomen';
+
+  @override
+  String get diagramLabelLegs => 'Patas';
+
+  @override
+  String get diagramLabelEgg => 'Huevos';
+
+  @override
+  String get diagramLabelCaterpillar => 'Oruga';
+
+  @override
+  String get diagramLabelChrysalis => 'Crisálida';
+
+  @override
+  String get diagramLabelButterfly => 'Mariposa';
+
+  @override
+  String get diagramLabelBeak => 'Pico';
+
+  @override
+  String get diagramLabelWing => 'Ala';
+
+  @override
+  String get diagramLabelTail => 'Cola';
+
+  @override
+  String get diagramLabelFeet => 'Patas';
+
+  @override
+  String get diagramLabelDay => 'Día';
+
+  @override
+  String get diagramLabelNight => 'Noche';
+
+  @override
+  String get diagramLabelEarthTurns => 'La Tierra gira';
+
+  @override
+  String get semanticsCloseDiagram => 'Cerrar el dibujo';
 }

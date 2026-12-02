@@ -115,7 +115,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
               // tapa y se queda con sus toques.
               const parentGateBottom = 4.0 + 60 + 8;
               final diagram = buddyState.diagram;
-              final diagramWidth = (screenWidth * 0.6).clamp(200.0, 360.0);
+              final diagramWidth = (screenWidth * 0.58).clamp(200.0, 360.0);
               // La burbuja de diálogo puede crecer hasta justo debajo de lo que haya
               // arriba (el diagrama o la foto): así las respuestas largas caben.
               final dialogueTop = switch ((diagram, buddyState.photo)) {

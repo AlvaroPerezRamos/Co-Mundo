@@ -201,6 +201,35 @@
   "diagnosticsTraceDiagram": "Picture shown",
   "diagnosticsTraceNoDiagram": "none",
 
-  "semanticsDiagram": "Picture: {name}. Tap to close it",
-  "@semanticsDiagram": {"placeholders": {"name": {"type": "String"}}}
+  "semanticsDiagram": "Picture: {name}. Tap to see it bigger",
+  "@semanticsDiagram": {"placeholders": {"name": {"type": "String"}}},
+
+  "diagramLabelFlower": "Flower",
+  "diagramLabelLeaves": "Leaves",
+  "diagramLabelStem": "Stem",
+  "diagramLabelRoots": "Roots",
+  "diagramLabelSun": "Sun",
+  "diagramLabelVapour": "Vapour",
+  "diagramLabelCloud": "Cloud",
+  "diagramLabelRain": "Rain",
+  "diagramLabelRiver": "River",
+  "diagramLabelSea": "Sea",
+  "diagramLabelAntennae": "Antennae",
+  "diagramLabelHead": "Head",
+  "diagramLabelThorax": "Thorax",
+  "diagramLabelAbdomen": "Abdomen",
+  "diagramLabelLegs": "Legs",
+  "diagramLabelEgg": "Eggs",
+  "diagramLabelCaterpillar": "Caterpillar",
+  "diagramLabelChrysalis": "Chrysalis",
+  "diagramLabelButterfly": "Butterfly",
+  "diagramLabelBeak": "Beak",
+  "diagramLabelWing": "Wing",
+  "diagramLabelTail": "Tail",
+  "diagramLabelFeet": "Feet",
+  "diagramLabelDay": "Day",
+  "diagramLabelNight": "Night",
+  "diagramLabelEarthTurns": "Earth turns",
+
+  "semanticsCloseDiagram": "Close the picture"
 }

@@ -1115,8 +1115,170 @@ abstract class AppLocalizations {
   /// No description provided for @semanticsDiagram.
   ///
   /// In en, this message translates to:
-  /// **'Picture: {name}. Tap to close it'**
+  /// **'Picture: {name}. Tap to see it bigger'**
   String semanticsDiagram(String name);
+
+  /// No description provided for @diagramLabelFlower.
+  ///
+  /// In en, this message translates to:
+  /// **'Flower'**
+  String get diagramLabelFlower;
+
+  /// No description provided for @diagramLabelLeaves.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaves'**
+  String get diagramLabelLeaves;
+
+  /// No description provided for @diagramLabelStem.
+  ///
+  /// In en, this message translates to:
+  /// **'Stem'**
+  String get diagramLabelStem;
+
+  /// No description provided for @diagramLabelRoots.
+  ///
+  /// In en, this message translates to:
+  /// **'Roots'**
+  String get diagramLabelRoots;
+
+  /// No description provided for @diagramLabelSun.
+  ///
+  /// In en, this message translates to:
+  /// **'Sun'**
+  String get diagramLabelSun;
+
+  /// No description provided for @diagramLabelVapour.
+  ///
+  /// In en, this message translates to:
+  /// **'Vapour'**
+  String get diagramLabelVapour;
+
+  /// No description provided for @diagramLabelCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud'**
+  String get diagramLabelCloud;
+
+  /// No description provided for @diagramLabelRain.
+  ///
+  /// In en, this message translates to:
+  /// **'Rain'**
+  String get diagramLabelRain;
+
+  /// No description provided for @diagramLabelRiver.
+  ///
+  /// In en, this message translates to:
+  /// **'River'**
+  String get diagramLabelRiver;
+
+  /// No description provided for @diagramLabelSea.
+  ///
+  /// In en, this message translates to:
+  /// **'Sea'**
+  String get diagramLabelSea;
+
+  /// No description provided for @diagramLabelAntennae.
+  ///
+  /// In en, this message translates to:
+  /// **'Antennae'**
+  String get diagramLabelAntennae;
+
+  /// No description provided for @diagramLabelHead.
+  ///
+  /// In en, this message translates to:
+  /// **'Head'**
+  String get diagramLabelHead;
+
+  /// No description provided for @diagramLabelThorax.
+  ///
+  /// In en, this message translates to:
+  /// **'Thorax'**
+  String get diagramLabelThorax;
+
+  /// No description provided for @diagramLabelAbdomen.
+  ///
+  /// In en, this message translates to:
+  /// **'Abdomen'**
+  String get diagramLabelAbdomen;
+
+  /// No description provided for @diagramLabelLegs.
+  ///
+  /// In en, this message translates to:
+  /// **'Legs'**
+  String get diagramLabelLegs;
+
+  /// No description provided for @diagramLabelEgg.
+  ///
+  /// In en, this message translates to:
+  /// **'Eggs'**
+  String get diagramLabelEgg;
+
+  /// No description provided for @diagramLabelCaterpillar.
+  ///
+  /// In en, this message translates to:
+  /// **'Caterpillar'**
+  String get diagramLabelCaterpillar;
+
+  /// No description provided for @diagramLabelChrysalis.
+  ///
+  /// In en, this message translates to:
+  /// **'Chrysalis'**
+  String get diagramLabelChrysalis;
+
+  /// No description provided for @diagramLabelButterfly.
+  ///
+  /// In en, this message translates to:
+  /// **'Butterfly'**
+  String get diagramLabelButterfly;
+
+  /// No description provided for @diagramLabelBeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Beak'**
+  String get diagramLabelBeak;
+
+  /// No description provided for @diagramLabelWing.
+  ///
+  /// In en, this message translates to:
+  /// **'Wing'**
+  String get diagramLabelWing;
+
+  /// No description provided for @diagramLabelTail.
+  ///
+  /// In en, this message translates to:
+  /// **'Tail'**
+  String get diagramLabelTail;
+
+  /// No description provided for @diagramLabelFeet.
+  ///
+  /// In en, this message translates to:
+  /// **'Feet'**
+  String get diagramLabelFeet;
+
+  /// No description provided for @diagramLabelDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get diagramLabelDay;
+
+  /// No description provided for @diagramLabelNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Night'**
+  String get diagramLabelNight;
+
+  /// No description provided for @diagramLabelEarthTurns.
+  ///
+  /// In en, this message translates to:
+  /// **'Earth turns'**
+  String get diagramLabelEarthTurns;
+
+  /// No description provided for @semanticsCloseDiagram.
+  ///
+  /// In en, this message translates to:
+  /// **'Close the picture'**
+  String get semanticsCloseDiagram;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
