@@ -165,7 +165,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get parentsPrivacyFooter =>
-      'Everything is processed on the device. No photo, audio or conversation is sent to the internet.';
+      'Everything is processed on the device. No photo, audio or conversation is sent to the internet. Only Google\'s face detector sends anonymous usage statistics, without images.';
 
   @override
   String get diagnosticsTitle => 'Diagnostics';

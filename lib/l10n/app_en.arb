@@ -54,7 +54,7 @@
   "parentsDeleteModelConfirmTitle": "Delete the model?",
   "parentsDeleteModelConfirmBody": "About 2.4 GB will have to be downloaded again.",
   "parentsDiagnosticsSubtitle": "Response times and details of each turn.",
-  "parentsPrivacyFooter": "Everything is processed on the device. No photo, audio or conversation is sent to the internet.",
+  "parentsPrivacyFooter": "Everything is processed on the device. No photo, audio or conversation is sent to the internet. Only Google's face detector sends anonymous usage statistics, without images.",
 
   "diagnosticsTitle": "Diagnostics",
   "diagnosticsClearTraces": "Clear traces",

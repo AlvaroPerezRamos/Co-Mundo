@@ -377,7 +377,7 @@ abstract class AppLocalizations {
   /// No description provided for @parentsPrivacyFooter.
   ///
   /// In en, this message translates to:
-  /// **'Everything is processed on the device. No photo, audio or conversation is sent to the internet.'**
+  /// **'Everything is processed on the device. No photo, audio or conversation is sent to the internet. Only Google\'s face detector sends anonymous usage statistics, without images.'**
   String get parentsPrivacyFooter;
 
   /// No description provided for @diagnosticsTitle.
