@@ -85,7 +85,9 @@ class DiagramCard extends StatelessWidget {
                     ),
                     child: Column(
                       children: [
-                        Expanded(child: Center(child: DiagramArtwork(topic: topic))),
+                        Expanded(
+                          child: Center(child: DiagramArtwork(topic: topic)),
+                        ),
                         const SizedBox(height: 4),
                         // Se reduce para caber en vez de cortarse («Partes de una pla…»).
                         FittedBox(

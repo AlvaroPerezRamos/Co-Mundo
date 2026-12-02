@@ -652,4 +652,56 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get semanticsCloseDiagram => 'Cerrar el dibujo';
+
+  @override
+  String get toolBenchmarkTitle => 'Prueba de herramientas';
+
+  @override
+  String toolBenchmarkNote(int count) {
+    return 'Lanza $count preguntas escritas, cada una en una conversación nueva y sin foto, y comprueba si se enseña el dibujo correcto. Tarda unos minutos; después la conversación del niño se reabre con su foto.';
+  }
+
+  @override
+  String get toolBenchmarkRun => 'Lanzar prueba';
+
+  @override
+  String get toolBenchmarkCopy => 'Copiar resultados';
+
+  @override
+  String get toolBenchmarkCopied => 'Resultados copiados. Pégalos en una hoja de cálculo o en el informe.';
+
+  @override
+  String toolBenchmarkProgress(int done, int total) {
+    return '$done de $total';
+  }
+
+  @override
+  String get toolBenchmarkAccuracy => 'Acierto';
+
+  @override
+  String toolBenchmarkAccuracyValue(int correct, int total, String percent) {
+    return '$correct de $total ($percent %)';
+  }
+
+  @override
+  String get toolBenchmarkDiagramWhenExpected => 'Dibujo correcto cuando tocaba';
+
+  @override
+  String get toolBenchmarkDiagramWhenNotExpected => 'Dibujo cuando no tocaba';
+
+  @override
+  String toolBenchmarkCountValue(int count, int total) {
+    return '$count de $total';
+  }
+
+  @override
+  String get toolBenchmarkMedianDiagram => 'Tiempo hasta el dibujo (mediana)';
+
+  @override
+  String toolBenchmarkExpectedGot(String expected, String got) {
+    return 'esperado: $expected · obtenido: $got';
+  }
+
+  @override
+  String get toolBenchmarkModelError => 'error del modelo';
 }

@@ -98,9 +98,7 @@ class DiagramArtwork extends StatelessWidget {
           return Stack(
             clipBehavior: Clip.none,
             children: [
-              Positioned.fill(
-                child: Image.asset(assetPath(topic), fit: BoxFit.contain, excludeFromSemantics: true),
-              ),
+              Positioned.fill(child: Image.asset(assetPath(topic), fit: BoxFit.contain, excludeFromSemantics: true)),
               if (showLabels)
                 for (final label in _labelsFor(topic))
                   Positioned(

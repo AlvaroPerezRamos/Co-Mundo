@@ -146,10 +146,7 @@ class _ParentSetupScreenState extends ConsumerState<ParentSetupScreen> {
                 switch (_step) {
                   _SetupStep.childAge => Column(
                     children: [
-                      ChildAgeSelector(
-                        selectedAge: _chosenAge,
-                        onSelected: (age) => setState(() => _chosenAge = age),
-                      ),
+                      ChildAgeSelector(selectedAge: _chosenAge, onSelected: (age) => setState(() => _chosenAge = age)),
                       const SizedBox(height: 24),
                       FilledButton(
                         style: FilledButton.styleFrom(backgroundColor: Palette.eyelidShade),

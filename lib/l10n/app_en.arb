@@ -231,5 +231,25 @@
   "diagramLabelNight": "Night",
   "diagramLabelEarthTurns": "Earth turns",
 
-  "semanticsCloseDiagram": "Close the picture"
+  "semanticsCloseDiagram": "Close the picture",
+
+  "toolBenchmarkTitle": "Tool calling test",
+  "toolBenchmarkNote": "Asks {count} written questions, each in a new conversation without a photo, and checks whether the right picture is shown. It takes a few minutes; afterwards the child's conversation reopens with the photo.",
+  "@toolBenchmarkNote": {"placeholders": {"count": {"type": "int"}}},
+  "toolBenchmarkRun": "Run test",
+  "toolBenchmarkCopy": "Copy results",
+  "toolBenchmarkCopied": "Results copied. Paste them into a spreadsheet or the report.",
+  "toolBenchmarkProgress": "{done} of {total}",
+  "@toolBenchmarkProgress": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
+  "toolBenchmarkAccuracy": "Accuracy",
+  "toolBenchmarkAccuracyValue": "{correct} of {total} ({percent} %)",
+  "@toolBenchmarkAccuracyValue": {"placeholders": {"correct": {"type": "int"}, "total": {"type": "int"}, "percent": {"type": "String"}}},
+  "toolBenchmarkDiagramWhenExpected": "Right picture when it should",
+  "toolBenchmarkDiagramWhenNotExpected": "Picture when it should not",
+  "toolBenchmarkCountValue": "{count} of {total}",
+  "@toolBenchmarkCountValue": {"placeholders": {"count": {"type": "int"}, "total": {"type": "int"}}},
+  "toolBenchmarkMedianDiagram": "Time to picture (median)",
+  "toolBenchmarkExpectedGot": "expected: {expected} · got: {got}",
+  "@toolBenchmarkExpectedGot": {"placeholders": {"expected": {"type": "String"}, "got": {"type": "String"}}},
+  "toolBenchmarkModelError": "model error"
 }

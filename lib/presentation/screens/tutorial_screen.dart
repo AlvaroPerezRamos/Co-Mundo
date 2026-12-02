@@ -175,9 +175,8 @@ class _TutorialScreenState extends ConsumerState<TutorialScreen> {
     await _speech.say(page.body);
   }
 
-  void _goToPage(int pageIndex) => unawaited(
-    _pageController.animateToPage(pageIndex, duration: _pageTransition, curve: Curves.easeOut),
-  );
+  void _goToPage(int pageIndex) =>
+      unawaited(_pageController.animateToPage(pageIndex, duration: _pageTransition, curve: Curves.easeOut));
 
   /// Marca el tutorial como hecho y continúa.
   Future<void> _finish() async {
@@ -236,7 +235,10 @@ class _TutorialScreenState extends ConsumerState<TutorialScreen> {
                           padding: const EdgeInsets.all(24),
                           child: Column(
                             children: [
-                              SizedBox(height: _illustrationHeight, child: Center(child: page.illustration)),
+                              SizedBox(
+                                height: _illustrationHeight,
+                                child: Center(child: page.illustration),
+                              ),
                               const SizedBox(height: 24),
                               Text(
                                 page.title,
