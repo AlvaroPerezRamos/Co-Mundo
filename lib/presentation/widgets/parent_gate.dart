@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Icono de sol que abre la zona de padres al mantenerlo pulsado 3 segundos.
 ///
@@ -46,7 +47,7 @@ class _ParentGateState extends State<ParentGate> with SingleTickerProviderStateM
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: 'Zona de padres: mantener pulsado tres segundos',
+      label: AppLocalizations.of(context).semanticsParentGate,
       child: Listener(
         behavior: HitTestBehavior.opaque,
         onPointerDown: (_) => _holdProgress.forward(from: 0),

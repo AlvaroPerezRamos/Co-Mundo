@@ -1,42 +1,80 @@
 /// Traza de un turno para la pantalla de diagnóstico.
+///
+/// Solo guarda datos (enums, números y textos del modelo); los nombres que ve
+/// el adulto los pone la interfaz en su idioma.
 library;
+
+import '../../domain/models/engine_settings.dart';
+import '../listening/hearing_strategy.dart';
 
 /// Tipo de turno registrado en el diagnóstico.
 enum TurnKind {
   /// El niño ha hecho una foto.
-  photo('foto'),
+  photo,
 
   /// El modelo ha procesado la foto en segundo plano, antes de la pregunta.
-  photoPreparation('foto al modelo'),
+  photoPreparation,
 
   /// El niño ha preguntado por voz.
-  voice('voz'),
+  voice,
 
   /// El adulto ha escrito una pregunta en el diagnóstico.
-  typed('texto');
+  typed,
+}
 
-  const TurnKind(this.label);
+/// Cómo terminó un turno.
+enum TurnOutcome {
+  /// Todavía no ha terminado.
+  inProgress,
 
-  /// Nombre visible.
-  final String label;
+  /// Terminó bien.
+  correct,
+
+  /// El niño lo interrumpió o empezó otra acción.
+  interrupted,
+
+  /// El modelo falló o no devolvió nada.
+  modelError,
+
+  /// La cámara falló.
+  cameraError,
+
+  /// La pulsación de la oreja fue demasiado corta.
+  pressTooShort,
+
+  /// No se entendió la pregunta.
+  notHeard,
+
+  /// La pregunta era la orden «saca la foto».
+  photoCommand,
+
+  /// Se canceló (por ejemplo, la preparación de una foto sustituida por otra).
+  cancelled,
 }
 
 /// Lo que recibe y produce cada pieza en un turno, con sus tiempos.
 ///
 /// Solo vive en memoria: se pierde al cerrar la app y nunca se guarda.
 class TurnTrace {
-  /// Empieza a medir un turno del tipo [kind], escuchado por [hearingMethod].
-  TurnTrace({required this.kind, required this.hearingMethod});
+  /// Empieza a medir un turno del tipo [kind], escuchado por [hearingMethod]
+  /// (nulo en los turnos sin pregunta, como las fotos).
+  TurnTrace({required this.kind, this.hearingMethod});
 
   /// Tipo de turno.
   final TurnKind kind;
 
-  /// Cómo se obtuvo la pregunta: reconocedor local, audio al modelo o texto.
-  final String hearingMethod;
+  /// Cómo se obtuvo la pregunta.
+  final HearingMethod? hearingMethod;
 
   /// Configuración del motor del modelo durante el turno, para comparar
   /// tiempos entre CPU y GPU.
-  String engine = '';
+  EngineSettings? engine;
+
+  /// En los turnos de foto: cuántas caras se pixelaron.
+  int? facesHidden;
+
+  /// En los turnos de foto: si falló el detector de caras.
+  bool faceDetectionFailed = false;
 
   /// Momento en que empezó el turno (el niño suelta la oreja o pulsa el ojo).
   final DateTime startedAt = DateTime.now();
@@ -86,8 +124,8 @@ class TurnTrace {
   /// Frases bloqueadas por el filtro de seguridad.
   List<String> blockedSentences = const [];
 
-  /// Resultado del turno: en curso, correcto, interrumpido, no oído o error.
-  String outcome = 'en curso';
+  /// Resultado del turno.
+  TurnOutcome outcome = TurnOutcome.inProgress;
 
   /// Milisegundos transcurridos desde el inicio del turno.
   int get elapsedMilliseconds => _stopwatch.elapsedMilliseconds;

@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Ojo con forma de almendra. Cerrado es un botón; abierto, su pupila muestra
 /// la vista previa de la cámara.
@@ -81,7 +82,7 @@ class _MagicEyeState extends State<MagicEye> with TickerProviderStateMixin {
     final height = width * 0.78;
     return Semantics(
       button: true,
-      label: 'Ojo: hacer una foto',
+      label: AppLocalizations.of(context).semanticsEye,
       child: GestureDetector(
         onTapDown: (_) => _pressDepth.forward(),
         onTapCancel: () => _pressDepth.reverse(),

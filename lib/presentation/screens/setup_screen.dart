@@ -2,10 +2,12 @@
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/config/model_config.dart';
 import '../../core/theme/app_theme.dart';
+import '../../l10n/app_localizations.dart';
 import '../../state/setup_controller.dart';
 
 /// Explica al adulto qué se descarga y por qué, y muestra el progreso.
@@ -17,6 +19,7 @@ class SetupScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final setupState = ref.watch(setupProvider);
     final setupController = ref.read(setupProvider.notifier);
     final totalGigabytes = ModelConfig.downloadSizeBytes / _bytesPerGigabyte;
@@ -34,32 +37,16 @@ class SetupScreen extends ConsumerWidget {
                 const SizedBox(height: 12),
                 const Icon(Icons.family_restroom_rounded, size: 64, color: Palette.eyelidShade),
                 const SizedBox(height: 12),
-                const Text(
-                  'Antes de empezar',
+                Text(
+                  l10n.setupTitle,
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900),
+                  style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900),
                 ),
                 const SizedBox(height: 16),
-                const _InformationRow(
-                  icon: Icons.download_rounded,
-                  text:
-                      'Co-Mundo necesita descargar una sola vez su modelo de inteligencia artificial, '
-                      '${ModelConfig.displayName}. Ocupa unos 2,4 GB.',
-                ),
-                const _InformationRow(
-                  icon: Icons.wifi_rounded,
-                  text: 'Conviene usar Wi-Fi y tener el móvil enchufado. Asegúrate de tener al menos 3 GB libres.',
-                ),
-                const _InformationRow(
-                  icon: Icons.lock_rounded,
-                  text:
-                      'Después, todo funciona sin internet y dentro del móvil: las fotos y la voz del niño '
-                      'nunca salen del dispositivo y se olvidan al cerrar la sesión.',
-                ),
-                const _InformationRow(
-                  icon: Icons.wb_sunny_rounded,
-                  text: 'Zona de padres: mantén pulsado el sol de la esquina superior derecha durante 3 segundos.',
-                ),
+                _InformationRow(icon: Icons.download_rounded, text: l10n.setupModelDownload(ModelConfig.displayName)),
+                _InformationRow(icon: Icons.wifi_rounded, text: l10n.setupWifiTip),
+                _InformationRow(icon: Icons.lock_rounded, text: l10n.setupOfflineTip),
+                _InformationRow(icon: Icons.wb_sunny_rounded, text: l10n.setupParentsTip),
                 const SizedBox(height: 20),
                 switch (setupState.stage) {
                   SetupStage.checking => const Center(child: CircularProgressIndicator()),
@@ -70,7 +57,6 @@ class SetupScreen extends ConsumerWidget {
                     onCancel: setupController.cancelDownload,
                   ),
                   SetupStage.failed || SetupStage.needsDownload => _DownloadPrompt(
-                    errorMessage: setupState.errorMessage,
                     isRetry: setupState.stage == SetupStage.failed,
                     onDownload: setupController.download,
                   ),
@@ -102,6 +88,8 @@ class _DownloadProgress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final gigabytesFormat = NumberFormat('0.00', l10n.localeName);
     return Column(
       children: [
         ClipRRect(
@@ -115,32 +103,37 @@ class _DownloadProgress extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         Text(
-          '$percent %  ·  ${downloadedGigabytes.toStringAsFixed(2)} de ${totalGigabytes.toStringAsFixed(1)} GB',
+          l10n.setupProgress(
+            percent,
+            gigabytesFormat.format(downloadedGigabytes),
+            gigabytesFormat.format(totalGigabytes),
+          ),
           style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 6),
-        const Text('Puedes dejar la app en segundo plano: la descarga continúa.', textAlign: TextAlign.center),
-        TextButton(onPressed: onCancel, child: const Text('Cancelar')),
+        Text(l10n.setupBackgroundTip, textAlign: TextAlign.center),
+        TextButton(onPressed: onCancel, child: Text(l10n.cancel)),
       ],
     );
   }
 }
 
 class _DownloadPrompt extends StatelessWidget {
-  const _DownloadPrompt({required this.errorMessage, required this.isRetry, required this.onDownload});
+  const _DownloadPrompt({required this.isRetry, required this.onDownload});
 
-  final String? errorMessage;
+  /// Si la descarga anterior falló: se explica el fallo y se ofrece reintentar.
   final bool isRetry;
   final VoidCallback onDownload;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Column(
       children: [
-        if (errorMessage != null)
+        if (isRetry)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: Text(errorMessage!, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16)),
+            child: Text(l10n.setupDownloadFailed, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16)),
           ),
         FilledButton.icon(
           style: FilledButton.styleFrom(
@@ -150,7 +143,7 @@ class _DownloadPrompt extends StatelessWidget {
           ),
           onPressed: onDownload,
           icon: const Icon(Icons.download_rounded),
-          label: Text(isRetry ? 'Reintentar' : 'Descargar (2,4 GB)'),
+          label: Text(isRetry ? l10n.setupRetry : l10n.setupDownload),
         ),
       ],
     );

@@ -5,8 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../application/diagnostics/turn_trace.dart';
+import '../../application/listening/hearing_strategy.dart';
 import '../../core/theme/app_theme.dart';
 import '../../domain/models/engine_settings.dart';
+import '../../l10n/app_localizations.dart';
 import '../../state/buddy_controller.dart';
 import '../../state/buddy_state.dart';
 import '../../state/diagnostics_controller.dart';
@@ -42,6 +44,7 @@ class _DiagnosticsScreenState extends ConsumerState<DiagnosticsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final traces = ref.watch(diagnosticsProvider);
     final diagnosticsController = ref.read(diagnosticsProvider.notifier);
     final buddyState = ref.watch(buddyProvider);
@@ -49,14 +52,15 @@ class _DiagnosticsScreenState extends ConsumerState<DiagnosticsScreen> {
     final speechSynthesizer = ref.read(speechSynthesizerProvider);
     final speechRecognizer = ref.read(speechRecognizerProvider);
     final latestText = buddyState.answer.isNotEmpty ? buddyState.answer : buddyState.characterLine;
+    final latency = diagnosticsController.latencySummary();
 
     return Scaffold(
       backgroundColor: Palette.cream,
       appBar: AppBar(
-        title: const Text('Diagnóstico', style: TextStyle(fontWeight: FontWeight.w900)),
+        title: Text(l10n.diagnosticsTitle, style: const TextStyle(fontWeight: FontWeight.w900)),
         actions: [
           IconButton(
-            tooltip: 'Borrar trazas',
+            tooltip: l10n.diagnosticsClearTraces,
             onPressed: diagnosticsController.clear,
             icon: const Icon(Icons.delete_outline_rounded),
           ),
@@ -67,14 +71,28 @@ class _DiagnosticsScreenState extends ConsumerState<DiagnosticsScreen> {
         children: [
           _Card(
             children: [
-              _KeyValueRow(label: 'Modelo', value: languageModel.description),
-              _KeyValueRow(label: 'Voz', value: speechSynthesizer.description),
-              _KeyValueRow(label: 'Oído', value: speechRecognizer.description),
-              _KeyValueRow(label: 'Foto actual', value: buddyState.photo == null ? 'no hay foto' : 'sí'),
-              _KeyValueRow(label: 'Contexto ocupado', value: '${languageModel.usedContextTokens ?? 0} tokens'),
+              _KeyValueRow(label: l10n.diagnosticsModel, value: languageModel.description),
+              _KeyValueRow(label: l10n.diagnosticsVoice, value: speechSynthesizer.description),
+              _KeyValueRow(label: l10n.diagnosticsHearing, value: speechRecognizer.description),
+              _KeyValueRow(
+                label: l10n.diagnosticsCurrentPhoto,
+                value: buddyState.photo == null ? l10n.diagnosticsNoPhoto : l10n.yes,
+              ),
+              _KeyValueRow(
+                label: l10n.diagnosticsContextUsed,
+                value: l10n.diagnosticsTokens('${languageModel.usedContextTokens ?? 0}'),
+              ),
               const Divider(),
-              for (final summaryEntry in diagnosticsController.latencySummary().entries)
-                _KeyValueRow(label: summaryEntry.key, value: summaryEntry.value),
+              _KeyValueRow(label: l10n.diagnosticsTurns, value: '${latency.turns}'),
+              _KeyValueRow(label: l10n.diagnosticsMedianReaction, value: TurnTrace.formatSeconds(latency.reaction)),
+              _KeyValueRow(label: l10n.diagnosticsMedianTranscript, value: TurnTrace.formatSeconds(latency.transcript)),
+              _KeyValueRow(label: l10n.diagnosticsMedianFirstToken, value: TurnTrace.formatSeconds(latency.firstToken)),
+              _KeyValueRow(label: l10n.diagnosticsMedianFirstWord, value: TurnTrace.formatSeconds(latency.firstWord)),
+              _KeyValueRow(label: l10n.diagnosticsMedianTotal, value: TurnTrace.formatSeconds(latency.total)),
+              _KeyValueRow(
+                label: l10n.diagnosticsMedianPhotoPreparation,
+                value: TurnTrace.formatSeconds(latency.photoPreparation),
+              ),
             ],
           ),
           const SizedBox(height: 12),
@@ -82,14 +100,17 @@ class _DiagnosticsScreenState extends ConsumerState<DiagnosticsScreen> {
           const SizedBox(height: 12),
           _Card(
             children: [
-              const Text('Probar con texto (mismo camino que la voz)', style: TextStyle(fontWeight: FontWeight.w800)),
+              Text(l10n.diagnosticsTypedTestTitle, style: const TextStyle(fontWeight: FontWeight.w800)),
               const SizedBox(height: 8),
               Row(
                 children: [
                   Expanded(
                     child: TextField(
                       controller: _questionController,
-                      decoration: const InputDecoration(hintText: '¿Qué es esto?', border: OutlineInputBorder()),
+                      decoration: InputDecoration(
+                        hintText: l10n.diagnosticsTypedTestHint,
+                        border: const OutlineInputBorder(),
+                      ),
                       onSubmitted: (_) => _sendTypedQuestion(),
                     ),
                   ),
@@ -105,16 +126,16 @@ class _DiagnosticsScreenState extends ConsumerState<DiagnosticsScreen> {
           ),
           const SizedBox(height: 12),
           if (traces.isEmpty)
-            const Padding(
-              padding: EdgeInsets.all(24),
-              child: Text('Aún no hay turnos. Haz una foto o pregunta algo.', textAlign: TextAlign.center),
+            Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text(l10n.diagnosticsNoTurns, textAlign: TextAlign.center),
             ),
           for (final trace in traces) _TraceTile(trace),
           const SizedBox(height: 16),
-          const Text(
-            'Estos datos viven solo en la memoria del móvil y se borran al cerrar la app.',
+          Text(
+            l10n.diagnosticsMemoryNote,
             textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.black54),
+            style: const TextStyle(color: Colors.black54),
           ),
         ],
       ),
@@ -135,6 +156,7 @@ class _EngineCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final engineSettings = ref.watch(settingsProvider.select((settings) => settings.engineSettings));
     final settingsController = ref.read(settingsProvider.notifier);
 
@@ -154,15 +176,11 @@ class _EngineCard extends ConsumerWidget {
 
     return _Card(
       children: [
-        const Text('Motor del modelo', style: TextStyle(fontWeight: FontWeight.w800)),
+        Text(l10n.diagnosticsEngineTitle, style: const TextStyle(fontWeight: FontWeight.w800)),
         const SizedBox(height: 4),
-        const Text(
-          'Cada cambio recarga el modelo y vuelve a enviarle la foto. '
-          'Borra las trazas antes de medir otra combinación.',
-          style: TextStyle(color: Colors.black54),
-        ),
+        Text(l10n.diagnosticsEngineNote, style: const TextStyle(color: Colors.black54)),
         const SizedBox(height: 12),
-        const Text('Texto'),
+        Text(l10n.diagnosticsEngineText),
         const SizedBox(height: 4),
         unitSelector(
           selected: engineSettings.textUnit,
@@ -170,14 +188,14 @@ class _EngineCard extends ConsumerWidget {
         ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Precisión completa (fp32)'),
-          subtitle: const Text('Solo GPU. Evita el texto corrupto en algunas GPU; carga más lento y usa más memoria.'),
+          title: Text(l10n.diagnosticsFullPrecisionTitle),
+          subtitle: Text(l10n.diagnosticsFullPrecisionSubtitle),
           value: engineSettings.fullPrecision,
           onChanged: isReloading || engineSettings.textUnit != ComputeUnit.gpu
               ? null
               : (enabled) => changeEngine((current) => current.copyWith(fullPrecision: enabled)),
         ),
-        const Text('Foto'),
+        Text(l10n.diagnosticsEnginePhoto),
         const SizedBox(height: 4),
         unitSelector(
           selected: engineSettings.visionUnit,
@@ -187,7 +205,7 @@ class _EngineCard extends ConsumerWidget {
           const SizedBox(height: 12),
           const LinearProgressIndicator(),
           const SizedBox(height: 4),
-          const Text('Cargando el modelo…'),
+          Text(l10n.diagnosticsLoadingModel),
         ],
       ],
     );
@@ -242,37 +260,102 @@ class _TraceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    String yesNo(bool value) => value ? l10n.yes : l10n.no;
+    final engine = trace.engine;
+    final hearingMethod = trace.hearingMethod;
+    final facesHidden = trace.facesHidden;
     return Card(
       color: Colors.white,
       child: ExpansionTile(
         title: Text(
-          '$_startTime · ${trace.kind.label} · ${trace.outcome}',
+          '$_startTime · ${_turnKindName(trace.kind, l10n)} · ${_turnOutcomeName(trace.outcome, l10n)}',
           style: const TextStyle(fontWeight: FontWeight.w800),
         ),
         subtitle: Text(
-          'reacción ${TurnTrace.formatSeconds(trace.reactionMilliseconds)} · '
-          '1.ª palabra ${TurnTrace.formatSeconds(trace.firstAnswerSoundMilliseconds)} · '
-          'total ${TurnTrace.formatSeconds(trace.totalMilliseconds)}',
+          l10n.diagnosticsTraceTimes(
+            TurnTrace.formatSeconds(trace.reactionMilliseconds),
+            TurnTrace.formatSeconds(trace.firstAnswerSoundMilliseconds),
+            TurnTrace.formatSeconds(trace.totalMilliseconds),
+          ),
         ),
         childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
         expandedCrossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _KeyValueRow(label: 'Motor', value: trace.engine.isEmpty ? '–' : trace.engine),
-          _KeyValueRow(label: 'Oído por', value: trace.hearingMethod),
-          _KeyValueRow(label: 'Texto listo', value: TurnTrace.formatSeconds(trace.transcriptMilliseconds)),
-          _KeyValueRow(label: 'Espera a la foto', value: TurnTrace.formatSeconds(trace.photoWaitMilliseconds)),
-          _KeyValueRow(label: 'Primer token', value: TurnTrace.formatSeconds(trace.firstTokenMilliseconds)),
-          _KeyValueRow(label: 'Lo que oyó', value: trace.transcript.isEmpty ? '–' : '«${trace.transcript}»'),
-          _KeyValueRow(label: 'Foto enviada', value: trace.imageSent ? 'sí' : 'no'),
-          _KeyValueRow(label: 'Conversación nueva', value: trace.startedNewConversation ? 'sí' : 'no'),
-          _KeyValueRow(label: 'Contexto antes', value: '${trace.contextTokensBefore ?? '–'} tokens'),
-          _KeyValueRow(label: 'Prompt al modelo', value: trace.prompt),
-          _KeyValueRow(label: 'Respuesta del modelo', value: trace.rawAnswer),
-          _KeyValueRow(label: 'Dicho al niño', value: trace.spokenAnswer),
+          _KeyValueRow(
+            label: l10n.diagnosticsTraceEngine,
+            value: engine == null
+                ? l10n.notAvailable
+                : l10n.diagnosticsEngineSummary(engine.textEngineLabel, engine.visionUnit.label),
+          ),
+          if (trace.kind == TurnKind.photo)
+            _KeyValueRow(
+              label: l10n.diagnosticsTraceFacesHidden,
+              value: trace.faceDetectionFailed
+                  ? l10n.diagnosticsTraceDetectorError
+                  : (facesHidden == null ? l10n.notAvailable : '$facesHidden'),
+            ),
+          _KeyValueRow(
+            label: l10n.diagnosticsTraceHeardBy,
+            value: hearingMethod == null ? l10n.notAvailable : _hearingMethodName(hearingMethod, l10n),
+          ),
+          _KeyValueRow(
+            label: l10n.diagnosticsTraceTranscriptReady,
+            value: TurnTrace.formatSeconds(trace.transcriptMilliseconds),
+          ),
+          _KeyValueRow(
+            label: l10n.diagnosticsTracePhotoWait,
+            value: TurnTrace.formatSeconds(trace.photoWaitMilliseconds),
+          ),
+          _KeyValueRow(
+            label: l10n.diagnosticsTraceFirstToken,
+            value: TurnTrace.formatSeconds(trace.firstTokenMilliseconds),
+          ),
+          _KeyValueRow(
+            label: l10n.diagnosticsTraceTranscript,
+            value: trace.transcript.isEmpty ? l10n.notAvailable : '"${trace.transcript}"',
+          ),
+          _KeyValueRow(label: l10n.diagnosticsTraceImageSent, value: yesNo(trace.imageSent)),
+          _KeyValueRow(label: l10n.diagnosticsTraceNewConversation, value: yesNo(trace.startedNewConversation)),
+          _KeyValueRow(
+            label: l10n.diagnosticsTraceContextBefore,
+            value: l10n.diagnosticsTokens('${trace.contextTokensBefore ?? l10n.notAvailable}'),
+          ),
+          _KeyValueRow(label: l10n.diagnosticsTracePrompt, value: trace.prompt),
+          _KeyValueRow(label: l10n.diagnosticsTraceRawAnswer, value: trace.rawAnswer),
+          _KeyValueRow(label: l10n.diagnosticsTraceSpokenAnswer, value: trace.spokenAnswer),
           if (trace.blockedSentences.isNotEmpty)
-            _KeyValueRow(label: 'Bloqueado', value: trace.blockedSentences.join('\n')),
+            _KeyValueRow(label: l10n.diagnosticsTraceBlocked, value: trace.blockedSentences.join('\n')),
         ],
       ),
     );
   }
+
+  /// Nombre del tipo de turno en el idioma de la interfaz.
+  static String _turnKindName(TurnKind kind, AppLocalizations l10n) => switch (kind) {
+    TurnKind.photo => l10n.turnKindPhoto,
+    TurnKind.photoPreparation => l10n.turnKindPhotoPreparation,
+    TurnKind.voice => l10n.turnKindVoice,
+    TurnKind.typed => l10n.turnKindTyped,
+  };
+
+  /// Nombre del resultado del turno en el idioma de la interfaz.
+  static String _turnOutcomeName(TurnOutcome outcome, AppLocalizations l10n) => switch (outcome) {
+    TurnOutcome.inProgress => l10n.turnOutcomeInProgress,
+    TurnOutcome.correct => l10n.turnOutcomeCorrect,
+    TurnOutcome.interrupted => l10n.turnOutcomeInterrupted,
+    TurnOutcome.modelError => l10n.turnOutcomeModelError,
+    TurnOutcome.cameraError => l10n.turnOutcomeCameraError,
+    TurnOutcome.pressTooShort => l10n.turnOutcomePressTooShort,
+    TurnOutcome.notHeard => l10n.turnOutcomeNotHeard,
+    TurnOutcome.photoCommand => l10n.turnOutcomePhotoCommand,
+    TurnOutcome.cancelled => l10n.turnOutcomeCancelled,
+  };
+
+  /// Nombre del método de escucha en el idioma de la interfaz.
+  static String _hearingMethodName(HearingMethod method, AppLocalizations l10n) => switch (method) {
+    HearingMethod.onDeviceRecognizer => l10n.hearingMethodOnDevice,
+    HearingMethod.audioToModel => l10n.hearingMethodAudio,
+    HearingMethod.typedText => l10n.hearingMethodTyped,
+  };
 }

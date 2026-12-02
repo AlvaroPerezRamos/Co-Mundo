@@ -30,7 +30,7 @@ enum SetupStage {
 /// Estado de la preparación del modelo.
 final class SetupState {
   /// Crea el estado.
-  const SetupState(this.stage, {this.percent = 0, this.errorMessage, this.onWifi = false});
+  const SetupState(this.stage, {this.percent = 0, this.onWifi = false});
 
   /// Etapa actual.
   final SetupStage stage;
@@ -38,20 +38,12 @@ final class SetupState {
   /// Porcentaje descargado (0–100).
   final int percent;
 
-  /// Mensaje para el adulto si la descarga ha fallado.
-  final String? errorMessage;
-
   /// Si hay Wi-Fi ahora mismo.
   final bool onWifi;
 
-  /// Copia con los campos indicados cambiados. El mensaje de error se borra
-  /// salvo que se indique otro.
-  SetupState copyWith({SetupStage? stage, int? percent, String? errorMessage, bool? onWifi}) => SetupState(
-    stage ?? this.stage,
-    percent: percent ?? this.percent,
-    errorMessage: errorMessage,
-    onWifi: onWifi ?? this.onWifi,
-  );
+  /// Copia con los campos indicados cambiados.
+  SetupState copyWith({SetupStage? stage, int? percent, bool? onWifi}) =>
+      SetupState(stage ?? this.stage, percent: percent ?? this.percent, onWifi: onWifi ?? this.onWifi);
 }
 
 /// Comprueba y descarga el modelo.
@@ -94,7 +86,7 @@ class SetupController extends Notifier<SetupState> {
       return;
     }
     _wifiSubscription ??= networkStatus.wifiChanges.listen((wifiAvailable) {
-      state = state.copyWith(onWifi: wifiAvailable, errorMessage: state.errorMessage);
+      state = state.copyWith(onWifi: wifiAvailable);
       final waitingForDownload = state.stage == SetupStage.needsDownload || state.stage == SetupStage.failed;
       if (wifiAvailable && !_adultCancelled && waitingForDownload) unawaited(download());
     });
@@ -116,12 +108,8 @@ class SetupController extends Notifier<SetupState> {
       state = state.copyWith(stage: SetupStage.needsDownload);
     } catch (error) {
       debugPrint('Descarga del modelo: $error');
-      state = state.copyWith(
-        stage: SetupStage.failed,
-        errorMessage:
-            'No se pudo completar la descarga. Se reintentará sola al volver el Wi-Fi y '
-            'continuará donde se quedó. Comprueba que hay unos 3 GB libres.',
-      );
+      // La interfaz explica el fallo al adulto en su idioma.
+      state = state.copyWith(stage: SetupStage.failed);
     }
   }
 

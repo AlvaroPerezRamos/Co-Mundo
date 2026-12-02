@@ -44,12 +44,14 @@ class GemmaLanguageModel implements LanguageModel {
   @override
   String get description {
     final model = _model;
-    if (model == null) return '${ModelConfig.displayName} · sin cargar · pedido: ${_engineSettings.label}';
+    final requested = 'requested: text ${_engineSettings.textEngineLabel} · photo ${_engineSettings.visionUnit.label}';
+    if (model == null) return '${ModelConfig.displayName} · not loaded · $requested';
     final activeTextBackend = model.activeBackend?.name.toUpperCase() ?? 'CPU';
     final loadMilliseconds = _lastLoadMilliseconds;
-    final loadTime = loadMilliseconds == null ? '' : ' · cargado en ${(loadMilliseconds / 1000).toStringAsFixed(1)} s';
+    final loadTime = loadMilliseconds == null ? '' : ' · loaded in ${(loadMilliseconds / 1000).toStringAsFixed(1)} s';
     // Se muestra el backend real del texto: si la GPU falló, aquí se ve «CPU».
-    return '${ModelConfig.displayName} · pedido: ${_engineSettings.label} · texto en $activeTextBackend$loadTime';
+    // Es un texto técnico del diagnóstico, por eso va en inglés en todos los idiomas.
+    return '${ModelConfig.displayName} · $requested · text running on $activeTextBackend$loadTime';
   }
 
   @override

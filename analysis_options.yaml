@@ -10,6 +10,8 @@ analyzer:
   exclude:
     - build/**
     - android/**
+    # Código generado por flutter gen-l10n a partir de lib/l10n/*.arb.
+    - lib/l10n/app_localizations*.dart
   language:
     strict-casts: true
     strict-raw-types: true

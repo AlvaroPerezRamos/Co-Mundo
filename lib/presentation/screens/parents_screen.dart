@@ -9,6 +9,7 @@ import '../../core/config/model_config.dart';
 import '../../core/language/app_language.dart';
 import '../../core/language/character_phrases.dart';
 import '../../core/theme/app_theme.dart';
+import '../../l10n/app_localizations.dart';
 import '../../state/buddy_controller.dart';
 import '../../state/providers.dart';
 import '../../state/settings_controller.dart';
@@ -36,14 +37,15 @@ class _ParentsScreenState extends ConsumerState<ParentsScreen> {
   }
 
   Future<bool> _confirmDeletion({required String title, required String body}) async {
+    final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(title),
         content: Text(body),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Sí, borrar')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(l10n.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(l10n.parentsConfirmDelete)),
         ],
       ),
     );
@@ -51,56 +53,65 @@ class _ParentsScreenState extends ConsumerState<ParentsScreen> {
   }
 
   Future<void> _forgetHistory() async {
+    final l10n = AppLocalizations.of(context);
     final confirmed = await _confirmDeletion(
-      title: '¿Borrar el historial?',
-      body: 'Se borrarán la conversación actual y todos los recuerdos guardados.',
+      title: l10n.parentsClearHistoryConfirmTitle,
+      body: l10n.parentsClearHistoryConfirmBody,
     );
     if (!confirmed) return;
     await ref.read(buddyProvider.notifier).forgetEverything();
     if (!mounted) return;
     setState(() => _savedMemoriesCount = 0);
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Historial borrado')));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.parentsHistoryCleared)));
   }
 
   Future<void> _deleteModel() async {
+    final l10n = AppLocalizations.of(context);
     final confirmed = await _confirmDeletion(
-      title: '¿Borrar el modelo?',
-      body: 'Habrá que descargar de nuevo unos 2,4 GB.',
+      title: l10n.parentsDeleteModelConfirmTitle,
+      body: l10n.parentsDeleteModelConfirmBody,
     );
     if (!confirmed) return;
     await ref.read(setupProvider.notifier).uninstallModel();
     if (mounted) Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
-  String _speechRateLabel(double speechRate) {
-    if (speechRate < 0.4) return 'Despacio';
-    if (speechRate > 0.55) return 'Rápido';
-    return 'Normal';
+  String _speechRateLabel(double speechRate, AppLocalizations l10n) {
+    if (speechRate < 0.4) return l10n.parentsSpeechRateSlow;
+    if (speechRate > 0.55) return l10n.parentsSpeechRateFast;
+    return l10n.parentsSpeechRateNormal;
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final settings = ref.watch(settingsProvider);
     final settingsController = ref.read(settingsProvider.notifier);
+    final savedMemoriesCount = _savedMemoriesCount;
+    final saveMemoriesDescription = [
+      l10n.parentsSaveMemoriesSubtitle,
+      if (savedMemoriesCount != null) ' ${l10n.parentsSavedMemoriesCount(savedMemoriesCount)}',
+      '\n${l10n.parentsSaveMemoriesOffNote}',
+    ].join();
 
     return Scaffold(
       backgroundColor: Palette.cream,
       appBar: AppBar(
-        title: const Text('Zona de padres', style: TextStyle(fontWeight: FontWeight.w900)),
+        title: Text(l10n.parentsTitle, style: const TextStyle(fontWeight: FontWeight.w900)),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const _SectionHeader('Voz'),
+          _SectionHeader(l10n.parentsSectionVoice),
           ListTile(
             leading: const Icon(Icons.speed_rounded),
-            title: const Text('Velocidad de la voz'),
+            title: Text(l10n.parentsSpeechRate),
             subtitle: Slider(
               value: settings.speechRate,
               min: 0.25,
               max: 0.7,
               divisions: 9,
-              label: _speechRateLabel(settings.speechRate),
+              label: _speechRateLabel(settings.speechRate, l10n),
               onChanged: (speechRate) =>
                   settingsController.update((current) => current.copyWith(speechRate: speechRate)),
               onChangeEnd: (_) =>
@@ -109,7 +120,7 @@ class _ParentsScreenState extends ConsumerState<ParentsScreen> {
           ),
           ListTile(
             leading: const Icon(Icons.translate_rounded),
-            title: const Text('Idioma'),
+            title: Text(l10n.parentsLanguage),
             trailing: DropdownButton<AppLanguage>(
               value: settings.language,
               items: [
@@ -121,21 +132,18 @@ class _ParentsScreenState extends ConsumerState<ParentsScreen> {
               },
             ),
           ),
-          const _SectionHeader('Escucha'),
+          _SectionHeader(l10n.parentsSectionListening),
           SwitchListTile(
             secondary: const Icon(Icons.record_voice_over_rounded),
-            title: const Text('Manos libres: «¡saca la foto!»'),
-            subtitle: const Text('Tras cada respuesta escucha unos segundos por si el niño pide una foto con la voz.'),
+            title: Text(l10n.parentsHandsFreeTitle),
+            subtitle: Text(l10n.parentsHandsFreeSubtitle),
             value: settings.handsFree,
             onChanged: (handsFree) => settingsController.update((current) => current.copyWith(handsFree: handsFree)),
           ),
           SwitchListTile(
             secondary: const Icon(Icons.hearing_rounded),
-            title: const Text('Enviar siempre el audio al modelo'),
-            subtitle: const Text(
-              'Por defecto se usa el reconocimiento de voz del propio móvil, que es más rápido. Actívalo si el '
-              'personaje no entiende bien al niño.',
-            ),
+            title: Text(l10n.parentsAlwaysAudioTitle),
+            subtitle: Text(l10n.parentsAlwaysAudioSubtitle),
             value: settings.hearingPreference == HearingPreference.alwaysAudio,
             onChanged: (alwaysAudio) => settingsController.update(
               (current) => current.copyWith(
@@ -143,49 +151,45 @@ class _ParentsScreenState extends ConsumerState<ParentsScreen> {
               ),
             ),
           ),
-          const _SectionHeader('Privacidad'),
+          _SectionHeader(l10n.parentsSectionPrivacy),
           SwitchListTile(
             secondary: const Icon(Icons.photo_library_rounded),
-            title: const Text('Guardar recuerdos'),
-            subtitle: Text(
-              'Guarda fotos y conversaciones solo en este móvil.'
-              '${_savedMemoriesCount != null ? ' Guardados ahora: $_savedMemoriesCount.' : ''}\n'
-              'Desactivado: todo se olvida al cerrar la sesión.',
-            ),
+            title: Text(l10n.parentsSaveMemoriesTitle),
+            subtitle: Text(saveMemoriesDescription),
             value: settings.saveMemories,
             onChanged: (saveMemories) =>
                 settingsController.update((current) => current.copyWith(saveMemories: saveMemories)),
           ),
           ListTile(
             leading: const Icon(Icons.delete_sweep_rounded, color: Palette.stop),
-            title: const Text('Borrar historial'),
-            subtitle: const Text('Borra la foto actual, la conversación y los recuerdos guardados.'),
+            title: Text(l10n.parentsClearHistoryTitle),
+            subtitle: Text(l10n.parentsClearHistorySubtitle),
             onTap: _forgetHistory,
           ),
           ListTile(
             leading: const Icon(Icons.settings_rounded),
-            title: const Text('Permisos de cámara y micrófono'),
-            subtitle: const Text('Abre los ajustes del sistema si se denegaron.'),
+            title: Text(l10n.parentsPermissionsTitle),
+            subtitle: Text(l10n.parentsPermissionsSubtitle),
             onTap: ref.read(systemSettingsProvider).openAppPermissions,
           ),
-          const _SectionHeader('Modelo'),
+          _SectionHeader(l10n.parentsSectionModel),
           ListTile(
             leading: const Icon(Icons.memory_rounded),
-            title: const Text('${ModelConfig.displayName} (en el dispositivo)'),
-            subtitle: const Text('Unos 2,4 GB. Borrarlo libera espacio; habrá que volver a descargarlo.'),
-            trailing: TextButton(onPressed: _deleteModel, child: const Text('Borrar')),
+            title: Text(l10n.parentsModelOnDevice(ModelConfig.displayName)),
+            subtitle: Text(l10n.parentsModelSubtitle),
+            trailing: TextButton(onPressed: _deleteModel, child: Text(l10n.delete)),
           ),
           ListTile(
             leading: const Icon(Icons.query_stats_rounded),
-            title: const Text('Diagnóstico'),
-            subtitle: const Text('Tiempos de respuesta y detalle de cada turno.'),
+            title: Text(l10n.diagnosticsTitle),
+            subtitle: Text(l10n.parentsDiagnosticsSubtitle),
             onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const DiagnosticsScreen())),
           ),
           const SizedBox(height: 24),
-          const Text(
-            'Todo se procesa en el dispositivo. Ninguna foto, audio ni conversación se envía a internet.',
+          Text(
+            l10n.parentsPrivacyFooter,
             textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.black54),
+            style: const TextStyle(color: Colors.black54),
           ),
         ],
       ),

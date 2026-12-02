@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Oreja: mantener pulsada para hablar y soltar para enviar.
 ///
@@ -119,7 +120,7 @@ class _MagicEarState extends State<MagicEar> with TickerProviderStateMixin {
     final size = widget.size;
     return Semantics(
       button: true,
-      label: 'Oreja: mantén pulsado para hablar',
+      label: AppLocalizations.of(context).semanticsEar,
       child: Listener(
         behavior: HitTestBehavior.opaque,
         onPointerDown: _handlePointerDown,

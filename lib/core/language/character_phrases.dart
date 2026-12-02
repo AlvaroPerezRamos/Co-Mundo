@@ -201,7 +201,7 @@ final class EnglishCharacterPhrases implements CharacterPhrases {
 
   @override
   String get photoPreparationInstruction =>
-      "(Automatic message from the app, not from the child.) This is the photo the child has just taken; they "
+      '(Automatic message from the app, not from the child.) This is the photo the child has just taken; they '
       "haven't asked anything yet. Look at it carefully. Reply to this message only with \"OK\". When the "
       'child asks, answer them normally, following your instructions.';
 

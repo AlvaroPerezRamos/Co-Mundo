@@ -7,6 +7,7 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Burbuja de diálogo con letra grande y redondeada.
 ///
@@ -242,7 +243,7 @@ class HushButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: 'Parar',
+      label: AppLocalizations.of(context).semanticsStop,
       child: GestureDetector(
         onTap: onTap,
         child: Container(

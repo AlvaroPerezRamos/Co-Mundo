@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:co_mundo/application/diagnostics/turn_trace.dart';
+import 'package:co_mundo/application/listening/hearing_strategy.dart';
 import 'package:co_mundo/domain/models/recorded_audio.dart';
 import 'package:co_mundo/state/buddy_controller.dart';
 import 'package:co_mundo/state/buddy_state.dart';
@@ -22,8 +23,9 @@ void main() {
   late FakeVoiceRecorder voiceRecorder;
 
   setUp(() async {
-    // Sin «manos libres» para que los tests no dependan de la escucha en segundo plano.
-    SharedPreferences.setMockInitialValues({'co_mundo.hands_free': false});
+    // Sin «manos libres» para que los tests no dependan de la escucha en segundo plano,
+    // y en español, porque los tests comprueban las frases del personaje.
+    SharedPreferences.setMockInitialValues({'co_mundo.hands_free': false, 'co_mundo.language': 'es-ES'});
     final preferences = await SharedPreferences.getInstance();
     languageModel = FakeLanguageModel();
     speechSynthesizer = FakeSpeechSynthesizer();
@@ -39,6 +41,7 @@ void main() {
         photoCameraProvider.overrideWithValue(FakePhotoCamera()),
         soundEffectsProvider.overrideWithValue(FakeSoundEffects()),
         memoryRepositoryProvider.overrideWithValue(FakeMemoryRepository()),
+        faceDetectorProvider.overrideWithValue(FakeFaceDetector()),
       ],
     );
     // El personaje nace en `waking` y en esa fase ignora la oreja y el ojo.
@@ -62,7 +65,7 @@ void main() {
 
     final trace = container.read(diagnosticsProvider).first;
     expect(trace.kind, TurnKind.typed);
-    expect(trace.outcome, 'correcto');
+    expect(trace.outcome, TurnOutcome.correct);
     expect(trace.firstTokenMilliseconds, isNotNull);
   });
 
@@ -111,7 +114,7 @@ void main() {
     final query = languageModel.receivedQueries.single;
     expect(query.text, 'qué es esto');
     expect(query.audioWavBytes, isNull);
-    expect(container.read(diagnosticsProvider).first.hearingMethod, 'reconocedor local');
+    expect(container.read(diagnosticsProvider).first.hearingMethod, HearingMethod.onDeviceRecognizer);
   });
 
   test('sin reconocedor local, la pregunta llega al modelo como audio', () async {
@@ -123,7 +126,7 @@ void main() {
     await buddy().earUp();
 
     expect(languageModel.receivedQueries.single.audioWavBytes, same(wavBytes));
-    expect(container.read(diagnosticsProvider).first.hearingMethod, 'audio al modelo');
+    expect(container.read(diagnosticsProvider).first.hearingMethod, HearingMethod.audioToModel);
   });
 
   test('una pulsación demasiado corta pide mantener la oreja', () async {

@@ -1,0 +1,369 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Co-Mundo';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get yes => 'yes';
+
+  @override
+  String get no => 'no';
+
+  @override
+  String get notAvailable => '–';
+
+  @override
+  String get setupTitle => 'Before you start';
+
+  @override
+  String setupModelDownload(String modelName) {
+    return 'Co-Mundo needs to download its artificial intelligence model, $modelName, just once. It takes about 2.4 GB.';
+  }
+
+  @override
+  String get setupWifiTip => 'Use Wi-Fi and keep the phone plugged in. Make sure you have at least 3 GB free.';
+
+  @override
+  String get setupOfflineTip =>
+      'After that, everything works offline and inside the phone: the child\'s photos and voice never leave the device and are forgotten when the session ends.';
+
+  @override
+  String get setupParentsTip => 'Parents\' area: press and hold the sun in the top right corner for 3 seconds.';
+
+  @override
+  String setupProgress(int percent, String downloaded, String total) {
+    return '$percent %  ·  $downloaded of $total GB';
+  }
+
+  @override
+  String get setupBackgroundTip => 'You can leave the app in the background: the download will continue.';
+
+  @override
+  String get setupDownload => 'Download (2.4 GB)';
+
+  @override
+  String get setupRetry => 'Try again';
+
+  @override
+  String get setupDownloadFailed =>
+      'The download could not be completed. It will resume automatically when Wi-Fi is back, from where it stopped. Check that about 3 GB are free.';
+
+  @override
+  String get parentsTitle => 'Parents\' area';
+
+  @override
+  String get parentsSectionVoice => 'Voice';
+
+  @override
+  String get parentsSpeechRate => 'Speech rate';
+
+  @override
+  String get parentsSpeechRateSlow => 'Slow';
+
+  @override
+  String get parentsSpeechRateNormal => 'Normal';
+
+  @override
+  String get parentsSpeechRateFast => 'Fast';
+
+  @override
+  String get parentsLanguage => 'Language';
+
+  @override
+  String get parentsSectionListening => 'Listening';
+
+  @override
+  String get parentsHandsFreeTitle => 'Hands-free: \"take the photo!\"';
+
+  @override
+  String get parentsHandsFreeSubtitle =>
+      'After each answer, it listens for a few seconds in case the child asks for a photo by voice.';
+
+  @override
+  String get parentsAlwaysAudioTitle => 'Always send the audio to the model';
+
+  @override
+  String get parentsAlwaysAudioSubtitle =>
+      'By default the phone\'s own speech recognition is used, which is faster. Turn this on if the character does not understand the child well.';
+
+  @override
+  String get parentsSectionPrivacy => 'Privacy';
+
+  @override
+  String get parentsSaveMemoriesTitle => 'Save memories';
+
+  @override
+  String get parentsSaveMemoriesSubtitle => 'Saves photos and conversations only on this phone.';
+
+  @override
+  String parentsSavedMemoriesCount(int count) {
+    return 'Saved now: $count.';
+  }
+
+  @override
+  String get parentsSaveMemoriesOffNote => 'Off: everything is forgotten when the session ends.';
+
+  @override
+  String get parentsClearHistoryTitle => 'Clear history';
+
+  @override
+  String get parentsClearHistorySubtitle => 'Deletes the current photo, the conversation and the saved memories.';
+
+  @override
+  String get parentsClearHistoryConfirmTitle => 'Clear the history?';
+
+  @override
+  String get parentsClearHistoryConfirmBody => 'The current conversation and all saved memories will be deleted.';
+
+  @override
+  String get parentsHistoryCleared => 'History cleared';
+
+  @override
+  String get parentsConfirmDelete => 'Yes, delete';
+
+  @override
+  String get parentsPermissionsTitle => 'Camera and microphone permissions';
+
+  @override
+  String get parentsPermissionsSubtitle => 'Opens the system settings if they were denied.';
+
+  @override
+  String get parentsSectionModel => 'Model';
+
+  @override
+  String parentsModelOnDevice(String modelName) {
+    return '$modelName (on the device)';
+  }
+
+  @override
+  String get parentsModelSubtitle => 'About 2.4 GB. Deleting it frees up space; it will have to be downloaded again.';
+
+  @override
+  String get parentsDeleteModelConfirmTitle => 'Delete the model?';
+
+  @override
+  String get parentsDeleteModelConfirmBody => 'About 2.4 GB will have to be downloaded again.';
+
+  @override
+  String get parentsDiagnosticsSubtitle => 'Response times and details of each turn.';
+
+  @override
+  String get parentsPrivacyFooter =>
+      'Everything is processed on the device. No photo, audio or conversation is sent to the internet.';
+
+  @override
+  String get diagnosticsTitle => 'Diagnostics';
+
+  @override
+  String get diagnosticsClearTraces => 'Clear traces';
+
+  @override
+  String get diagnosticsModel => 'Model';
+
+  @override
+  String get diagnosticsVoice => 'Voice';
+
+  @override
+  String get diagnosticsHearing => 'Hearing';
+
+  @override
+  String get diagnosticsCurrentPhoto => 'Current photo';
+
+  @override
+  String get diagnosticsNoPhoto => 'no photo';
+
+  @override
+  String get diagnosticsContextUsed => 'Context used';
+
+  @override
+  String diagnosticsTokens(String count) {
+    return '$count tokens';
+  }
+
+  @override
+  String get diagnosticsTurns => 'Turns';
+
+  @override
+  String get diagnosticsMedianReaction => 'Reaction (median)';
+
+  @override
+  String get diagnosticsMedianTranscript => 'Text ready (median)';
+
+  @override
+  String get diagnosticsMedianFirstToken => 'First token (median)';
+
+  @override
+  String get diagnosticsMedianFirstWord => 'First word (median)';
+
+  @override
+  String get diagnosticsMedianTotal => 'Total (median)';
+
+  @override
+  String get diagnosticsMedianPhotoPreparation => 'Photo to model (median)';
+
+  @override
+  String get diagnosticsTypedTestTitle => 'Test with text (same path as voice)';
+
+  @override
+  String get diagnosticsTypedTestHint => 'What is this?';
+
+  @override
+  String get diagnosticsNoTurns => 'No turns yet. Take a photo or ask something.';
+
+  @override
+  String get diagnosticsMemoryNote =>
+      'This data lives only in the phone\'s memory and is deleted when the app is closed.';
+
+  @override
+  String get diagnosticsEngineTitle => 'Model engine';
+
+  @override
+  String get diagnosticsEngineNote =>
+      'Each change reloads the model and sends it the photo again. Clear the traces before measuring another combination.';
+
+  @override
+  String get diagnosticsEngineText => 'Text';
+
+  @override
+  String get diagnosticsEnginePhoto => 'Photo';
+
+  @override
+  String get diagnosticsFullPrecisionTitle => 'Full precision (fp32)';
+
+  @override
+  String get diagnosticsFullPrecisionSubtitle =>
+      'GPU only. Prevents corrupted text on some GPUs; loads more slowly and uses more memory.';
+
+  @override
+  String get diagnosticsLoadingModel => 'Loading the model…';
+
+  @override
+  String diagnosticsEngineSummary(String textUnit, String photoUnit) {
+    return 'text $textUnit · photo $photoUnit';
+  }
+
+  @override
+  String diagnosticsTraceTimes(String reaction, String firstWord, String total) {
+    return 'reaction $reaction · 1st word $firstWord · total $total';
+  }
+
+  @override
+  String get diagnosticsTraceEngine => 'Engine';
+
+  @override
+  String get diagnosticsTraceFacesHidden => 'Faces hidden';
+
+  @override
+  String get diagnosticsTraceDetectorError => 'detector error';
+
+  @override
+  String get diagnosticsTraceHeardBy => 'Heard by';
+
+  @override
+  String get diagnosticsTraceTranscriptReady => 'Text ready';
+
+  @override
+  String get diagnosticsTracePhotoWait => 'Wait for photo';
+
+  @override
+  String get diagnosticsTraceFirstToken => 'First token';
+
+  @override
+  String get diagnosticsTraceTranscript => 'What it heard';
+
+  @override
+  String get diagnosticsTraceImageSent => 'Photo sent';
+
+  @override
+  String get diagnosticsTraceNewConversation => 'New conversation';
+
+  @override
+  String get diagnosticsTraceContextBefore => 'Context before';
+
+  @override
+  String get diagnosticsTracePrompt => 'Prompt to the model';
+
+  @override
+  String get diagnosticsTraceRawAnswer => 'Model answer';
+
+  @override
+  String get diagnosticsTraceSpokenAnswer => 'Said to the child';
+
+  @override
+  String get diagnosticsTraceBlocked => 'Blocked';
+
+  @override
+  String get turnKindPhoto => 'photo';
+
+  @override
+  String get turnKindPhotoPreparation => 'photo to model';
+
+  @override
+  String get turnKindVoice => 'voice';
+
+  @override
+  String get turnKindTyped => 'text';
+
+  @override
+  String get turnOutcomeInProgress => 'in progress';
+
+  @override
+  String get turnOutcomeCorrect => 'correct';
+
+  @override
+  String get turnOutcomeInterrupted => 'interrupted';
+
+  @override
+  String get turnOutcomeModelError => 'model error';
+
+  @override
+  String get turnOutcomeCameraError => 'camera error';
+
+  @override
+  String get turnOutcomePressTooShort => 'press too short';
+
+  @override
+  String get turnOutcomeNotHeard => 'not heard';
+
+  @override
+  String get turnOutcomePhotoCommand => 'photo command';
+
+  @override
+  String get turnOutcomeCancelled => 'cancelled';
+
+  @override
+  String get hearingMethodOnDevice => 'on-device recognizer';
+
+  @override
+  String get hearingMethodAudio => 'audio to the model';
+
+  @override
+  String get hearingMethodTyped => 'typed text';
+
+  @override
+  String get semanticsStop => 'Stop';
+
+  @override
+  String get semanticsEar => 'Ear: press and hold to talk';
+
+  @override
+  String get semanticsEye => 'Eye: take a photo';
+
+  @override
+  String get semanticsParentGate => 'Parents\' area: press and hold for three seconds';
+}

@@ -53,7 +53,17 @@ Tras cada respuesta, la app escucha durante 45 s la orden «saca la foto» para 
 
 ### Zona de padres
 
-Se abre manteniendo pulsado 3 s el icono del sol. Permite ajustar la velocidad de la voz, el idioma (español de España, español de Latinoamérica e inglés), la escucha sin manos, el modo de escucha y el guardado de recuerdos, borrar el historial o el modelo, y abrir la pantalla de diagnóstico.
+Se abre manteniendo pulsado 3 s el icono del sol. Permite ajustar la velocidad de la voz, el idioma (inglés, por defecto; español de España y español de Latinoamérica), la escucha sin manos, el modo de escucha y el guardado de recuerdos, borrar el historial o el modelo, y abrir la pantalla de diagnóstico.
+
+### Idiomas
+
+La app arranca en **inglés**, como exige la guía docente de la asignatura. El idioma elegido en la zona de padres cambia a la vez la interfaz, la voz y el reconocimiento, las frases del personaje y la instrucción de sistema del modelo.
+
+La interfaz usa `flutter_localizations` y archivos ARB:
+
+- `lib/l10n/app_en.arb` es la plantilla y `app_es.arb`, la traducción. `flutter gen-l10n` (automático con `flutter pub get`) genera `AppLocalizations`.
+- Las capas de lógica no guardan textos visibles: los resultados del diagnóstico son enums (`TurnOutcome`, `HearingMethod`, `TurnKind`) que solo la interfaz traduce.
+- **Añadir un idioma:** crear `lib/l10n/app_<código>.arb`, añadir el valor a `AppLanguage` y sus frases en `CharacterPhrases` y `SystemInstruction`.
 
 ### Diagnóstico
 
@@ -102,6 +112,7 @@ El código sigue una arquitectura en capas con inversión de dependencias. Las c
 | Strategy | `HearingStrategy` (`OnDeviceTranscriptionHearing`, `DirectAudioHearing`) | Elegir cómo escuchar sin condicionales repartidos |
 | Facade | `ConversationService` | Ocultar foto, contexto, filtro y troceado tras `answer` y `preparePhoto` |
 | Observer | `ValueListenable`, `Notifier`, `ref.listen` | Animar la boca y la oreja y reaccionar a los ajustes |
+| Pipeline de visión | `PhotoPreparer` → `PhotoPrivacyFilter` (`FaceDetector` + `FacePixelator`) | Encadenar recorte y anonimización antes de que la foto se use |
 | Token de cancelación | Identificador de acción en `BuddyController` | Descartar operaciones obsoletas tras una interrupción |
 
 ### Decisiones sobre el modelo
@@ -120,7 +131,8 @@ El código sigue una arquitectura en capas con inversión de dependencias. Las c
 
 ```
 lib/
-├── main.dart, app.dart                 # Arranque y paso de la descarga a la pantalla del niño
+├── main.dart, app.dart                 # Arranque, idioma y paso de la descarga a la pantalla del niño
+├── l10n/                               # Textos de la interfaz (app_en.arb, app_es.arb) y código generado
 ├── core/
 │   ├── config/                         # Parámetros del modelo y tiempos de la interacción
 │   ├── language/                       # Idiomas, frases del personaje e instrucción de sistema
@@ -133,7 +145,7 @@ lib/
 ├── application/
 │   ├── conversation/                   # ConversationService
 │   ├── listening/                      # Estrategias de escucha y orden «saca la foto»
-│   ├── media/photo_preparer.dart       # Recorte de la foto para el modelo
+│   ├── media/                          # Recorte de la foto y pixelado de caras
 │   └── diagnostics/turn_trace.dart     # Traza de cada turno
 ├── infrastructure/                     # Implementaciones con plugins
 ├── state/                              # Controladores Riverpod y raíz de composición
@@ -215,13 +227,14 @@ Si el proyecto está en una ruta con caracteres no ASCII (por ejemplo, «ñ»), 
 
 - Inferencia, síntesis y reconocimiento de voz se hacen en el dispositivo. Internet solo se usa para descargar el modelo.
 - El reconocimiento de voz se usa solo si es local. `speech_to_text`, sin reconocedor local, recurriría al del sistema, que puede enviar la voz a un servidor; por eso ninguna escucha (ni la de la oreja ni la de «saca la foto») empieza si el idioma no tiene reconocedor local. En ese caso, el audio va directamente al modelo, también en el dispositivo.
+- **Caras pixeladas:** nada más hacer la foto, un detector de caras (ML Kit, con modelos de MediaPipe, sin conexión) localiza las caras y las pixela. La foto original se descarta: solo la versión pixelada llega al modelo, a la pantalla y a los recuerdos. Es una protección más, no una garantía, porque el detector puede no ver caras de perfil, muy pequeñas o tapadas. El diagnóstico indica cuántas caras se ocultaron en cada foto.
 - Fotos y audios se mantienen en memoria; los ficheros temporales se borran al momento y se purgan al arrancar.
 - La conversación se olvida si la app pasa más de 2 minutos en segundo plano.
 - «Guardar recuerdos» está desactivado por defecto y, si se activa, los datos quedan en el almacenamiento privado de la app, fuera de las copias de seguridad.
 
 ## 9. Convenciones
 
-- Identificadores de código en inglés; comentarios, documentación y textos de la interfaz en español.
+- Identificadores de código en inglés; comentarios y documentación en español. Los textos de la interfaz están en `lib/l10n/*.arb`, nunca escritos en el código; los textos técnicos del diagnóstico (estado del modelo, la voz y el reconocedor) van en inglés.
 - Nombres descriptivos; las variables de una letra solo se admiten como índice de bucle.
 - Toda la API pública lleva comentarios de documentación (`///`), y el analizador lo exige (`public_member_api_docs`).
 - Ningún archivo fuera de `infrastructure/` importa plugins del dispositivo. Las únicas excepciones son la raíz de composición (`state/providers.dart`) y `main.dart`, que necesitan `shared_preferences` para crear las implementaciones.

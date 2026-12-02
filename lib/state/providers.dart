@@ -11,6 +11,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../application/conversation/conversation_service.dart';
 import '../application/listening/hearing_strategy.dart';
 import '../application/listening/photo_command_listener.dart';
+import '../application/media/photo_privacy_filter.dart';
+import '../domain/ports/face_detector.dart';
 import '../domain/ports/language_model.dart';
 import '../domain/ports/memory_repository.dart';
 import '../domain/ports/network_status.dart';
@@ -29,6 +31,7 @@ import '../infrastructure/sound/audioplayers_sound_effects.dart';
 import '../infrastructure/speech/device_speech_recognizer.dart';
 import '../infrastructure/speech/flutter_tts_speech_synthesizer.dart';
 import '../infrastructure/storage/file_memory_repository.dart';
+import '../infrastructure/vision/mlkit_face_detector.dart';
 import 'settings_controller.dart';
 
 /// Preferencias del dispositivo. Se sobrescribe en `main()` con la instancia ya cargada.
@@ -74,6 +77,18 @@ final voiceRecorderProvider = Provider<VoiceRecorder>((ref) {
   ref.onDispose(voiceRecorder.dispose);
   return voiceRecorder;
 });
+
+/// Detector de caras.
+final faceDetectorProvider = Provider<FaceDetector>((ref) {
+  final faceDetector = MlkitFaceDetector();
+  ref.onDispose(faceDetector.dispose);
+  return faceDetector;
+});
+
+/// Pixelado de las caras de la foto.
+final photoPrivacyFilterProvider = Provider<PhotoPrivacyFilter>(
+  (ref) => PhotoPrivacyFilter(faceDetector: ref.watch(faceDetectorProvider)),
+);
 
 /// Efectos de sonido.
 final soundEffectsProvider = Provider<SoundEffects>((ref) {
