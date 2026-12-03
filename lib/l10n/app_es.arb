@@ -50,7 +50,7 @@
   "parentsDeleteModelConfirmTitle": "¿Borrar el modelo?",
   "parentsDeleteModelConfirmBody": "Habrá que descargar de nuevo unos 2,4 GB.",
   "parentsDiagnosticsSubtitle": "Tiempos de respuesta y detalle de cada turno.",
-  "parentsPrivacyFooter": "Todo se procesa en el dispositivo. Ninguna foto, audio ni conversación se envía a internet.",
+  "parentsPrivacyFooter": "Todo se procesa en el dispositivo. Ninguna foto, audio ni conversación se envía a internet. Solo el detector de caras de Google envía estadísticas de uso anónimas, sin imágenes.",
 
   "diagnosticsTitle": "Diagnóstico",
   "diagnosticsClearTraces": "Borrar trazas",
