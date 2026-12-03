@@ -24,7 +24,7 @@ class MlkitFaceDetector implements FaceDetector {
   final mlkit.FaceDetector _detector = mlkit.FaceDetector(
     options: mlkit.FaceDetectorOptions(
       // El modo preciso detecta mejor caras de perfil o pequeñas; para una
-      // sola foto de 512 px el coste extra es de milisegundos.
+      // sola foto de 768 px el coste extra es de milisegundos.
       performanceMode: mlkit.FaceDetectorMode.accurate,
       minFaceSize: _minimumFaceSize,
     ),
