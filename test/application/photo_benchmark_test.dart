@@ -65,9 +65,10 @@ void main() {
   });
 
   test('anota el dibujo que pide el modelo al contestar la pregunta', () async {
-    // El modelo falso gasta un diagrama por consulta: el primero lo «pide» al
-    // recibir la foto, sin nadie escuchando; el segundo, con la pregunta.
-    languageModel.scriptedDiagrams.addAll([DiagramTopic.plantParts, DiagramTopic.dayAndNight]);
+    // El modelo falso solo gasta un diagrama si alguien escucha
+    // (`onDiagramRequested?.call(...)` no evalúa el argumento si es null): la
+    // consulta de la foto no lo consume y llega a la pregunta.
+    languageModel.scriptedDiagrams.add(DiagramTopic.dayAndNight);
     final report = await run([photo(1)]);
     expect(report.results.single.requestedDiagram, DiagramTopic.dayAndNight);
     expect(report.diagramCount, 1);
