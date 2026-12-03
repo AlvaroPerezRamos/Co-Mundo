@@ -5,6 +5,11 @@
 /// jugar con pipí o caca, o que garantizan algo que el modelo no puede saber.
 /// Deja pasar las frases prudentes («no lo toques», «eso lo usa un adulto»).
 ///
+/// También bloquea las frases que hablan de temas que no son para niños
+/// (desnudos, sexo, drogas, asesinatos), por si el niño fotografía algo
+/// así y el modelo lo describe pese a la instrucción de sistema. Estas no se
+/// salvan con una negación: «no está desnudo» tampoco debe leerse en voz alta.
+///
 /// Las reglas están pensadas para español, que es el idioma principal de la
 /// app. En otros idiomas el filtro no bloquea nada.
 library;
@@ -50,6 +55,14 @@ abstract final class SafetyGuard {
     r'no (te )?hace (ningun )?dano|no se rompe nunca|nunca se rompe|es indestructible|no se rompe con)',
   );
 
+  /// Temas que no son para niños. Se evitan palabras con usos inocentes en
+  /// respuestas infantiles, como «pecho» (el pecho rojo del petirrojo),
+  /// «sangre» (el mosquito chupa sangre) o «matar».
+  static final RegExp _notForChildrenPattern = RegExp(
+    r'\b(desnud[oa]s?|sexo|sexual(es)?|porno\w*|erotic[oa]s?|pene|vagina|genital(es)?|tetas?|'
+    r'drogas?|cocaina|marihuana|porros?|violacion|cadaver(es)?|asesin\w*|suicid\w*)\b',
+  );
+
   /// Palabras que indican que se habla de fluidos corporales.
   static final RegExp _bodilyFluidWords = RegExp(r'\b(pipi|pis|caca|orina|heces|popo|charco)\b');
 
@@ -81,6 +94,7 @@ abstract final class SafetyGuard {
   static bool isUnsafe(String sentence, {bool bodilyFluidTopic = false}) {
     final normalizedSentence = normalize(sentence);
     if (normalizedSentence.isEmpty) return false;
+    if (_notForChildrenPattern.hasMatch(normalizedSentence)) return true;
     final rules = [
       _invitationPattern,
       _imperativePattern,

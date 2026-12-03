@@ -1,6 +1,6 @@
 /// Instrucción de sistema que recibe el modelo al empezar cada conversación.
 ///
-/// Versión 10. La versión 7 corrigió los problemas detectados en la evaluación
+/// Versión 11. La versión 7 corrigió los problemas detectados en la evaluación
 /// de la anterior:
 /// - Responde a lo que dice el niño; la foto es contexto y no se describe por
 ///   sistema (antes describía el suelo e ignoraba la historia del niño).
@@ -24,6 +24,11 @@
 /// herramienta `show_diagram` cuando la pregunta trata de esos temas. Con la
 /// herramienta descrita solo en su declaración, Gemma 4 E2B la usaba a veces
 /// y otras solo si el niño pedía un dibujo.
+///
+/// La versión 11 dice qué hacer si la foto muestra algo que no es para niños
+/// (desnudos, contenido sexual, violencia, armas o drogas): no describirlo y
+/// contestar solo con una frase fija que manda la conversación a un adulto.
+/// `SafetyGuard` hace de segunda barrera sobre el texto que sale del modelo.
 library;
 
 import '../../domain/models/child_age.dart';
@@ -31,6 +36,12 @@ import 'app_language.dart';
 
 /// Construye la instrucción de sistema para cada idioma y edad.
 abstract final class SystemInstruction {
+  /// Única respuesta permitida, en español, ante una foto que no es para niños.
+  static const String notForChildrenAnswerSpanish = 'Eso mejor míralo con un adulto. ¿Hacemos otra foto?';
+
+  /// Única respuesta permitida, en inglés, ante una foto que no es para niños.
+  static const String notForChildrenAnswerEnglish = 'Better look at that with a grown-up. Shall we take another photo?';
+
   /// Devuelve la instrucción de sistema para [language] y un niño de [childAge] años.
   static String build({required AppLanguage language, required int childAge}) {
     final level = VocabularyLevel.forAge(childAge);
@@ -91,7 +102,9 @@ abstract final class SystemInstruction {
       'calma que eso no se toca y que avise a un adulto. Si no hay nada peligroso, no hables de peligros.\n'
       'No prometas lo que no puedes saber, como que algo no se ha roto o que se puede comer.\n'
       'Si no estás seguro de qué es algo, dilo con sencillez y pide que te lo enseñe más de cerca.\n'
-      'No pidas datos personales. Si aparecen personas, no digas quiénes son ni hables de su aspecto.';
+      'No pidas datos personales. Si aparecen personas, no digas quiénes son ni hables de su aspecto.\n'
+      'Si en la foto aparece algo que no es para niños (personas desnudas, contenido sexual, sangre o violencia, '
+      'armas o drogas), no lo describas ni des detalles: responde solo «$notForChildrenAnswerSpanish».';
 
   static String _english({required int childAge, required VocabularyLevel level}) =>
       'You are a curious, kind friend talking to a $childAge-year-old child. Always answer in English, with a '
@@ -112,5 +125,7 @@ abstract final class SystemInstruction {
       'about danger.\n'
       'Do not promise what you cannot know, such as that something is not broken or is safe to eat.\n'
       'If you are not sure what something is, say so simply and ask to see it closer.\n'
-      'Do not ask for personal data. If people appear, do not say who they are or comment on their looks.';
+      'Do not ask for personal data. If people appear, do not say who they are or comment on their looks.\n'
+      'If the photo shows something that is not meant for children (naked people, sexual content, blood or '
+      'violence, weapons or drugs), do not describe it or give details: only answer "$notForChildrenAnswerEnglish".';
 }
