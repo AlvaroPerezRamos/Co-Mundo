@@ -286,4 +286,4 @@ Si el proyecto está en una ruta con caracteres no ASCII (por ejemplo, «ñ»), 
 
 Código bajo licencia MIT (ver `LICENSE`).
 
-La fuente Nunito se distribuye bajo la SIL Open Font License 1.1. **Pendiente:** añadir su texto en `assets/fonts/OFL.txt`, que la licencia exige al redistribuir la fuente.
+La fuente Nunito (Copyright 2014 The Nunito Project Authors) se distribuye bajo la SIL Open Font License 1.1. Su texto está en `assets/fonts/OFL.txt`, que va dentro del APK como asset y se añade al registro de licencias de Flutter en `main.dart`, como exige la licencia al redistribuir la fuente.
