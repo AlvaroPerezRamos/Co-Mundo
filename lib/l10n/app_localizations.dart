@@ -1363,6 +1363,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'model error'**
   String get toolBenchmarkModelError;
+
+  /// No description provided for @photoBenchmarkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo test'**
+  String get photoBenchmarkTitle;
+
+  /// No description provided for @photoBenchmarkNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick up to {count} photos from the gallery. Each one follows the same path as a camera photo (with faces pixelated) and is asked \"{question}\" in a new conversation. Mark whether each answer is right. The photos are not saved; afterwards the child\'s conversation reopens with the photo.'**
+  String photoBenchmarkNote(int count, String question);
+
+  /// No description provided for @photoBenchmarkPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick photos and run'**
+  String get photoBenchmarkPick;
+
+  /// No description provided for @photoBenchmarkNothingPicked.
+  ///
+  /// In en, this message translates to:
+  /// **'No photo was picked.'**
+  String get photoBenchmarkNothingPicked;
+
+  /// No description provided for @photoBenchmarkJudged.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked'**
+  String get photoBenchmarkJudged;
+
+  /// No description provided for @photoBenchmarkHiddenFaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Faces pixelated'**
+  String get photoBenchmarkHiddenFaces;
+
+  /// No description provided for @photoBenchmarkDiagrams.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos with a picture'**
+  String get photoBenchmarkDiagrams;
+
+  /// No description provided for @photoBenchmarkPhotoNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo {number}'**
+  String photoBenchmarkPhotoNumber(int number);
+
+  /// No description provided for @photoBenchmarkFacesInPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'faces pixelated: {count}'**
+  String photoBenchmarkFacesInPhoto(int count);
+
+  /// No description provided for @photoBenchmarkTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'photo {photo} · first token {firstToken} · total {total}'**
+  String photoBenchmarkTimes(String photo, String firstToken, String total);
+
+  /// No description provided for @photoBenchmarkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo could not be processed'**
+  String get photoBenchmarkFailed;
+
+  /// No description provided for @photoBenchmarkMarkCorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'Right answer'**
+  String get photoBenchmarkMarkCorrect;
+
+  /// No description provided for @photoBenchmarkMarkWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong answer'**
+  String get photoBenchmarkMarkWrong;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

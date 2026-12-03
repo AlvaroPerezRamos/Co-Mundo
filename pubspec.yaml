@@ -28,6 +28,8 @@ dependencies:
 
   # Cámara, micrófono y permisos.
   camera: ^0.12.1
+  # Selector de fotos del sistema, solo para la prueba con fotos del diagnóstico.
+  image_picker: ^1.1.2
 
   # Detección de caras en el dispositivo (ML Kit, modelos de MediaPipe), para pixelarlas.
   google_mlkit_face_detection: ^0.13.1

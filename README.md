@@ -91,6 +91,10 @@ El modelo tiene una herramienta, `show_diagram(topic)`, para enseñar un dibujo 
 
 En el diagnóstico, «Prueba de herramientas» lanza 20 preguntas escritas en el idioma de la app (`ToolBenchmarkCases`): 12 que deberían enseñar un dibujo (2 por tema) y 8 que no. Cada pregunta va en una conversación nueva y sin foto. Muestra el acierto global (objetivo ≥ 75 %), los dibujos correctos cuando tocaban, los que se enseñaron sin tocar y la mediana del tiempo hasta el dibujo. «Copiar resultados» deja una tabla separada por tabuladores para pegarla en una hoja de cálculo o en el informe. Al terminar, la conversación del niño se reabre con su foto.
 
+### Prueba con fotos
+
+En el diagnóstico, «Prueba con fotos» abre el selector de fotos del sistema y deja elegir hasta 30 (`PhotoBenchmark`). Cada foto sigue el mismo camino que una de la cámara: recorte a 512 × 512, caras pixeladas y envío al modelo con la misma instrucción que en la app; después se pregunta «¿Qué es esto?» (o «What is this?») en una conversación nueva. La tarjeta muestra la foto tal como llegó al modelo, la respuesta, el dibujo si lo hubo y los tiempos (foto al modelo, primer token y total). El acierto no se puede comprobar solo: cada respuesta se marca a mano como correcta o incorrecta, y el porcentaje se calcula sobre las valoradas. «Copiar resultados» deja la tabla, con las respuestas, separada por tabuladores. Las fotos elegidas no se guardan: la copia que hace el selector se borra en cuanto se lee, y los resultados viven solo en memoria.
+
 ### Idiomas
 
 La app arranca en **inglés**, como exige la guía docente de la asignatura. El idioma elegido en la zona de padres cambia a la vez la interfaz, la voz y el reconocimiento, las frases del personaje y la instrucción de sistema del modelo.

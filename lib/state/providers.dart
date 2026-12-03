@@ -17,6 +17,7 @@ import '../domain/ports/language_model.dart';
 import '../domain/ports/memory_repository.dart';
 import '../domain/ports/network_status.dart';
 import '../domain/ports/photo_camera.dart';
+import '../domain/ports/photo_library.dart';
 import '../domain/ports/sound_effects.dart';
 import '../domain/ports/speech_recognizer.dart';
 import '../domain/ports/speech_synthesizer.dart';
@@ -24,6 +25,7 @@ import '../domain/ports/system_settings.dart';
 import '../domain/ports/voice_recorder.dart';
 import '../infrastructure/capture/device_photo_camera.dart';
 import '../infrastructure/capture/device_voice_recorder.dart';
+import '../infrastructure/capture/image_picker_photo_library.dart';
 import '../infrastructure/capture/permission_handler_system_settings.dart';
 import '../infrastructure/model/gemma_language_model.dart';
 import '../infrastructure/network/connectivity_network_status.dart';
@@ -70,6 +72,9 @@ final photoCameraProvider = Provider<PhotoCamera>((ref) {
   ref.onDispose(photoCamera.dispose);
   return photoCamera;
 });
+
+/// Galería del móvil (solo para la prueba con fotos del diagnóstico).
+final photoLibraryProvider = Provider<PhotoLibrary>((ref) => ImagePickerPhotoLibrary());
 
 /// Micrófono.
 final voiceRecorderProvider = Provider<VoiceRecorder>((ref) {

@@ -232,5 +232,18 @@
   "toolBenchmarkCountValue": "{count} de {total}",
   "toolBenchmarkMedianDiagram": "Tiempo hasta el dibujo (mediana)",
   "toolBenchmarkExpectedGot": "esperado: {expected} · obtenido: {got}",
-  "toolBenchmarkModelError": "error del modelo"
+  "toolBenchmarkModelError": "error del modelo",
+  "photoBenchmarkTitle": "Prueba con fotos",
+  "photoBenchmarkNote": "Elige hasta {count} fotos de la galería. Cada una pasa por el mismo camino que una foto de la cámara (con las caras pixeladas) y se pregunta «{question}» en una conversación nueva. Marca tú si cada respuesta es correcta. Las fotos no se guardan; después la conversación del niño se reabre con su foto.",
+  "photoBenchmarkPick": "Elegir fotos y lanzar",
+  "photoBenchmarkNothingPicked": "No se ha elegido ninguna foto.",
+  "photoBenchmarkJudged": "Valoradas",
+  "photoBenchmarkHiddenFaces": "Caras pixeladas",
+  "photoBenchmarkDiagrams": "Fotos con dibujo",
+  "photoBenchmarkPhotoNumber": "Foto {number}",
+  "photoBenchmarkFacesInPhoto": "caras pixeladas: {count}",
+  "photoBenchmarkTimes": "foto {photo} · primer token {firstToken} · total {total}",
+  "photoBenchmarkFailed": "No se pudo procesar la foto",
+  "photoBenchmarkMarkCorrect": "Respuesta correcta",
+  "photoBenchmarkMarkWrong": "Respuesta incorrecta"
 }
