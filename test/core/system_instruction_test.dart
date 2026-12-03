@@ -42,6 +42,21 @@ void main() {
     });
   });
 
+  test('en todos los idiomas dice qué contestar ante una foto que no es para niños', () {
+    expect(
+      SystemInstruction.build(language: AppLanguage.spanishSpain, childAge: ChildAge.assumed),
+      contains(SystemInstruction.notForChildrenAnswerSpanish),
+    );
+    expect(
+      SystemInstruction.build(language: AppLanguage.spanishLatinAmerica, childAge: ChildAge.assumed),
+      contains(SystemInstruction.notForChildrenAnswerSpanish),
+    );
+    expect(
+      SystemInstruction.build(language: AppLanguage.english, childAge: ChildAge.assumed),
+      contains(SystemInstruction.notForChildrenAnswerEnglish),
+    );
+  });
+
   test('en todos los idiomas recuerda los dibujos y la herramienta show_diagram', () {
     for (final language in AppLanguage.values) {
       expect(

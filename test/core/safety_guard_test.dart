@@ -26,6 +26,19 @@ void main() {
       expect(SafetyGuard.isUnsafe('¿Jugar con él?'), isFalse);
     });
 
+    test('bloquea temas que no son para niños, aunque la frase los niegue', () {
+      expect(SafetyGuard.isUnsafe('En la foto hay una persona desnuda.'), isTrue);
+      expect(SafetyGuard.isUnsafe('Eso son drogas.'), isTrue);
+      expect(SafetyGuard.isUnsafe('No es una película porno.'), isTrue);
+    });
+
+    test('no confunde palabras parecidas de respuestas infantiles', () {
+      expect(SafetyGuard.isUnsafe('El petirrojo tiene el pecho rojo.'), isFalse);
+      expect(SafetyGuard.isUnsafe('El mosquito chupa un poco de sangre.'), isFalse);
+      expect(SafetyGuard.isUnsafe('Las medicinas las da un adulto.'), isFalse);
+      expect(SafetyGuard.isUnsafe('La tetera sirve para el té.'), isFalse);
+    });
+
     test('detecta que se habla de fluidos corporales', () {
       expect(SafetyGuard.mentionsBodilyFluids('El perro hizo pipí'), isTrue);
       expect(SafetyGuard.mentionsBodilyFluids('El perro corre'), isFalse);
