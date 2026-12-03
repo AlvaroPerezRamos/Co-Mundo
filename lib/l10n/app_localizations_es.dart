@@ -704,4 +704,51 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get toolBenchmarkModelError => 'error del modelo';
+
+  @override
+  String get photoBenchmarkTitle => 'Prueba con fotos';
+
+  @override
+  String photoBenchmarkNote(int count, String question) {
+    return 'Elige hasta $count fotos de la galería. Cada una pasa por el mismo camino que una foto de la cámara (con las caras pixeladas) y se pregunta «$question» en una conversación nueva. Marca tú si cada respuesta es correcta. Las fotos no se guardan; después la conversación del niño se reabre con su foto.';
+  }
+
+  @override
+  String get photoBenchmarkPick => 'Elegir fotos y lanzar';
+
+  @override
+  String get photoBenchmarkNothingPicked => 'No se ha elegido ninguna foto.';
+
+  @override
+  String get photoBenchmarkJudged => 'Valoradas';
+
+  @override
+  String get photoBenchmarkHiddenFaces => 'Caras pixeladas';
+
+  @override
+  String get photoBenchmarkDiagrams => 'Fotos con dibujo';
+
+  @override
+  String photoBenchmarkPhotoNumber(int number) {
+    return 'Foto $number';
+  }
+
+  @override
+  String photoBenchmarkFacesInPhoto(int count) {
+    return 'caras pixeladas: $count';
+  }
+
+  @override
+  String photoBenchmarkTimes(String photo, String firstToken, String total) {
+    return 'foto $photo · primer token $firstToken · total $total';
+  }
+
+  @override
+  String get photoBenchmarkFailed => 'No se pudo procesar la foto';
+
+  @override
+  String get photoBenchmarkMarkCorrect => 'Respuesta correcta';
+
+  @override
+  String get photoBenchmarkMarkWrong => 'Respuesta incorrecta';
 }

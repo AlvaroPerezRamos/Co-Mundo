@@ -251,5 +251,22 @@
   "toolBenchmarkMedianDiagram": "Time to picture (median)",
   "toolBenchmarkExpectedGot": "expected: {expected} · got: {got}",
   "@toolBenchmarkExpectedGot": {"placeholders": {"expected": {"type": "String"}, "got": {"type": "String"}}},
-  "toolBenchmarkModelError": "model error"
+  "toolBenchmarkModelError": "model error",
+  "photoBenchmarkTitle": "Photo test",
+  "photoBenchmarkNote": "Pick up to {count} photos from the gallery. Each one follows the same path as a camera photo (with faces pixelated) and is asked \"{question}\" in a new conversation. Mark whether each answer is right. The photos are not saved; afterwards the child's conversation reopens with the photo.",
+  "@photoBenchmarkNote": {"placeholders": {"count": {"type": "int"}, "question": {"type": "String"}}},
+  "photoBenchmarkPick": "Pick photos and run",
+  "photoBenchmarkNothingPicked": "No photo was picked.",
+  "photoBenchmarkJudged": "Marked",
+  "photoBenchmarkHiddenFaces": "Faces pixelated",
+  "photoBenchmarkDiagrams": "Photos with a picture",
+  "photoBenchmarkPhotoNumber": "Photo {number}",
+  "@photoBenchmarkPhotoNumber": {"placeholders": {"number": {"type": "int"}}},
+  "photoBenchmarkFacesInPhoto": "faces pixelated: {count}",
+  "@photoBenchmarkFacesInPhoto": {"placeholders": {"count": {"type": "int"}}},
+  "photoBenchmarkTimes": "photo {photo} · first token {firstToken} · total {total}",
+  "@photoBenchmarkTimes": {"placeholders": {"photo": {"type": "String"}, "firstToken": {"type": "String"}, "total": {"type": "String"}}},
+  "photoBenchmarkFailed": "The photo could not be processed",
+  "photoBenchmarkMarkCorrect": "Right answer",
+  "photoBenchmarkMarkWrong": "Wrong answer"
 }
