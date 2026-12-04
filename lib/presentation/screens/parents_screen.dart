@@ -193,7 +193,10 @@ class _ParentsScreenState extends ConsumerState<ParentsScreen> {
           ListTile(
             leading: const Icon(Icons.translate_rounded),
             title: Text(l10n.parentsLanguage),
-            trailing: DropdownButton<AppLanguage>(
+            // En el subtítulo y no a la derecha: «Español (Latinoamérica)» es tan
+            // ancho que, a la derecha, partía el título en «Idio-ma».
+            subtitle: DropdownButton<AppLanguage>(
+              isExpanded: true,
               value: settings.language,
               items: [
                 for (final language in AppLanguage.values)
