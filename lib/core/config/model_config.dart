@@ -37,10 +37,10 @@ abstract final class ModelConfig {
 
   /// Lado en píxeles de la foto cuadrada que recibe el modelo.
   ///
-  /// Es el tamaño con el que trabaja el preprocesador de Gemma 4 E2B: el log
-  /// del motor muestra «Resize image from 512x512 to 768x768» cuando se le
-  /// enviaba a 512. Enviarla ya a 768 no añade trabajo al modelo (procesa 768
-  /// en ambos casos) y conserva el detalle de objetos pequeños, que con 512 se
-  /// perdía al ampliar.
-  static const int imageSidePixels = 768;
+  /// El preprocesador de Gemma 4 E2B la amplía a 768 × 768 («Resize image
+  /// from 512x512 to 768x768» en el log del motor). Se probó a enviarla ya a
+  /// 768 con la prueba de 30 fotos (instrucción v12): mismo acierto (27/30) y
+  /// el mismo tiempo de foto al modelo (34,3 s frente a 33,8 s de mediana). Se
+  /// queda en 512 porque ocupa menos memoria y no se pierde nada medible.
+  static const int imageSidePixels = 512;
 }

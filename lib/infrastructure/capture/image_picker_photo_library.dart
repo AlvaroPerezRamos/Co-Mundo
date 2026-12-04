@@ -15,7 +15,7 @@ class ImagePickerPhotoLibrary implements PhotoLibrary {
   final ImagePicker _imagePicker = ImagePicker();
 
   /// Lado máximo de la copia que entrega el plugin. La foto se recorta después
-  /// a 768 × 768, así que más resolución solo gasta memoria; además el plugin
+  /// a 512 × 512, así que más resolución solo gasta memoria; además el plugin
   /// la entrega siempre en JPEG, aunque el original sea HEIC.
   static const double _maxSidePixels = 1600;
 
