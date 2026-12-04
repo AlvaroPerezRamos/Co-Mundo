@@ -27,7 +27,7 @@ La interfaz es un personaje con dos controles: un **ojo** (cámara) y una **orej
 
 1. **Foto.** Al pulsar el ojo se abre la cámara, el personaje cuenta «tres, dos, uno» y hace la foto. Cada foto nueva empieza una conversación nueva, y la foto se envía al modelo **en ese mismo momento**, en segundo plano: procesar la imagen es lo más lento de todo el turno, así que se hace mientras el niño piensa qué preguntar.
 2. **Pregunta.** Mientras el niño mantiene pulsada la oreja, la app le escucha. Al soltarla, el personaje reacciona al instante («¡Mmm!») y la pregunta se envía al modelo. Si el modelo aún no ha terminado de procesar la foto, la pregunta espera a que termine en lugar de cortarlo.
-3. **Respuesta.** La respuesta llega en streaming. Cada fragmento pasa por un filtro de seguridad y se encola en la síntesis de voz, de modo que el personaje empieza a hablar antes de que termine la generación. El primer fragmento sale en cuanto hay unas pocas palabras.
+3. **Respuesta.** La respuesta llega en streaming. Cada fragmento pasa por el filtro de seguridad del idioma de la conversación (`SafetyGuard`, con reglas propias en español y en inglés: invitaciones a tocar o probar, garantías que el modelo no puede dar, temas no aptos y ofrecimientos de dibujos) y se encola en la síntesis de voz, de modo que el personaje empieza a hablar antes de que termine la generación. El primer fragmento sale en cuanto hay unas pocas palabras.
 4. **Seguimiento.** Las preguntas siguientes sobre la misma foto mantienen el contexto.
 
 ### Cómo se escucha al niño
