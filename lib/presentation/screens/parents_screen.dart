@@ -20,6 +20,8 @@ import '../../core/config/model_config.dart';
 import '../../core/language/app_language.dart';
 import '../../core/language/character_phrases.dart';
 import '../../core/theme/app_theme.dart';
+import '../../domain/models/voice_option.dart';
+import '../../domain/ports/speech_synthesizer.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/buddy_controller.dart';
 import '../../state/providers.dart';
@@ -193,10 +195,14 @@ class _ParentsScreenState extends ConsumerState<ParentsScreen> {
                   DropdownMenuItem(value: language, child: Text(language.displayName)),
               ],
               onChanged: (language) {
-                if (language != null) settingsController.update((current) => current.copyWith(language: language));
+                // Las voces son de un idioma concreto: al cambiarlo se vuelve a la automática.
+                if (language != null) {
+                  settingsController.update((current) => current.copyWith(language: language, voiceName: () => null));
+                }
               },
             ),
           ),
+          const _VoiceTile(),
           _SectionHeader(l10n.parentsSectionListening),
           SwitchListTile(
             secondary: const Icon(Icons.record_voice_over_rounded),
@@ -263,6 +269,100 @@ class _ParentsScreenState extends ConsumerState<ParentsScreen> {
             style: const TextStyle(color: Colors.black54),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Selector de la voz del personaje, con un botón para escucharla.
+///
+/// Solo lista las voces sin conexión del idioma activo, así que elegir una
+/// nunca hace que el texto salga del móvil.
+class _VoiceTile extends ConsumerWidget {
+  const _VoiceTile();
+
+  /// Aplica la voz de [settings] y dice el saludo del personaje con ella.
+  ///
+  /// Configura la voz aquí, sin esperar a que lo haga `BuddyController`, para
+  /// que el saludo suene ya con la voz nueva y no con la anterior.
+  static Future<void> _preview(SpeechSynthesizer speechSynthesizer, AppSettings settings) async {
+    await speechSynthesizer.configure(
+      localeTag: settings.language.localeTag,
+      speechRate: settings.speechRate,
+      voiceName: settings.voiceName,
+    );
+    await speechSynthesizer.say(CharacterPhrases.forLanguage(settings.language).greeting);
+  }
+
+  /// Cuántas voces tienen nombre propio en `parentsVoiceName`.
+  static const int _namedVoicesCount = 10;
+
+  /// «Brisa · es-ES · alta calidad».
+  ///
+  /// El nombre interno de la voz (`es-es-x-eea-local`) no le dice nada al
+  /// adulto, así que cada posición de la lista (de mejor a peor, empezando en
+  /// 0) recibe un nombre neutro. Son neutros a propósito: Android no informa
+  /// del género de las voces y un nombre de chico o de chica sería adivinar.
+  /// A partir de la undécima se numeran.
+  static String _voiceLabel(VoiceOption voice, int position, AppLocalizations l10n) => [
+    if (position < _namedVoicesCount)
+      l10n.parentsVoiceName('voice$position')
+    else
+      l10n.parentsVoiceNumbered(position + 1),
+    voice.localeTag,
+    if (voice.isHighQuality) l10n.parentsVoiceHighQuality,
+  ].join(' · ');
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final settings = ref.watch(settingsProvider);
+    final offlineVoices = ref.watch(offlineVoicesProvider(settings.language.localeTag));
+
+    Widget voiceDropdown(List<VoiceOption> voices) => DropdownButton<String?>(
+      isExpanded: true,
+      // Si la voz guardada se ha desinstalado, se muestra la automática, que es la que suena.
+      value: voices.any((voice) => voice.name == settings.voiceName) ? settings.voiceName : null,
+      items: [
+        DropdownMenuItem<String?>(child: Text(l10n.parentsVoiceAutomatic)),
+        for (final (index, voice) in voices.indexed)
+          DropdownMenuItem<String?>(
+            value: voice.name,
+            child: Text(_voiceLabel(voice, index, l10n), overflow: TextOverflow.ellipsis),
+          ),
+      ],
+      onChanged: (voiceName) async {
+        // Se leen antes de esperar: la pantalla puede cerrarse mientras tanto.
+        final settingsController = ref.read(settingsProvider.notifier);
+        final speechSynthesizer = ref.read(speechSynthesizerProvider);
+        final chosenSettings = ref.read(settingsProvider).copyWith(voiceName: () => voiceName);
+        await settingsController.update((current) => current.copyWith(voiceName: () => voiceName));
+        await _preview(speechSynthesizer, chosenSettings);
+      },
+    );
+
+    return ListTile(
+      leading: const Icon(Icons.record_voice_over_rounded),
+      title: Text(l10n.parentsVoiceTitle),
+      trailing: IconButton(
+        icon: const Icon(Icons.play_circle_rounded),
+        tooltip: l10n.parentsVoiceListen,
+        onPressed: () => _preview(ref.read(speechSynthesizerProvider), settings),
+      ),
+      subtitle: Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            switch (offlineVoices) {
+              AsyncData(value: final voices) when voices.isNotEmpty => voiceDropdown(voices),
+              AsyncData() || AsyncError() => Text(l10n.parentsVoiceNone),
+              _ => const LinearProgressIndicator(),
+            },
+            const SizedBox(height: 4),
+            Text(l10n.parentsVoiceInstallHint),
+          ],
+        ),
       ),
     );
   }

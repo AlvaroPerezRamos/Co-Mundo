@@ -21,6 +21,7 @@ import 'package:co_mundo/domain/models/engine_settings.dart';
 import 'package:co_mundo/domain/models/face_region.dart';
 import 'package:co_mundo/domain/models/permission_outcome.dart';
 import 'package:co_mundo/domain/models/recorded_audio.dart';
+import 'package:co_mundo/domain/models/voice_option.dart';
 import 'package:co_mundo/domain/ports/face_detector.dart';
 import 'package:co_mundo/domain/ports/language_model.dart';
 import 'package:co_mundo/domain/ports/memory_repository.dart';
@@ -148,6 +149,15 @@ class FakeSpeechSynthesizer implements SpeechSynthesizer {
   /// Veces que se ha parado la voz.
   int stopCount = 0;
 
+  /// Voces locales que devuelve [offlineVoices].
+  List<VoiceOption> installedVoices = const [];
+
+  /// Voz pedida en la última llamada a [initialize] o [configure].
+  String? lastVoiceName;
+
+  /// Veces que se ha llamado a [configure].
+  int configureCount = 0;
+
   final ValueNotifier<bool> _isSpeaking = ValueNotifier(false);
   final ValueNotifier<int> _spokenWordCount = ValueNotifier(0);
   VoidCallback? _onFirstSound;
@@ -162,10 +172,18 @@ class FakeSpeechSynthesizer implements SpeechSynthesizer {
   ValueListenable<int> get spokenWordCount => _spokenWordCount;
 
   @override
-  Future<void> initialize({required String localeTag, required double speechRate}) async {}
+  Future<List<VoiceOption>> offlineVoices(String localeTag) async => installedVoices;
 
   @override
-  Future<void> configure({required String localeTag, required double speechRate}) async {}
+  Future<void> initialize({required String localeTag, required double speechRate, String? voiceName}) async {
+    lastVoiceName = voiceName;
+  }
+
+  @override
+  Future<void> configure({required String localeTag, required double speechRate, String? voiceName}) async {
+    configureCount++;
+    lastVoiceName = voiceName;
+  }
 
   @override
   void notifyOnFirstSound(VoidCallback onFirstSound) => _onFirstSound = onFirstSound;

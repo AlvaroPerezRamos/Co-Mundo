@@ -23,6 +23,7 @@ import '../application/conversation/conversation_service.dart';
 import '../application/listening/hearing_strategy.dart';
 import '../application/listening/photo_command_listener.dart';
 import '../application/media/photo_privacy_filter.dart';
+import '../domain/models/voice_option.dart';
 import '../domain/ports/face_detector.dart';
 import '../domain/ports/language_model.dart';
 import '../domain/ports/memory_repository.dart';
@@ -69,6 +70,14 @@ final speechSynthesizerProvider = Provider<SpeechSynthesizer>((ref) {
   ref.onDispose(speechSynthesizer.dispose);
   return speechSynthesizer;
 });
+
+/// Voces sin conexión instaladas para un idioma, de mejor a peor.
+///
+/// Se libera al cerrar la zona de padres, así que al volver a abrirla aparecen
+/// las voces que el adulto haya instalado entretanto en los ajustes de Android.
+final offlineVoicesProvider = FutureProvider.autoDispose.family<List<VoiceOption>, String>(
+  (ref, localeTag) => ref.watch(speechSynthesizerProvider).offlineVoices(localeTag),
+);
 
 /// Reconocimiento de voz en el dispositivo.
 final speechRecognizerProvider = Provider<SpeechRecognizer>((ref) {

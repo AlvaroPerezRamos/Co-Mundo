@@ -89,7 +89,11 @@ class _TutorialScreenState extends ConsumerState<TutorialScreen> {
     _speech = ref.read(speechSynthesizerProvider);
     final settings = ref.read(settingsProvider);
     // En la primera ejecución el personaje aún no ha preparado la voz.
-    _voiceReady = _speech.initialize(localeTag: settings.language.localeTag, speechRate: settings.speechRate);
+    _voiceReady = _speech.initialize(
+      localeTag: settings.language.localeTag,
+      speechRate: settings.speechRate,
+      voiceName: settings.voiceName,
+    );
   }
 
   @override

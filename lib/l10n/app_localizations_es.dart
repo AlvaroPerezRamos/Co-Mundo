@@ -86,6 +86,48 @@ class AppLocalizationsEs extends AppLocalizations {
   String get parentsLanguage => 'Idioma';
 
   @override
+  String get parentsVoiceTitle => 'Voz del personaje';
+
+  @override
+  String get parentsVoiceAutomatic => 'Automática (la mejor instalada)';
+
+  @override
+  String parentsVoiceName(String position) {
+    String _temp0 = intl.Intl.selectLogic(position, {
+      'voice0': 'Nube',
+      'voice1': 'Sol',
+      'voice2': 'Brisa',
+      'voice3': 'Coral',
+      'voice4': 'Cometa',
+      'voice5': 'Arcoíris',
+      'voice6': 'Trébol',
+      'voice7': 'Ola',
+      'voice8': 'Pino',
+      'voice9': 'Lluvia',
+      'other': 'Voz',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String parentsVoiceNumbered(int number) {
+    return 'Voz $number';
+  }
+
+  @override
+  String get parentsVoiceHighQuality => 'alta calidad';
+
+  @override
+  String get parentsVoiceListen => 'Escuchar la voz';
+
+  @override
+  String get parentsVoiceNone => 'No hay voces sin conexión para este idioma: se usa la del sistema.';
+
+  @override
+  String get parentsVoiceInstallHint =>
+      'Solo se ofrecen voces que funcionan sin internet. Para tener más, descárgalas en los ajustes de Android, en «Salida de texto a voz».';
+
+  @override
   String get parentsSectionListening => 'Escucha';
 
   @override

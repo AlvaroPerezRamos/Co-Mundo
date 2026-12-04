@@ -103,7 +103,11 @@ class BuddyController extends Notifier<BuddyState> {
   /// Prepara la voz, los sonidos y el modelo, y saluda.
   Future<void> wakeUp() async {
     final settings = _settings;
-    await _speechSynthesizer.initialize(localeTag: settings.language.localeTag, speechRate: settings.speechRate);
+    await _speechSynthesizer.initialize(
+      localeTag: settings.language.localeTag,
+      speechRate: settings.speechRate,
+      voiceName: settings.voiceName,
+    );
     await _soundEffects.initialize();
     await _photoCamera.purgeTemporaryFiles();
     // La comprobación del reconocedor local abre y cierra una sesión del
@@ -484,9 +488,18 @@ class BuddyController extends Notifier<BuddyState> {
   // ─────────────────────────────── Ajustes ───────────────────────────────
 
   void _handleSettingsChanged(AppSettings? previous, AppSettings next) {
-    final voiceChanged = previous?.language != next.language || previous?.speechRate != next.speechRate;
+    final voiceChanged =
+        previous?.language != next.language ||
+        previous?.speechRate != next.speechRate ||
+        previous?.voiceName != next.voiceName;
     if (voiceChanged) {
-      unawaited(_speechSynthesizer.configure(localeTag: next.language.localeTag, speechRate: next.speechRate));
+      unawaited(
+        _speechSynthesizer.configure(
+          localeTag: next.language.localeTag,
+          speechRate: next.speechRate,
+          voiceName: next.voiceName,
+        ),
+      );
     }
     final instructionChanged =
         previous?.language != next.language || previous?.effectiveChildAge != next.effectiveChildAge;

@@ -25,6 +25,7 @@ final class AppSettings {
   /// Crea unas preferencias. Los valores por defecto son los de la primera ejecución.
   const AppSettings({
     this.speechRate = 0.45,
+    this.voiceName,
     this.language = AppLanguage.defaultLanguage,
     this.saveMemories = false,
     this.handsFree = true,
@@ -36,6 +37,13 @@ final class AppSettings {
 
   /// Velocidad de la voz (0,25 lenta – 0,7 rápida).
   final double speechRate;
+
+  /// Voz local que eligió el adulto, o `null` para que la app use la mejor
+  /// instalada.
+  ///
+  /// Es el identificador interno del motor de voz. Si deja de estar instalada,
+  /// la app vuelve sola a la mejor disponible.
+  final String? voiceName;
 
   /// Idioma de la conversación.
   final AppLanguage language;
@@ -66,8 +74,12 @@ final class AppSettings {
   int get effectiveChildAge => childAge ?? ChildAge.assumed;
 
   /// Copia con los campos indicados cambiados.
+  ///
+  /// [voiceName] se pasa como función para poder volver a `null` (voz
+  /// automática): `copyWith(voiceName: () => null)`.
   AppSettings copyWith({
     double? speechRate,
+    String? Function()? voiceName,
     AppLanguage? language,
     bool? saveMemories,
     bool? handsFree,
@@ -77,6 +89,7 @@ final class AppSettings {
     bool? tutorialCompleted,
   }) => AppSettings(
     speechRate: speechRate ?? this.speechRate,
+    voiceName: voiceName == null ? this.voiceName : voiceName(),
     language: language ?? this.language,
     saveMemories: saveMemories ?? this.saveMemories,
     handsFree: handsFree ?? this.handsFree,
@@ -90,6 +103,7 @@ final class AppSettings {
 /// Carga y guarda las preferencias en `SharedPreferences`.
 class SettingsController extends Notifier<AppSettings> {
   static const String _speechRateKey = 'co_mundo.speech_rate';
+  static const String _voiceNameKey = 'co_mundo.voice_name';
   static const String _languageKey = 'co_mundo.language';
   static const String _saveMemoriesKey = 'co_mundo.save_memories';
   static const String _handsFreeKey = 'co_mundo.hands_free';
@@ -110,6 +124,7 @@ class SettingsController extends Notifier<AppSettings> {
     final storedChildAge = preferences.getInt(_childAgeKey);
     return AppSettings(
       speechRate: preferences.getDouble(_speechRateKey) ?? defaults.speechRate,
+      voiceName: preferences.getString(_voiceNameKey),
       language: AppLanguage.fromLocaleTag(preferences.getString(_languageKey)),
       saveMemories: preferences.getBool(_saveMemoriesKey) ?? defaults.saveMemories,
       handsFree: preferences.getBool(_handsFreeKey) ?? defaults.handsFree,
@@ -129,6 +144,12 @@ class SettingsController extends Notifier<AppSettings> {
     state = change(state);
     final preferences = ref.read(sharedPreferencesProvider);
     await preferences.setDouble(_speechRateKey, state.speechRate);
+    final voiceName = state.voiceName;
+    if (voiceName == null) {
+      await preferences.remove(_voiceNameKey);
+    } else {
+      await preferences.setString(_voiceNameKey, voiceName);
+    }
     await preferences.setString(_languageKey, state.language.localeTag);
     await preferences.setBool(_saveMemoriesKey, state.saveMemories);
     await preferences.setBool(_handsFreeKey, state.handsFree);
