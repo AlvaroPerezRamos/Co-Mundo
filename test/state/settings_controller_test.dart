@@ -1,3 +1,14 @@
+// Universidad de La Laguna
+// Escuela Superior de Ingeniería y Tecnología
+// Grado en Ingeniería Informática
+// Asignatura: Sistemas Inteligentes
+// Proyecto: Co-Mundo (grupo 4)
+//
+// Autores: Alejandro Feo Martín, Keran Miranda González, Álvaro Pérez Ramos
+// Fecha: 2026-12-02
+// Versión: 1.0.0
+// Descripción: Tests de las preferencias del adulto y su persistencia entre sesiones.
+
 import 'package:co_mundo/domain/models/child_age.dart';
 import 'package:co_mundo/state/providers.dart';
 import 'package:co_mundo/state/settings_controller.dart';

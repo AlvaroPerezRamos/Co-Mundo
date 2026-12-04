@@ -81,7 +81,7 @@ El modelo tiene una herramienta, `show_diagram(topic)`, para enseñar un dibujo 
 
 - El modelo se instala y se carga como `ModelType.gemma4`. La librería envía las herramientas al motor nativo según el tipo del modelo **cargado**; con `general` nunca le llegaban.
 - Cuando Gemma 4 E2B usa la herramienta, devuelve solo la llamada, sin texto. `generateChatResponseWithTools` ejecuta la herramienta, le devuelve «el niño ya ve el dibujo» y vuelve a generar para que siga hablando (como mucho 2 vueltas).
-- La instrucción de sistema (v10) lista los temas con dibujo y le pide usarlos siempre que la pregunta trate de ellos. Solo con la declaración de la herramienta, E2B la usaba a veces y otras solo si el niño pedía un dibujo.
+- La instrucción de sistema lista los temas con dibujo y le pide usarlos cuando la pregunta trate de ellos, aunque no los nombre, y no ofrecerlos en otro caso (v12). Solo con la declaración de la herramienta, E2B la usaba a veces y otras solo si el niño pedía un dibujo. Como el modelo seguía ofreciendo dibujos con palabras, el filtro de seguridad bloquea esas frases.
 - Si el modelo escribe texto antes de llamar a la herramienta, la librería devuelve también el JSON de la llamada como texto. `ToolCallTextFilter` lo quita antes de que llegue a la burbuja y a la voz.
 - El diagrama aparece en una tarjeta arriba, en el sitio de la foto. Tocarlo lo abre en grande con las etiquetas de sus partes; la X de la esquina lo cierra.
 - Los dibujos están en `design/diagrams/*.svg` (lienzo de 400 × 300, estilo del personaje) y la app usa los PNG de 1200 × 900 generados a partir de ellos, en `assets/diagrams/`. Las etiquetas («raíz», «tallo»…) no están en la imagen: las pone `DiagramArtwork` en el punto donde termina cada línea guía, para que se traduzcan con los ARB. Si se mueve una parte en el SVG, hay que ajustar su punto en `DiagramArtwork`.
@@ -165,7 +165,7 @@ El código sigue una arquitectura en capas con inversión de dependencias. Las c
 - **Motor configurable** (`domain/models/engine_settings.dart`). La librería procesa la foto en la CPU salvo que se indique otra cosa, y en GPU usa precisión media (fp16). Con Gemma 4 en GPU Adreno, la precisión media puede corromper el texto (LiteRT-LM#3012); la precisión completa (fp32) lo evita a cambio de más memoria. Si la GPU no se puede usar, la librería pasa a la CPU sin avisar, por eso el diagnóstico muestra el motor real. **Por defecto, el texto se genera en la CPU y la foto se procesa en la CPU**: en el móvil de pruebas la CPU generaba unas 20 veces más rápido que la GPU (ver `EVALUACION.md`).
 - La instrucción de la preparación de la foto se presenta como un mensaje automático de la app y pide el «Vale» solo para ese mensaje. Si aun así la primera respuesta empieza por «Vale.», esa palabra se descarta.
 - Como red de seguridad ante texto corrupto, el troceador descarta cualquier frase con letras de un alfabeto distinto del latino, que es el de todos los idiomas de la app.
-- La instrucción de sistema (`core/language/system_instruction.dart`, versión 8) pide responder a lo que dice el niño, no describir la foto por sistema, no invitar a manipular objetos, hablar de peligros solo cuando los hay, no dar garantías que el modelo no puede tener y no usar apelativos cariñosos ni hablar como una persona.
+- La instrucción de sistema (`core/language/system_instruction.dart`, versión 12) pide responder a lo que dice el niño, no describir la foto por sistema, hablar de lo principal con su nombre concreto, no invitar a manipular objetos, hablar de peligros solo cuando los hay, no dar garantías que el modelo no puede tener, no usar apelativos cariñosos ni hablar como una persona, adaptar el vocabulario a la edad y no describir fotos que no son para niños. El comentario de cada versión explica qué fallo corrigió.
 
 ## 3. Estructura del proyecto
 
@@ -176,27 +176,28 @@ lib/
 ├── core/
 │   ├── config/                         # Parámetros del modelo y tiempos de la interacción
 │   ├── language/                       # Idiomas, frases del personaje e instrucción de sistema
-│   ├── safety/safety_guard.dart        # Filtro de seguridad sobre la salida del modelo
-│   ├── text/                           # Troceado de la respuesta y limpieza de texto
+│   ├── safety/safety_guard.dart        # Filtro de seguridad de la salida del modelo, con reglas por idioma
+│   ├── text/                           # Troceado de la respuesta, limpieza de texto y filtro de llamadas a herramientas
 │   └── theme/app_theme.dart            # Paleta y tema
 ├── domain/
-│   ├── models/                         # Pregunta, turno, grabación, permiso, motor, edad del niño
+│   ├── models/                         # Pregunta, turno, grabación, permiso, motor, edad, tema de diagrama, cara
 │   └── ports/                          # Contratos de modelo, voz, cámara, micrófono, etc.
 ├── application/
 │   ├── conversation/                   # ConversationService
 │   ├── listening/                      # Estrategias de escucha y orden «saca la foto»
 │   ├── media/                          # Recorte de la foto y pixelado de caras
 │   ├── security/parent_pin.dart        # Reglas y hash del PIN, reto para adultos
-│   └── diagnostics/turn_trace.dart     # Traza de cada turno
+│   └── diagnostics/                    # Traza de cada turno y pruebas de herramientas y con fotos
 ├── infrastructure/                     # Implementaciones con plugins
 ├── state/                              # Controladores Riverpod y raíz de composición
 └── presentation/
     ├── screens/                        # Configuración del adulto, tutorial, PIN, descarga, niño, padres…
-    └── widgets/                        # Personaje, ojo, oreja, burbujas, acceso de padres, PIN, edad
+    └── widgets/                        # Personaje, ojo, oreja, burbujas, diagramas, PIN, edad, tarjetas de prueba
 test/
 ├── fakes/fake_services.dart            # Dobles que implementan los contratos
-├── core/                               # Filtro de seguridad, troceado, frases e instrucción por edad
-├── application/                        # Conversación, escucha, pixelado y PIN
+├── core/                               # Filtro de seguridad, troceado, frases, instrucción, llamadas y licencia
+├── application/                        # Conversación, escucha, pixelado, PIN y pruebas del diagnóstico
+├── presentation/                       # Cada diagrama tiene su dibujo y su fuente SVG
 └── state/                              # Experiencia, ajustes y bloqueo por PIN
 ```
 
@@ -246,7 +247,12 @@ flutter test
 
 Los tests usan dobles que implementan los contratos de `domain/ports`, así que se ejecutan sin móvil:
 
-- **Filtro de seguridad:** invitaciones, frases prudentes, garantías y fluidos corporales.
+- **Filtro de seguridad:** los mismos casos en español y en inglés: invitaciones, frases prudentes, garantías, negaciones en otra cláusula, fluidos corporales, temas no aptos y ofrecimientos de dibujos.
+- **Instrucción de sistema:** nivel de vocabulario por edad, reglas comunes, dibujos y respuesta fija ante contenido no apto en cada idioma.
+- **Llamadas a herramientas:** el texto de la llamada no se cuela en la respuesta, con cualquier tamaño de fragmento.
+- **Pruebas del diagnóstico:** cálculo de aciertos, conversaciones nuevas, fallos y tablas de las pruebas de herramientas y con fotos.
+- **PIN de padres:** reglas del PIN, hash, bloqueo tras 5 fallos y reto para recuperarlo.
+- **Recursos:** cada diagrama tiene su dibujo y su SVG, y la licencia de Nunito está declarada como asset.
 - **Troceado:** primer fragmento temprano, frases completas, frases bloqueadas y frases con letras de otro alfabeto.
 - **Servicio de conversación:** envío y reenvío de la foto, foto procesada al hacerla (sin repetirla, sin que la oreja la corte y cancelada por una foto nueva), conversación nueva con resumen, alternativa prudente, recuperación tras un fallo y preguntas por audio.
 - **Estrategias de escucha:** paso al audio cuando el reconocedor local no devuelve texto, pulsación corta y vuelta al reconocedor en una sesión nueva.
@@ -281,6 +287,8 @@ Si el proyecto está en una ruta con caracteres no ASCII (por ejemplo, «ñ»), 
 - Toda la API pública lleva comentarios de documentación (`///`), y el analizador lo exige (`public_member_api_docs`).
 - Ningún archivo fuera de `infrastructure/` importa plugins del dispositivo. Las únicas excepciones son la raíz de composición (`state/providers.dart`) y `main.dart`, que necesitan `shared_preferences` para crear las implementaciones.
 - Los dobles de test implementan los contratos; no heredan de las clases reales.
+- Cada archivo `.dart` (salvo el código generado de `lib/l10n/`) empieza con la cabecera del proyecto como comentario normal (`//`): universidad, asignatura, proyecto, autores, fecha en que se creó el archivo, versión y descripción. Después viene su documentación de librería con `///`. Se usa `//` y no `/** */` porque Effective Dart reserva `///` para la documentación y desaconseja los comentarios de bloque (regla `slash_for_doc_comments`).
+- **Versión.** La app sigue el versionado semántico MAYOR.MENOR.PARCHE: MAYOR cambia con cambios incompatibles (por ejemplo, otro modelo o datos guardados que dejan de servir), MENOR con funciones nuevas y PARCHE con correcciones. La versión vive en `pubspec.yaml` (`version: 1.0.0+2`, donde lo que va tras `+` es el número de compilación de Android) y es la misma que la de «Versión» en las cabeceras: al cambiarla hay que actualizar las dos.
 
 ## 10. Licencia
 

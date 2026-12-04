@@ -1,3 +1,14 @@
+// Universidad de La Laguna
+// Escuela Superior de Ingeniería y Tecnología
+// Grado en Ingeniería Informática
+// Asignatura: Sistemas Inteligentes
+// Proyecto: Co-Mundo (grupo 4)
+//
+// Autores: Alejandro Feo Martín, Keran Miranda González, Álvaro Pérez Ramos
+// Fecha: 2026-12-01
+// Versión: 1.0.0
+// Descripción: Tests del pixelado de caras antes de usar la foto.
+
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 

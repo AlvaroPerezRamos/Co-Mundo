@@ -1,3 +1,14 @@
+// Universidad de La Laguna
+// Escuela Superior de Ingeniería y Tecnología
+// Grado en Ingeniería Informática
+// Asignatura: Sistemas Inteligentes
+// Proyecto: Co-Mundo (grupo 4)
+//
+// Autores: Alejandro Feo Martín, Keran Miranda González, Álvaro Pérez Ramos
+// Fecha: 2026-11-17
+// Versión: 1.0.0
+// Descripción: Raíz de composición: aquí se decide qué implementación tiene cada contrato.
+
 /// Raíz de composición: aquí se decide qué implementación tiene cada contrato.
 ///
 /// Es el único archivo de la app que conoce a la vez los contratos de

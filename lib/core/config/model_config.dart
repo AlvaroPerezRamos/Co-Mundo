@@ -1,3 +1,14 @@
+// Universidad de La Laguna
+// Escuela Superior de Ingeniería y Tecnología
+// Grado en Ingeniería Informática
+// Asignatura: Sistemas Inteligentes
+// Proyecto: Co-Mundo (grupo 4)
+//
+// Autores: Alejandro Feo Martín, Keran Miranda González, Álvaro Pérez Ramos
+// Fecha: 2026-11-17
+// Versión: 1.0.0
+// Descripción: Parámetros del modelo de lenguaje y visión que usa la app.
+
 /// Parámetros del modelo de lenguaje y visión que usa la app.
 ///
 /// Se centralizan aquí para que cambiar de modelo o ajustar el muestreo

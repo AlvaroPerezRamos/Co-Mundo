@@ -1,3 +1,14 @@
+// Universidad de La Laguna
+// Escuela Superior de Ingeniería y Tecnología
+// Grado en Ingeniería Informática
+// Asignatura: Sistemas Inteligentes
+// Proyecto: Co-Mundo (grupo 4)
+//
+// Autores: Alejandro Feo Martín, Keran Miranda González, Álvaro Pérez Ramos
+// Fecha: 2026-11-17
+// Versión: 1.0.0
+// Descripción: Tiempos de la interacción con el niño.
+
 /// Tiempos de la interacción con el niño.
 ///
 /// Todos los plazos de la experiencia viven aquí para poder ajustarlos tras las

@@ -1,3 +1,14 @@
+// Universidad de La Laguna
+// Escuela Superior de Ingeniería y Tecnología
+// Grado en Ingeniería Informática
+// Asignatura: Sistemas Inteligentes
+// Proyecto: Co-Mundo (grupo 4)
+//
+// Autores: Alejandro Feo Martín, Keran Miranda González, Álvaro Pérez Ramos
+// Fecha: 2026-12-02
+// Versión: 1.0.0
+// Descripción: Tests del PIN de la zona de padres: creación, comprobación y bloqueo.
+
 import 'package:co_mundo/application/security/parent_pin.dart';
 import 'package:co_mundo/state/parent_lock_controller.dart';
 import 'package:co_mundo/state/providers.dart';

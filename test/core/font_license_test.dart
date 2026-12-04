@@ -1,3 +1,14 @@
+// Universidad de La Laguna
+// Escuela Superior de Ingeniería y Tecnología
+// Grado en Ingeniería Informática
+// Asignatura: Sistemas Inteligentes
+// Proyecto: Co-Mundo (grupo 4)
+//
+// Autores: Alejandro Feo Martín, Keran Miranda González, Álvaro Pérez Ramos
+// Fecha: 2026-12-03
+// Versión: 1.0.0
+// Descripción: Tests de la licencia OFL de la fuente Nunito incluida en el APK.
+
 import 'dart:io';
 
 import 'package:co_mundo/main.dart';
