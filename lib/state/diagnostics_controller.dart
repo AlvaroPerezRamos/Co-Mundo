@@ -12,6 +12,7 @@
 /// Registro de turnos para la pantalla de diagnóstico.
 library;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../application/diagnostics/turn_trace.dart';
@@ -32,6 +33,9 @@ typedef LatencySummary = ({
 class DiagnosticsController extends Notifier<List<TurnTrace>> {
   static const int _maximumTraces = 30;
 
+  /// Turnos terminados que ya se han escrito en el log, para no repetirlos.
+  final Set<TurnTrace> _loggedTraces = Set.identity();
+
   @override
   List<TurnTrace> build() => const [];
 
@@ -43,11 +47,30 @@ class DiagnosticsController extends Notifier<List<TurnTrace>> {
     return trace;
   }
 
-  /// Notifica que alguna traza ya registrada ha cambiado.
-  void refresh() => state = [...state];
+  /// Notifica que alguna traza ya registrada ha cambiado y escribe en el log
+  /// los turnos que acaban de terminar.
+  void refresh() {
+    _logFinishedTraces();
+    state = [...state];
+  }
+
+  /// Escribe una línea por turno terminado (ver [TurnTrace.toLogLine]).
+  ///
+  /// Solo fuera de *release*: el log incluye lo que dijo el niño y no debe
+  /// llegar al registro del sistema en la app instalada.
+  void _logFinishedTraces() {
+    if (kReleaseMode) return;
+    for (final trace in state.reversed) {
+      if (trace.outcome == TurnOutcome.inProgress || !_loggedTraces.add(trace)) continue;
+      debugPrint(trace.toLogLine());
+    }
+  }
 
   /// Borra todas las trazas.
-  void clear() => state = const [];
+  void clear() {
+    _loggedTraces.clear();
+    state = const [];
+  }
 
   /// Medianas de los tiempos de los turnos de pregunta completados y del
   /// procesado de las fotos.
