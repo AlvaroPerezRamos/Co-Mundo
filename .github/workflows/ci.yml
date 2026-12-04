@@ -1,0 +1,108 @@
+# Integración continua de Co-Mundo.
+#
+# En cada push a main y en cada PR hacia main comprueba que:
+#   1. las traducciones generadas (lib/l10n/app_localizations*.dart) están al día,
+#   2. el código tiene el formato de `dart format` (120 columnas),
+#   3. `flutter analyze` no da avisos,
+#   4. pasan todos los tests,
+# y publica un resumen de la cobertura en la pestaña del workflow y, en las PR,
+# como comentario (se actualiza en cada push, no se acumulan comentarios).
+#
+# No usa servicios externos: el repositorio es privado y el informe lo genera
+# tool/coverage_report.dart a partir de coverage/lcov.info.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Un push nuevo a la misma rama cancela la ejecución anterior (ahorra minutos).
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  check:
+    name: Formato, análisis y tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+        with:
+          # Historial completo para saber qué archivos cambia la PR.
+          fetch-depth: 0
+
+      - name: Instalar Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Versión de Flutter
+        run: flutter --version
+
+      - name: Dependencias
+        run: flutter pub get
+
+      - name: Traducciones generadas al día
+        run: |
+          flutter gen-l10n
+          if ! git diff --quiet -- lib/l10n; then
+            echo "::error::Las traducciones generadas no están al día: ejecuta «flutter gen-l10n» y súbelas."
+            git diff --stat -- lib/l10n
+            exit 1
+          fi
+
+      - name: Formato
+        run: dart format --output=none --set-exit-if-changed lib test tool
+
+      - name: Análisis
+        run: flutter analyze
+
+      - name: Tests con cobertura
+        run: flutter test --coverage
+
+      - name: Informe de cobertura
+        # También si fallan los tests, para ver qué se llegó a cubrir.
+        if: ${{ !cancelled() && hashFiles('coverage/lcov.info') != '' }}
+        run: |
+          changed_files=""
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            changed_files=$(git diff --name-only --diff-filter=AM "origin/${{ github.base_ref }}...HEAD" -- 'lib/*.dart')
+          fi
+          dart run tool/coverage_report.dart $changed_files > coverage/report.md
+          cat coverage/report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Comentar la cobertura en la PR
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && hashFiles('coverage/report.md') != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          PULL_REQUEST: ${{ github.event.pull_request.number }}
+        run: |
+          # Busca el comentario anterior por la marca invisible del informe y lo
+          # actualiza; si no existe, lo crea.
+          comment_id=$(gh api --paginate "repos/$REPOSITORY/issues/$PULL_REQUEST/comments" \
+            --jq '.[] | select(.body | startswith("<!-- co-mundo-coverage -->")) | .id' | tail -n 1)
+          if [ -n "$comment_id" ]; then
+            gh api --method PATCH "repos/$REPOSITORY/issues/comments/$comment_id" -F body=@coverage/report.md > /dev/null
+          else
+            gh api --method POST "repos/$REPOSITORY/issues/$PULL_REQUEST/comments" -F body=@coverage/report.md > /dev/null
+          fi
+
+      - name: Guardar la cobertura
+        if: ${{ !cancelled() && hashFiles('coverage/lcov.info') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobertura
+          path: coverage/
+          retention-days: 14

@@ -200,6 +200,8 @@ test/
 ├── infrastructure/                     # Filtrado y elección de las voces sin conexión
 ├── presentation/                       # Cada diagrama tiene su dibujo y su fuente SVG
 └── state/                              # Experiencia, ajustes y bloqueo por PIN
+tool/coverage_report.dart               # Informe de cobertura en Markdown para el CI
+.github/workflows/ci.yml                # Integración continua
 ```
 
 ## 4. Requisitos
@@ -264,6 +266,23 @@ Los tests usan dobles que implementan los contratos de `domain/ports`, así que 
 Antes de subir cambios, `dart analyze` debe terminar sin avisos; el formato es el de `dart format` con 120 columnas (fijado en `analysis_options.yaml`).
 
 Si el proyecto está en una ruta con caracteres no ASCII (por ejemplo, «ñ»), `flutter analyze` falla; usa `dart analyze`.
+
+Mientras se trabaja en algo concreto se puede ejecutar un solo archivo (`flutter test test/core/safety_guard_test.dart`) o los tests cuyo nombre contenga un texto (`flutter test --name "voz"`). Antes de cada commit se ejecutan todos: un cambio en un contrato o en un doble puede romper tests de otras partes.
+
+### Integración continua
+
+En cada push a `main` y en cada PR hacia `main`, GitHub Actions (`.github/workflows/ci.yml`) comprueba, en este orden, que las traducciones generadas están al día (`flutter gen-l10n`), el formato (`dart format`), el análisis (`flutter analyze`) y todos los tests con cobertura (`flutter test --coverage`). Un push nuevo a la misma rama cancela la ejecución anterior.
+
+La cobertura la resume `tool/coverage_report.dart` sin servicios externos: total, cobertura por capa, archivos cambiados en la PR y tabla completa. El informe aparece en el resumen del workflow y como un único comentario en la PR, que se actualiza en cada push; `lcov.info` queda 14 días como artefacto.
+
+Para verlo en local:
+
+```bash
+flutter test --coverage
+dart run tool/coverage_report.dart [archivos de lib cambiados…]
+```
+
+La cobertura es alta en la lógica (`core`, `application`, `state`), que se prueba con dobles, y baja en `infrastructure` y `presentation`: los adaptadores dependen de plugins del móvil y las pantallas se validan en el dispositivo (pruebas funcionales, ver `EVALUACION.md`). `flutter test --coverage` solo mide los archivos que algún test carga; el informe lista aparte los demás para que no inflen el total.
 
 ## 7. Configuración de Android
 
