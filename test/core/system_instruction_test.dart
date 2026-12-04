@@ -57,6 +57,17 @@ void main() {
     );
   });
 
+  test('no ofrece dibujos fuera de sus temas y pide hablar de lo principal con su nombre concreto', () {
+    final spanish = SystemInstruction.build(language: AppLanguage.spanishSpain, childAge: ChildAge.assumed);
+    expect(spanish, contains('no ofrezcas dibujos'));
+    expect(spanish, contains('habla de la principal'));
+    expect(spanish, contains('tiburón y no pez'));
+    final english = SystemInstruction.build(language: AppLanguage.english, childAge: ChildAge.assumed);
+    expect(english, contains('do not offer pictures'));
+    expect(english, contains('talk about the main one'));
+    expect(english, contains('shark, not fish'));
+  });
+
   test('en todos los idiomas recuerda los dibujos y la herramienta show_diagram', () {
     for (final language in AppLanguage.values) {
       expect(
