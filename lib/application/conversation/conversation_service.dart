@@ -11,6 +11,7 @@ import '../../core/config/model_config.dart';
 import '../../core/language/app_language.dart';
 import '../../core/language/character_phrases.dart';
 import '../../core/language/system_instruction.dart';
+import '../../core/safety/safety_guard.dart';
 import '../../core/text/answer_chunker.dart';
 import '../../core/text/speech_text_cleaner.dart';
 import '../../domain/models/child_question.dart';
@@ -298,7 +299,10 @@ class ConversationService {
       );
       if (preparedTurn.imageSent) _photoPendingForModel = false;
 
-      final chunker = AnswerChunker(conversationContext: _conversationContext(question));
+      final chunker = AnswerChunker(
+        safetyGuard: SafetyGuard.forLanguage(language),
+        conversationContext: _conversationContext(question),
+      );
       final rawAnswer = StringBuffer();
       // Tras preparar la foto, el modelo a veces empieza repitiendo el «Vale» de
       // la preparación: si el primer fragmento es solo eso, no se dice ni se muestra.

@@ -5,7 +5,7 @@ import '../safety/safety_guard.dart';
 import 'speech_text_cleaner.dart';
 
 /// Convierte los tokens del modelo en fragmentos listos para la síntesis de
-/// voz, pasando antes cada frase por el [SafetyGuard].
+/// voz, pasando antes cada frase por el [SafetyGuard] del idioma de la conversación.
 ///
 /// - El primer fragmento sale en cuanto hay unas pocas palabras, sin esperar a
 ///   la frase completa: es lo que más reduce el tiempo hasta oír al personaje.
@@ -15,10 +15,19 @@ import 'speech_text_cleaner.dart';
 class AnswerChunker {
   /// Crea un troceador.
   ///
-  /// [conversationContext] es el texto previo de la conversación; sirve para
-  /// saber si ya se está hablando de fluidos corporales.
-  AnswerChunker({String conversationContext = '', this.firstChunkMaxWords = 4, this.chunkMaxWords = 12})
-    : _bodilyFluidTopic = SafetyGuard.mentionsBodilyFluids(conversationContext);
+  /// [safetyGuard] son las reglas del idioma de la respuesta. Es obligatorio:
+  /// un valor por defecto dejaría sin filtro, sin que se note, cualquier
+  /// idioma distinto de ese. [conversationContext] es el texto previo de la
+  /// conversación; sirve para saber si ya se está hablando de fluidos corporales.
+  AnswerChunker({
+    required SafetyGuard safetyGuard,
+    String conversationContext = '',
+    this.firstChunkMaxWords = 4,
+    this.chunkMaxWords = 12,
+  }) : _safetyGuard = safetyGuard,
+       _bodilyFluidTopic = safetyGuard.mentionsBodilyFluids(conversationContext);
+
+  final SafetyGuard _safetyGuard;
 
   /// Palabras máximas del primer fragmento antes de forzar un corte.
   final int firstChunkMaxWords;
@@ -148,10 +157,10 @@ class AnswerChunker {
 
   void _emit(String piece, List<String> readyChunks, {required bool endsSentence}) {
     final sentenceSoFar = _currentSentencePrefix + piece;
-    if (SafetyGuard.mentionsBodilyFluids(sentenceSoFar)) _bodilyFluidTopic = true;
+    if (_safetyGuard.mentionsBodilyFluids(sentenceSoFar)) _bodilyFluidTopic = true;
     final isCorrupted = SpeechTextCleaner.containsForeignScript(sentenceSoFar);
     if (!_currentSentenceBlocked &&
-        (isCorrupted || SafetyGuard.isUnsafe(sentenceSoFar, bodilyFluidTopic: _bodilyFluidTopic))) {
+        (isCorrupted || _safetyGuard.isUnsafe(sentenceSoFar, bodilyFluidTopic: _bodilyFluidTopic))) {
       _currentSentenceBlocked = true;
       blockedSentences.add(sentenceSoFar.trim());
     }
