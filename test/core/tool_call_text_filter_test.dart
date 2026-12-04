@@ -1,3 +1,14 @@
+// Universidad de La Laguna
+// Escuela Superior de Ingeniería y Tecnología
+// Grado en Ingeniería Informática
+// Asignatura: Sistemas Inteligentes
+// Proyecto: Co-Mundo (grupo 4)
+//
+// Autores: Alejandro Feo Martín, Keran Miranda González, Álvaro Pérez Ramos
+// Fecha: 2026-12-02
+// Versión: 1.0.0
+// Descripción: Tests del filtro que quita del texto las llamadas a herramientas.
+
 import 'package:co_mundo/core/text/tool_call_text_filter.dart';
 import 'package:flutter_test/flutter_test.dart';
 

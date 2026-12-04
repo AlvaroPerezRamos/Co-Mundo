@@ -1,3 +1,14 @@
+// Universidad de La Laguna
+// Escuela Superior de Ingeniería y Tecnología
+// Grado en Ingeniería Informática
+// Asignatura: Sistemas Inteligentes
+// Proyecto: Co-Mundo (grupo 4)
+//
+// Autores: Alejandro Feo Martín, Keran Miranda González, Álvaro Pérez Ramos
+// Fecha: 2026-11-17
+// Versión: 1.0.0
+// Descripción: Diagnóstico para el adulto: qué se oyó, qué recibió el modelo, qué se dijo y cuánto tardó.
+
 /// Diagnóstico para el adulto: qué se oyó, qué recibió el modelo, qué se dijo y cuánto tardó.
 library;
 

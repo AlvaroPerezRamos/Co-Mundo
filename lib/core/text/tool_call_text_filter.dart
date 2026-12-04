@@ -1,3 +1,14 @@
+// Universidad de La Laguna
+// Escuela Superior de Ingeniería y Tecnología
+// Grado en Ingeniería Informática
+// Asignatura: Sistemas Inteligentes
+// Proyecto: Co-Mundo (grupo 4)
+//
+// Autores: Alejandro Feo Martín, Keran Miranda González, Álvaro Pérez Ramos
+// Fecha: 2026-12-02
+// Versión: 1.0.0
+// Descripción: Filtro que quita del texto del modelo las llamadas a herramientas en JSON.
+
 /// Filtro que quita del texto del modelo las llamadas a herramientas en JSON.
 library;
 

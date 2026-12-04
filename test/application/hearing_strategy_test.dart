@@ -1,3 +1,14 @@
+// Universidad de La Laguna
+// Escuela Superior de Ingeniería y Tecnología
+// Grado en Ingeniería Informática
+// Asignatura: Sistemas Inteligentes
+// Proyecto: Co-Mundo (grupo 4)
+//
+// Autores: Alejandro Feo Martín, Keran Miranda González, Álvaro Pérez Ramos
+// Fecha: 2026-12-01
+// Versión: 1.0.0
+// Descripción: Tests de la estrategia de escucha: cuándo usar el reconocedor local y cuándo enviar el audio al modelo.
+
 import 'package:co_mundo/application/listening/hearing_strategy.dart';
 import 'package:flutter_test/flutter_test.dart';
 

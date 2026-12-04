@@ -1,3 +1,14 @@
+// Universidad de La Laguna
+// Escuela Superior de Ingeniería y Tecnología
+// Grado en Ingeniería Informática
+// Asignatura: Sistemas Inteligentes
+// Proyecto: Co-Mundo (grupo 4)
+//
+// Autores: Alejandro Feo Martín, Keran Miranda González, Álvaro Pérez Ramos
+// Fecha: 2026-11-17
+// Versión: 1.0.0
+// Descripción: Tests del filtro de seguridad de la salida del modelo en español y en inglés.
+
 import 'package:co_mundo/core/language/app_language.dart';
 import 'package:co_mundo/core/safety/safety_guard.dart';
 import 'package:flutter_test/flutter_test.dart';

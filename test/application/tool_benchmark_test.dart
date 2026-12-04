@@ -1,3 +1,14 @@
+// Universidad de La Laguna
+// Escuela Superior de Ingeniería y Tecnología
+// Grado en Ingeniería Informática
+// Asignatura: Sistemas Inteligentes
+// Proyecto: Co-Mundo (grupo 4)
+//
+// Autores: Alejandro Feo Martín, Keran Miranda González, Álvaro Pérez Ramos
+// Fecha: 2026-12-02
+// Versión: 1.0.0
+// Descripción: Tests de la prueba automática del tool calling del diagnóstico.
+
 import 'package:co_mundo/application/diagnostics/tool_benchmark.dart';
 import 'package:co_mundo/core/language/app_language.dart';
 import 'package:co_mundo/domain/models/child_age.dart';

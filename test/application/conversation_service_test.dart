@@ -1,3 +1,14 @@
+// Universidad de La Laguna
+// Escuela Superior de Ingeniería y Tecnología
+// Grado en Ingeniería Informática
+// Asignatura: Sistemas Inteligentes
+// Proyecto: Co-Mundo (grupo 4)
+//
+// Autores: Alejandro Feo Martín, Keran Miranda González, Álvaro Pérez Ramos
+// Fecha: 2026-11-17
+// Versión: 1.0.0
+// Descripción: Tests del servicio de conversación: envío de la foto, preguntas, interrupciones y fallos del modelo.
+
 import 'dart:typed_data';
 
 import 'package:co_mundo/application/conversation/conversation_service.dart';
