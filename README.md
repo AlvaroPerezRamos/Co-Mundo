@@ -73,7 +73,7 @@ Se abre manteniendo pulsado 3 s el icono del sol e introduciendo el PIN:
 
 La edad adapta la instrucción de sistema en tres niveles de vocabulario: 3–5 años (frases muy cortas y palabras cotidianas), 6–8 (frases cortas y palabras nuevas explicadas) y 9–12 (respuestas algo más largas y términos precisos explicados). Cambiarla abre una conversación nueva sobre la misma foto.
 
-Además, la zona de padres permite repetir el tutorial, cambiar la edad y el PIN, la velocidad de la voz, el idioma (inglés, por defecto; español de España y español de Latinoamérica), la escucha sin manos, el modo de escucha y el guardado de recuerdos, borrar el historial o el modelo, y abrir la pantalla de diagnóstico.
+Además, la zona de padres permite repetir el tutorial, cambiar la edad y el PIN, la velocidad de la voz, la voz del personaje (solo voces sin conexión del idioma activo, con botón para escucharla), el idioma (inglés, por defecto; español de España y español de Latinoamérica), la escucha sin manos, el modo de escucha y el guardado de recuerdos, borrar el historial o el modelo, y abrir la pantalla de diagnóstico.
 
 ### Diagramas (tool calling)
 
@@ -180,7 +180,7 @@ lib/
 │   ├── text/                           # Troceado de la respuesta, limpieza de texto y filtro de llamadas a herramientas
 │   └── theme/app_theme.dart            # Paleta y tema
 ├── domain/
-│   ├── models/                         # Pregunta, turno, grabación, permiso, motor, edad, tema de diagrama, cara
+│   ├── models/                         # Pregunta, turno, grabación, permiso, motor, edad, tema de diagrama, cara, voz
 │   └── ports/                          # Contratos de modelo, voz, cámara, micrófono, etc.
 ├── application/
 │   ├── conversation/                   # ConversationService
@@ -197,6 +197,7 @@ test/
 ├── fakes/fake_services.dart            # Dobles que implementan los contratos
 ├── core/                               # Filtro de seguridad, troceado, frases, instrucción, llamadas y licencia
 ├── application/                        # Conversación, escucha, pixelado, PIN y pruebas del diagnóstico
+├── infrastructure/                     # Filtrado y elección de las voces sin conexión
 ├── presentation/                       # Cada diagrama tiene su dibujo y su fuente SVG
 └── state/                              # Experiencia, ajustes y bloqueo por PIN
 ```
@@ -256,7 +257,9 @@ Los tests usan dobles que implementan los contratos de `domain/ports`, así que 
 - **Troceado:** primer fragmento temprano, frases completas, frases bloqueadas y frases con letras de otro alfabeto.
 - **Servicio de conversación:** envío y reenvío de la foto, foto procesada al hacerla (sin repetirla, sin que la oreja la corte y cancelada por una foto nueva), conversación nueva con resumen, alternativa prudente, recuperación tras un fallo y preguntas por audio.
 - **Estrategias de escucha:** paso al audio cuando el reconocedor local no devuelve texto, pulsación corta y vuelta al reconocedor en una sesión nueva.
-- **Controlador:** respuesta por fragmentos, interrupciones, escucha por texto y por audio, pulsación corta, cancelación y borrado del historial.
+- **Controlador:** respuesta por fragmentos, interrupciones, escucha por texto y por audio, pulsación corta, cancelación, borrado del historial y cambio de voz al momento.
+- **Voces:** solo se ofrecen voces locales del idioma (ni de red ni sin descargar), primero las de la región exacta y de mejor calidad, en un orden estable; si la voz elegida se desinstala se usa la mejor.
+- **Ajustes:** edad, tutorial y voz elegida se guardan entre sesiones, y se puede volver a la voz automática.
 
 Antes de subir cambios, `dart analyze` debe terminar sin avisos; el formato es el de `dart format` con 120 columnas (fijado en `analysis_options.yaml`).
 
@@ -273,6 +276,7 @@ Si el proyecto está en una ruta con caracteres no ASCII (por ejemplo, «ñ»), 
 ## 8. Privacidad
 
 - Inferencia, síntesis y reconocimiento de voz se hacen en el dispositivo. Ninguna foto, audio ni conversación sale del móvil.
+- La voz del personaje es siempre una voz instalada: la zona de padres solo ofrece voces que no necesitan red, y la elección automática descarta también las de red, así que el texto que dice el personaje no sale del móvil.
 - **Conexiones medidas con PCAPdroid** (solo Co-Mundo, uso normal con foto y pregunta): además de la descarga inicial del modelo, la app abre una única conexión, a `firebaselogging.googleapis.com` (≈1,8 KB enviados). La hace la librería de detección de caras (ML Kit), que envía estadísticas de uso anónimas: dispositivo, versión de la app, latencias y tamaño de la entrada, nunca la imagen ([qué datos recoge ML Kit](https://developers.google.com/ml-kit/android-data-disclosure)). Google no ofrece una opción para desactivarlo. En modo avión todo funciona igual y no aparece ninguna conexión.
 - El reconocimiento de voz se usa solo si es local. `speech_to_text`, sin reconocedor local, recurriría al del sistema, que puede enviar la voz a un servidor; por eso ninguna escucha (ni la de la oreja ni la de «saca la foto») empieza si el idioma no tiene reconocedor local. En ese caso, el audio va directamente al modelo, también en el dispositivo.
 - **Caras pixeladas:** nada más hacer la foto, un detector de caras (ML Kit, con modelos de MediaPipe; la detección es local, aunque la librería envía estadísticas de uso, ver arriba) localiza las caras y las pixela. La foto original se descarta: solo la versión pixelada llega al modelo, a la pantalla y a los recuerdos. Es una protección más, no una garantía, porque el detector puede no ver caras de perfil, muy pequeñas o tapadas. El diagnóstico indica cuántas caras se ocultaron en cada foto.

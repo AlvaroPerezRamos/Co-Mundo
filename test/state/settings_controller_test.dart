@@ -52,6 +52,29 @@ void main() {
     expect(settings.tutorialCompleted, isTrue);
   });
 
+  test('la voz elegida se guarda entre sesiones y se puede volver a la automática', () async {
+    final firstSession = createContainer();
+    await firstSession
+        .read(settingsProvider.notifier)
+        .update((current) => current.copyWith(voiceName: () => 'es-es-x-eed-local'));
+    firstSession.dispose();
+
+    final secondSession = createContainer();
+    expect(secondSession.read(settingsProvider).voiceName, 'es-es-x-eed-local');
+    await secondSession.read(settingsProvider.notifier).update((current) => current.copyWith(voiceName: () => null));
+    secondSession.dispose();
+
+    final thirdSession = createContainer();
+    addTearDown(thirdSession.dispose);
+    expect(thirdSession.read(settingsProvider).voiceName, isNull);
+    expect(preferences.containsKey('co_mundo.voice_name'), isFalse);
+  });
+
+  test('copyWith sin voiceName conserva la voz elegida', () {
+    const settings = AppSettings(voiceName: 'es-es-x-eed-local');
+    expect(settings.copyWith(speechRate: 0.6).voiceName, 'es-es-x-eed-local');
+  });
+
   test('una edad guardada fuera de rango se ajusta al cargarla', () async {
     SharedPreferences.setMockInitialValues({'co_mundo.child_age': 40});
     preferences = await SharedPreferences.getInstance();

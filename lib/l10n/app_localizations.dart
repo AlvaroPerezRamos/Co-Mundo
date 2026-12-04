@@ -230,6 +230,54 @@ abstract class AppLocalizations {
   /// **'Language'**
   String get parentsLanguage;
 
+  /// No description provided for @parentsVoiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Character voice'**
+  String get parentsVoiceTitle;
+
+  /// No description provided for @parentsVoiceAutomatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic (best installed)'**
+  String get parentsVoiceAutomatic;
+
+  /// Nombre neutro de la voz según su posición en la lista (voice0 = la mejor).
+  ///
+  /// In en, this message translates to:
+  /// **'{position, select, voice0{Cloud} voice1{Sunny} voice2{Breeze} voice3{Coral} voice4{Comet} voice5{Rainbow} voice6{Clover} voice7{Wave} voice8{Pine} voice9{Rain} other{Voice}}'**
+  String parentsVoiceName(String position);
+
+  /// No description provided for @parentsVoiceNumbered.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice {number}'**
+  String parentsVoiceNumbered(int number);
+
+  /// No description provided for @parentsVoiceHighQuality.
+  ///
+  /// In en, this message translates to:
+  /// **'high quality'**
+  String get parentsVoiceHighQuality;
+
+  /// No description provided for @parentsVoiceListen.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to the voice'**
+  String get parentsVoiceListen;
+
+  /// No description provided for @parentsVoiceNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No offline voices for this language: the system voice is used.'**
+  String get parentsVoiceNone;
+
+  /// No description provided for @parentsVoiceInstallHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only voices that work offline are offered. To get more, download them in the Android settings, under \"Text-to-speech output\".'**
+  String get parentsVoiceInstallHint;
+
   /// No description provided for @parentsSectionListening.
   ///
   /// In en, this message translates to:

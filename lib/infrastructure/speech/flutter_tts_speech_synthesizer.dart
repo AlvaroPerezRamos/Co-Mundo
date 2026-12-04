@@ -20,7 +20,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
 import '../../core/text/speech_text_cleaner.dart';
+import '../../domain/models/voice_option.dart';
 import '../../domain/ports/speech_synthesizer.dart';
+import 'local_voice_catalog.dart';
 
 /// Voz del personaje con el motor de síntesis del sistema.
 ///
@@ -63,7 +65,7 @@ class FlutterTtsSpeechSynthesizer implements SpeechSynthesizer {
   ValueListenable<int> get spokenWordCount => _spokenWordCount;
 
   @override
-  Future<void> initialize({required String localeTag, required double speechRate}) async {
+  Future<void> initialize({required String localeTag, required double speechRate, String? voiceName}) async {
     await _textToSpeech.awaitSpeakCompletion(false);
     if (Platform.isAndroid) {
       try {
@@ -72,7 +74,7 @@ class FlutterTtsSpeechSynthesizer implements SpeechSynthesizer {
         debugPrint('Modo de cola del TTS: $error');
       }
     }
-    await configure(localeTag: localeTag, speechRate: speechRate);
+    await configure(localeTag: localeTag, speechRate: speechRate, voiceName: voiceName);
     _textToSpeech
       ..setStartHandler(_handleUtteranceStarted)
       ..setCompletionHandler(_handleUtteranceEnded)
@@ -82,65 +84,47 @@ class FlutterTtsSpeechSynthesizer implements SpeechSynthesizer {
   }
 
   @override
-  Future<void> configure({required String localeTag, required double speechRate}) async {
+  Future<void> configure({required String localeTag, required double speechRate, String? voiceName}) async {
     try {
       await _textToSpeech.setLanguage(localeTag);
     } on Exception catch (error) {
       debugPrint('Idioma $localeTag no disponible en el TTS: $error');
     }
-    await _selectBestLocalVoice(localeTag);
+    await _selectLocalVoice(localeTag, preferredName: voiceName);
     await _textToSpeech.setSpeechRate(speechRate);
     await _textToSpeech.setPitch(_voicePitch);
   }
 
-  /// Elige la mejor voz instalada para [localeTag] que no necesite red.
-  ///
-  /// Prioriza la coincidencia exacta de región, después la calidad y por
-  /// último la latencia.
-  Future<void> _selectBestLocalVoice(String localeTag) async {
+  @override
+  Future<List<VoiceOption>> offlineVoices(String localeTag) async {
     try {
-      final availableVoices = await _textToSpeech.getVoices;
-      if (availableVoices is! List<dynamic>) return;
-      final wantedLocale = localeTag.toLowerCase();
-      final wantedLanguage = wantedLocale.split('-').first;
+      final engineVoices = await _textToSpeech.getVoices;
+      if (engineVoices is! List<dynamic>) return const [];
+      return LocalVoiceCatalog.offlineVoicesFor(engineVoices, localeTag);
+    } on Exception catch (error) {
+      debugPrint('Lista de voces del TTS: $error');
+      return const [];
+    }
+  }
 
-      String normalizedLocale(Map<dynamic, dynamic> voice) => '${voice['locale']}'.toLowerCase().replaceAll('_', '-');
-      bool isUsableLocalVoice(Map<dynamic, dynamic> voice) =>
-          normalizedLocale(voice).startsWith(wantedLanguage) &&
-          '${voice['network_required']}' != '1' &&
-          !'${voice['features']}'.contains('notInstalled');
-      int voiceScore(Map<dynamic, dynamic> voice) =>
-          (normalizedLocale(voice) == wantedLocale ? 100 : 0) +
-          _qualityRank('${voice['quality']}') * 10 +
-          _latencyRank('${voice['latency']}');
-
-      final localVoices = availableVoices.whereType<Map<dynamic, dynamic>>().where(isUsableLocalVoice).toList()
-        ..sort((first, second) => voiceScore(second).compareTo(voiceScore(first)));
-      if (localVoices.isEmpty) {
+  /// Fija la voz local [preferredName] si sigue instalada para [localeTag]; si
+  /// no, la mejor voz local de ese idioma.
+  ///
+  /// Nunca elige una voz de red: el texto no sale del móvil.
+  Future<void> _selectLocalVoice(String localeTag, {String? preferredName}) async {
+    try {
+      final chosenVoice = LocalVoiceCatalog.choose(await offlineVoices(localeTag), preferredName: preferredName);
+      if (chosenVoice == null) {
         _voiceDescription = 'no local voice for $localeTag (engine default voice)';
         return;
       }
-      final chosenVoice = localVoices.first;
-      await _textToSpeech.setVoice({'name': '${chosenVoice['name']}', 'locale': '${chosenVoice['locale']}'});
-      _voiceDescription = '${chosenVoice['name']} · local · quality ${chosenVoice['quality']}';
+      await _textToSpeech.setVoice({'name': chosenVoice.name, 'locale': chosenVoice.localeTag});
+      final choiceOrigin = chosenVoice.name == preferredName ? 'chosen by the adult' : 'automatic';
+      _voiceDescription = '${chosenVoice.name} · local · quality ${chosenVoice.qualityRank}/4 · $choiceOrigin';
     } on Exception catch (error) {
       _voiceDescription = 'error choosing the voice: $error';
     }
   }
-
-  static int _qualityRank(String quality) => switch (quality) {
-    'very high' || '500' || 'premium' => 4,
-    'high' || '400' || 'enhanced' => 3,
-    'normal' || '300' || 'default' => 2,
-    _ => 1,
-  };
-
-  static int _latencyRank(String latency) => switch (latency) {
-    'very low' => 3,
-    'low' => 2,
-    'normal' => 1,
-    _ => 0,
-  };
 
   void _handleUtteranceStarted() {
     _isSpeaking.value = true;

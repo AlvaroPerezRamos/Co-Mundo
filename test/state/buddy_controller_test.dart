@@ -18,6 +18,7 @@ import 'package:co_mundo/state/buddy_controller.dart';
 import 'package:co_mundo/state/buddy_state.dart';
 import 'package:co_mundo/state/diagnostics_controller.dart';
 import 'package:co_mundo/state/providers.dart';
+import 'package:co_mundo/state/settings_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -158,6 +159,16 @@ void main() {
 
     expect(languageModel.receivedQueries, isEmpty);
     expect(speechSynthesizer.spokenTexts.last, contains('Lo olvido'));
+  });
+
+  test('elegir otra voz en la zona de padres la aplica al momento', () async {
+    final configureCountBefore = speechSynthesizer.configureCount;
+    await container
+        .read(settingsProvider.notifier)
+        .update((current) => current.copyWith(voiceName: () => 'es-es-x-eed-local'));
+
+    expect(speechSynthesizer.configureCount, configureCountBefore + 1);
+    expect(speechSynthesizer.lastVoiceName, 'es-es-x-eed-local');
   });
 
   test('borrar el historial olvida la foto', () async {
