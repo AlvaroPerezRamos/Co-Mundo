@@ -20,6 +20,7 @@ import '../../core/config/model_config.dart';
 import '../../core/language/app_language.dart';
 import '../../core/language/character_phrases.dart';
 import '../../core/theme/app_theme.dart';
+import '../../domain/models/buddy_look.dart';
 import '../../domain/models/voice_option.dart';
 import '../../domain/ports/speech_synthesizer.dart';
 import '../../l10n/app_localizations.dart';
@@ -27,7 +28,9 @@ import '../../state/buddy_controller.dart';
 import '../../state/providers.dart';
 import '../../state/settings_controller.dart';
 import '../../state/setup_controller.dart';
+import '../widgets/buddy_character.dart';
 import '../widgets/child_age_selector.dart';
+import '../widgets/scene_backdrop.dart';
 import 'diagnostics_screen.dart';
 import 'parent_setup_screen.dart';
 import 'tutorial_screen.dart';
@@ -169,6 +172,8 @@ class _ParentsScreenState extends ConsumerState<ParentsScreen> {
             subtitle: Text(l10n.parentsTutorialSubtitle),
             onTap: _repeatTutorial,
           ),
+          _SectionHeader(l10n.parentsSectionLook),
+          const _LookEditor(),
           _SectionHeader(l10n.parentsSectionVoice),
           ListTile(
             leading: const Icon(Icons.speed_rounded),
@@ -267,6 +272,107 @@ class _ParentsScreenState extends ConsumerState<ParentsScreen> {
             l10n.parentsPrivacyFooter,
             textAlign: TextAlign.center,
             style: const TextStyle(color: Colors.black54),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Vista previa del personaje sobre su fondo y selectores de fondo, color y antena.
+///
+/// La vista previa mueve la boca cuando suena la voz (por ejemplo, al probar
+/// una voz), así que también sirve para ver al personaje hablando.
+class _LookEditor extends ConsumerWidget {
+  const _LookEditor();
+
+  /// Altura de la vista previa.
+  static const double _previewHeight = 190;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final buddyLook = ref.watch(settingsProvider.select((settings) => settings.buddyLook));
+    final speechSynthesizer = ref.read(speechSynthesizerProvider);
+    void changeLook(BuddyLook Function(BuddyLook current) change) =>
+        ref.read(settingsProvider.notifier).update((current) => current.copyWith(buddyLook: change(current.buddyLook)));
+
+    /// Fila de chips con una opción por cada valor de [options].
+    Widget optionRow<T extends Enum>({
+      required String title,
+      required List<T> options,
+      required T selected,
+      required String Function(T option) label,
+      required ValueChanged<T> onSelected,
+    }) => Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              for (final option in options)
+                ChoiceChip(
+                  label: Text(label(option)),
+                  selected: option == selected,
+                  onSelected: (_) => onSelected(option),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.parentsLookSubtitle),
+          const SizedBox(height: 12),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: SizedBox(
+              height: _previewHeight,
+              width: double.infinity,
+              child: SceneBackdrop(
+                background: buddyLook.background,
+                child: Center(
+                  child: BuddyCharacter(
+                    mood: BuddyMood.idle,
+                    isTalking: speechSynthesizer.isSpeaking,
+                    spokenWordCount: speechSynthesizer.spokenWordCount,
+                    size: _previewHeight * 0.75,
+                    look: buddyLook,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          optionRow(
+            title: l10n.parentsLookBackground,
+            options: SceneBackground.values,
+            selected: buddyLook.background,
+            label: (background) => l10n.lookBackgroundName(background.name),
+            onSelected: (background) => changeLook((current) => current.copyWith(background: background)),
+          ),
+          optionRow(
+            title: l10n.parentsLookColor,
+            options: BuddyColor.values,
+            selected: buddyLook.color,
+            label: (color) => l10n.lookColorName(color.name),
+            onSelected: (color) => changeLook((current) => current.copyWith(color: color)),
+          ),
+          optionRow(
+            title: l10n.parentsLookAntenna,
+            options: AntennaTip.values,
+            selected: buddyLook.antennaTip,
+            label: (antennaTip) => l10n.lookAntennaName(antennaTip.name),
+            onSelected: (antennaTip) => changeLook((current) => current.copyWith(antennaTip: antennaTip)),
           ),
         ],
       ),

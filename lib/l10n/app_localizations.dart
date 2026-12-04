@@ -278,6 +278,54 @@ abstract class AppLocalizations {
   /// **'Only voices that work offline are offered. To get more, download them in the Android settings, under \"Text-to-speech output\".'**
   String get parentsVoiceInstallHint;
 
+  /// No description provided for @parentsSectionLook.
+  ///
+  /// In en, this message translates to:
+  /// **'Character'**
+  String get parentsSectionLook;
+
+  /// No description provided for @parentsLookSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose with the child how their buddy looks.'**
+  String get parentsLookSubtitle;
+
+  /// No description provided for @parentsLookBackground.
+  ///
+  /// In en, this message translates to:
+  /// **'Background'**
+  String get parentsLookBackground;
+
+  /// No description provided for @parentsLookColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get parentsLookColor;
+
+  /// No description provided for @parentsLookAntenna.
+  ///
+  /// In en, this message translates to:
+  /// **'Antenna'**
+  String get parentsLookAntenna;
+
+  /// Nombre del fondo según el nombre del valor de SceneBackground.
+  ///
+  /// In en, this message translates to:
+  /// **'{background, select, daySky{Daytime sky} sunset{Sunset} night{Night} forest{Forest} other{–}}'**
+  String lookBackgroundName(String background);
+
+  /// Nombre del color según el nombre del valor de BuddyColor.
+  ///
+  /// In en, this message translates to:
+  /// **'{color, select, sunny{Yellow} mint{Mint} berry{Raspberry} lavender{Lavender} other{–}}'**
+  String lookColorName(String color);
+
+  /// Nombre del remate de la antena según el nombre del valor de AntennaTip.
+  ///
+  /// In en, this message translates to:
+  /// **'{antennaTip, select, ball{Ball} star{Star} heart{Heart} flower{Flower} other{–}}'**
+  String lookAntennaName(String antennaTip);
+
   /// No description provided for @parentsSectionListening.
   ///
   /// In en, this message translates to:

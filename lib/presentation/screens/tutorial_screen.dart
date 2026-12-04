@@ -169,6 +169,7 @@ class _TutorialScreenState extends ConsumerState<TutorialScreen> {
         isTalking: _speech.isSpeaking,
         spokenWordCount: _speech.spokenWordCount,
         size: 200,
+        look: ref.read(settingsProvider).buddyLook,
       ),
       title: l10n.tutorialStopTitle,
       body: l10n.tutorialStopBody,

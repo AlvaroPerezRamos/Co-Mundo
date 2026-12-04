@@ -73,7 +73,7 @@ Se abre manteniendo pulsado 3 s el icono del sol e introduciendo el PIN:
 
 La edad adapta la instrucción de sistema en tres niveles de vocabulario: 3–5 años (frases muy cortas y palabras cotidianas), 6–8 (frases cortas y palabras nuevas explicadas) y 9–12 (respuestas algo más largas y términos precisos explicados). Cambiarla abre una conversación nueva sobre la misma foto.
 
-Además, la zona de padres permite repetir el tutorial, cambiar la edad y el PIN, la velocidad de la voz, la voz del personaje (solo voces sin conexión del idioma activo, con botón para escucharla), el idioma (inglés, por defecto; español de España y español de Latinoamérica), la escucha sin manos, el modo de escucha y el guardado de recuerdos, borrar el historial o el modelo, y abrir la pantalla de diagnóstico.
+Además, la zona de padres permite repetir el tutorial, cambiar la edad y el PIN, la velocidad de la voz, la voz del personaje (solo voces sin conexión del idioma activo, con botón para escucharla), el aspecto del personaje (fondo, color y antena, con vista previa), el idioma (inglés, por defecto; español de España y español de Latinoamérica), la escucha sin manos, el modo de escucha y el guardado de recuerdos, borrar el historial o el modelo, y abrir la pantalla de diagnóstico.
 
 ### Diagramas (tool calling)
 
@@ -114,6 +114,8 @@ Pensado para el desarrollo y las pruebas. Muestra:
 - Una traza por turno: motor, cómo se oyó la pregunta, tiempos, si se envió la foto, la instrucción exacta, la respuesta en bruto, lo que se dijo y lo que bloqueó el filtro.
 - Un campo para hacer la misma pregunta por escrito y comparar voz y texto.
 - **Motor del modelo:** dónde se ejecuta el texto (CPU o GPU), si la GPU usa precisión completa (fp32) y dónde se procesa la foto (CPU o GPU). Cada cambio recarga el modelo y vuelve a enviarle la foto. Sirve para medir qué combinación va mejor en cada móvil.
+
+Fuera de *release*, cada turno terminado se escribe también en el log como una línea `CO_MUNDO_TURN {…}` con todos los datos de la traza en JSON (tiempos en milisegundos). Así las pruebas en el móvil se recogen guardando la salida de `flutter run`, sin copiar la pantalla a mano. En *release* no se escribe, porque incluye lo que dijo el niño.
 
 ## 2. Arquitectura
 
@@ -180,7 +182,7 @@ lib/
 │   ├── text/                           # Troceado de la respuesta, limpieza de texto y filtro de llamadas a herramientas
 │   └── theme/app_theme.dart            # Paleta y tema
 ├── domain/
-│   ├── models/                         # Pregunta, turno, grabación, permiso, motor, edad, tema de diagrama, cara, voz
+│   ├── models/                         # Pregunta, turno, grabación, permiso, motor, edad, tema de diagrama, cara, voz, aspecto
 │   └── ports/                          # Contratos de modelo, voz, cámara, micrófono, etc.
 ├── application/
 │   ├── conversation/                   # ConversationService
@@ -192,13 +194,13 @@ lib/
 ├── state/                              # Controladores Riverpod y raíz de composición
 └── presentation/
     ├── screens/                        # Configuración del adulto, tutorial, PIN, descarga, niño, padres…
-    └── widgets/                        # Personaje, ojo, oreja, burbujas, diagramas, PIN, edad, tarjetas de prueba
+    └── widgets/                        # Personaje, fondos, ojo, oreja, burbujas, diagramas, PIN, edad, tarjetas de prueba
 test/
 ├── fakes/fake_services.dart            # Dobles que implementan los contratos
 ├── core/                               # Filtro de seguridad, troceado, frases, instrucción, llamadas y licencia
 ├── application/                        # Conversación, escucha, pixelado, PIN y pruebas del diagnóstico
 ├── infrastructure/                     # Filtrado y elección de las voces sin conexión
-├── presentation/                       # Cada diagrama tiene su dibujo y su fuente SVG
+├── presentation/                       # Diagramas con su SVG, y fondos y aspectos del personaje que se dibujan
 └── state/                              # Experiencia, ajustes y bloqueo por PIN
 tool/coverage_report.dart               # Informe de cobertura en Markdown para el CI
 .github/workflows/ci.yml                # Integración continua
@@ -261,7 +263,9 @@ Los tests usan dobles que implementan los contratos de `domain/ports`, así que 
 - **Estrategias de escucha:** paso al audio cuando el reconocedor local no devuelve texto, pulsación corta y vuelta al reconocedor en una sesión nueva.
 - **Controlador:** respuesta por fragmentos, interrupciones, escucha por texto y por audio, pulsación corta, cancelación, borrado del historial y cambio de voz al momento.
 - **Voces:** solo se ofrecen voces locales del idioma (ni de red ni sin descargar), primero las de la región exacta y de mejor calidad, en un orden estable; si la voz elegida se desinstala se usa la mejor.
-- **Ajustes:** edad, tutorial y voz elegida se guardan entre sesiones, y se puede volver a la voz automática.
+- **Ajustes:** edad, tutorial, voz y aspecto del personaje se guardan entre sesiones; se puede volver a la voz automática y un aspecto guardado desconocido vuelve al de por defecto.
+- **Aspecto:** cada fondo, color y antena se dibuja sin errores.
+- **Log de turnos:** cada turno cabe en una línea de JSON con todos sus datos y la instrucción larga se recorta.
 
 Antes de subir cambios, `dart analyze` debe terminar sin avisos; el formato es el de `dart format` con 120 columnas (fijado en `analysis_options.yaml`).
 
