@@ -79,6 +79,17 @@ void main() {
     expect(english, contains('shark, not fish'));
   });
 
+  test('pide enseñar el dibujo directamente, sin preguntar si quiere verlo', () {
+    expect(
+      SystemInstruction.build(language: AppLanguage.spanishSpain, childAge: 12),
+      contains('no le preguntes si quiere verlo, enséñaselo'),
+    );
+    expect(
+      SystemInstruction.build(language: AppLanguage.english, childAge: 12),
+      contains('do not ask whether they want to see it, just show it'),
+    );
+  });
+
   test('en todos los idiomas recuerda los dibujos y la herramienta show_diagram', () {
     for (final language in AppLanguage.values) {
       expect(

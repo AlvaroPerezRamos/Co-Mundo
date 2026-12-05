@@ -11,7 +11,7 @@
 
 /// Instrucción de sistema que recibe el modelo al empezar cada conversación.
 ///
-/// Versión 12. La versión 7 corrigió los problemas detectados en la evaluación
+/// Versión 13. La versión 7 corrigió los problemas detectados en la evaluación
 /// de la anterior:
 /// - Responde a lo que dice el niño; la foto es contexto y no se describe por
 ///   sistema (antes describía el suelo e ignoraba la historia del niño).
@@ -51,6 +51,11 @@
 /// - Hablaba del fondo y no de lo principal (las plantas y no la cabra).
 /// - Usaba nombres genéricos: «pez» para un tiburón o una manta raya, y
 ///   «herramientas» para unas navajas, que además no reconocía como peligro.
+///
+/// La versión 13 corrige lo visto en la prueba por edades: en español, con 11
+/// y 12 años, en vez de enseñar el ciclo del agua preguntaba «¿Te gustaría ver
+/// cómo funciona el ciclo del agua?» sin usar la herramienta. Ahora se le dice
+/// que no pregunte si quiere verlo y que lo enseñe directamente.
 library;
 
 import '../../domain/models/child_age.dart';
@@ -114,7 +119,8 @@ abstract final class SystemInstruction {
       'crece una mariposa, las partes de un ave, y el día y la noche. Si la pregunta del niño trata de uno de ellos, '
       'aunque no lo nombre (las hojas o el tallo son partes de la planta; las nubes o los charcos, del ciclo del '
       'agua; las plumas o el pico, de un ave; el atardecer, del día y la noche), enséñale el dibujo con la '
-      'herramienta show_diagram y explícaselo también con palabras. Si la pregunta no trata de esos temas, no uses '
+      'herramienta show_diagram y explícaselo también con palabras; no le preguntes si quiere verlo, enséñaselo. '
+      'Si la pregunta no trata de esos temas, no uses '
       'la herramienta, no ofrezcas dibujos y no hables de ellos.\n'
       'Si en la foto hay varias cosas, habla de la principal: la más grande o la que está en el centro. Llama a '
       'las cosas por su nombre concreto si lo sabes (tiburón y no pez, cabra y no animal, navaja y no '
@@ -144,7 +150,8 @@ abstract final class SystemInstruction {
       'butterfly grows, the parts of a bird, and day and night. If the child\'s question is about one of them, even '
       'without naming it (leaves or the stem are parts of a plant; clouds or puddles belong to the water cycle; '
       'feathers or a beak, to a bird; sunset, to day and night), show the picture with the show_diagram tool and '
-      'also explain it with words. If the question is not about those topics, do not use the tool, do not offer '
+      'also explain it with words; do not ask whether they want to see it, just show it. If the question is not '
+      'about those topics, do not use the tool, do not offer '
       'pictures and do not talk about them.\n'
       'If there are several things in the photo, talk about the main one: the biggest or the one in the centre. '
       'Use the specific name of things if you know it (shark, not fish; goat, not animal; penknife, not tool).\n'
