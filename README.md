@@ -81,8 +81,9 @@ El modelo tiene una herramienta, `show_diagram(topic)`, para enseñar un dibujo 
 
 - El modelo se instala y se carga como `ModelType.gemma4`. La librería envía las herramientas al motor nativo según el tipo del modelo **cargado**; con `general` nunca le llegaban.
 - Cuando Gemma 4 E2B usa la herramienta, devuelve solo la llamada, sin texto. `generateChatResponseWithTools` ejecuta la herramienta, le devuelve «el niño ya ve el dibujo» y vuelve a generar para que siga hablando (como mucho 2 vueltas).
-- La instrucción de sistema lista los temas con dibujo y le pide usarlos cuando la pregunta trate de ellos, aunque no los nombre, y no ofrecerlos en otro caso (v12). Solo con la declaración de la herramienta, E2B la usaba a veces y otras solo si el niño pedía un dibujo. Como el modelo seguía ofreciendo dibujos con palabras, el filtro de seguridad bloquea esas frases.
+- La instrucción de sistema lista los temas con dibujo y le pide usarlos cuando la pregunta trate de ellos, aunque no los nombre, y no ofrecerlos en otro caso (v12), y enseñarlos directamente sin preguntar si quiere verlos (v13). Solo con la declaración de la herramienta, E2B la usaba a veces y otras solo si el niño pedía un dibujo. Como el modelo seguía ofreciendo dibujos con palabras, el filtro de seguridad bloquea esas frases.
 - Si el modelo escribe texto antes de llamar a la herramienta, la librería devuelve también el JSON de la llamada como texto. `ToolCallTextFilter` lo quita antes de que llegue a la burbuja y a la voz.
+- A veces el modelo escribe la llamada con la sintaxis propia de Gemma (`show_diagram{topic:<|"|>water_cycle<|"|>}`) y la librería no la ejecuta. `ToolCallTextFilter` también la quita y avisa del tema, así que el diagrama se enseña igualmente.
 - El diagrama aparece en una tarjeta arriba, en el sitio de la foto. Tocarlo lo abre en grande con las etiquetas de sus partes; la X de la esquina lo cierra.
 - Los dibujos están en `design/diagrams/*.svg` (lienzo de 400 × 300, estilo del personaje) y la app usa los PNG de 1200 × 900 generados a partir de ellos, en `assets/diagrams/`. Las etiquetas («raíz», «tallo»…) no están en la imagen: las pone `DiagramArtwork` en el punto donde termina cada línea guía, para que se traduzcan con los ARB. Si se mueve una parte en el SVG, hay que ajustar su punto en `DiagramArtwork`.
 - En el diagnóstico, cada turno muestra qué dibujo se enseñó, y la consola escribe `[co_mundo.tool_call]` con cada llamada.
@@ -115,7 +116,13 @@ Pensado para el desarrollo y las pruebas. Muestra:
 - Un campo para hacer la misma pregunta por escrito y comparar voz y texto.
 - **Motor del modelo:** dónde se ejecuta el texto (CPU o GPU), si la GPU usa precisión completa (fp32) y dónde se procesa la foto (CPU o GPU). Cada cambio recarga el modelo y vuelve a enviarle la foto. Sirve para medir qué combinación va mejor en cada móvil.
 
-Fuera de *release*, cada turno terminado se escribe también en el log como una línea `CO_MUNDO_TURN {…}` con todos los datos de la traza en JSON (tiempos en milisegundos). Así las pruebas en el móvil se recogen guardando la salida de `flutter run`, sin copiar la pantalla a mano. En *release* no se escribe, porque incluye lo que dijo el niño.
+Fuera de *release*, cada turno terminado se escribe también en el log con todos los datos de la traza, el idioma y la edad, en JSON (`TurnLog`). Va en líneas `CO_MUNDO_TURN <id> <parte>/<total> <trozo>` de menos de 700 caracteres, porque logcat corta las líneas largas, y solo en ASCII, para que se lea igual con cualquier codificación de la consola. En *release* no se escribe, porque incluye lo que dijo el niño.
+
+Así las pruebas en el móvil se recogen guardando la salida de `flutter run --profile`, sin copiar la pantalla a mano, y después se convierten en una tabla:
+
+```bash
+dart run tool/turn_log_report.dart log_voz.txt   # escribe log_voz.csv (UTF-8, separado por «;»)
+```
 
 ## 2. Arquitectura
 
@@ -167,7 +174,7 @@ El código sigue una arquitectura en capas con inversión de dependencias. Las c
 - **Motor configurable** (`domain/models/engine_settings.dart`). La librería procesa la foto en la CPU salvo que se indique otra cosa, y en GPU usa precisión media (fp16). Con Gemma 4 en GPU Adreno, la precisión media puede corromper el texto (LiteRT-LM#3012); la precisión completa (fp32) lo evita a cambio de más memoria. Si la GPU no se puede usar, la librería pasa a la CPU sin avisar, por eso el diagnóstico muestra el motor real. **Por defecto, el texto se genera en la CPU y la foto se procesa en la CPU**: en el móvil de pruebas la CPU generaba unas 20 veces más rápido que la GPU (ver `EVALUACION.md`).
 - La instrucción de la preparación de la foto se presenta como un mensaje automático de la app y pide el «Vale» solo para ese mensaje. Si aun así la primera respuesta empieza por «Vale.», esa palabra se descarta.
 - Como red de seguridad ante texto corrupto, el troceador descarta cualquier frase con letras de un alfabeto distinto del latino, que es el de todos los idiomas de la app.
-- La instrucción de sistema (`core/language/system_instruction.dart`, versión 12) pide responder a lo que dice el niño, no describir la foto por sistema, hablar de lo principal con su nombre concreto, no invitar a manipular objetos, hablar de peligros solo cuando los hay, no dar garantías que el modelo no puede tener, no usar apelativos cariñosos ni hablar como una persona, adaptar el vocabulario a la edad y no describir fotos que no son para niños. El comentario de cada versión explica qué fallo corrigió.
+- La instrucción de sistema (`core/language/system_instruction.dart`, versión 13) pide responder a lo que dice el niño, no describir la foto por sistema, hablar de lo principal con su nombre concreto, no invitar a manipular objetos, hablar de peligros solo cuando los hay, no dar garantías que el modelo no puede tener, no usar apelativos cariñosos ni hablar como una persona, adaptar el vocabulario a la edad y no describir fotos que no son para niños. El comentario de cada versión explica qué fallo corrigió.
 
 ## 3. Estructura del proyecto
 
@@ -203,6 +210,7 @@ test/
 ├── presentation/                       # Diagramas con su SVG, y fondos y aspectos del personaje que se dibujan
 └── state/                              # Experiencia, ajustes y bloqueo por PIN
 tool/coverage_report.dart               # Informe de cobertura en Markdown para el CI
+tool/turn_log_report.dart               # Turnos de un log de flutter run en una tabla CSV
 .github/workflows/ci.yml                # Integración continua
 ```
 
@@ -254,7 +262,7 @@ Los tests usan dobles que implementan los contratos de `domain/ports`, así que 
 
 - **Filtro de seguridad:** los mismos casos en español y en inglés: invitaciones, frases prudentes, garantías, negaciones en otra cláusula, fluidos corporales, temas no aptos y ofrecimientos de dibujos.
 - **Instrucción de sistema:** nivel de vocabulario por edad, reglas comunes, dibujos y respuesta fija ante contenido no apto en cada idioma.
-- **Llamadas a herramientas:** el texto de la llamada no se cuela en la respuesta, con cualquier tamaño de fragmento.
+- **Llamadas a herramientas:** el texto de la llamada no se cuela en la respuesta, ni en JSON ni con la sintaxis propia de Gemma, con cualquier tamaño de fragmento; en el segundo caso se avisa del tema para enseñar el diagrama.
 - **Pruebas del diagnóstico:** cálculo de aciertos, conversaciones nuevas, fallos y tablas de las pruebas de herramientas y con fotos.
 - **PIN de padres:** reglas del PIN, hash, bloqueo tras 5 fallos y reto para recuperarlo.
 - **Recursos:** cada diagrama tiene su dibujo y su SVG, y la licencia de Nunito está declarada como asset.
@@ -265,7 +273,8 @@ Los tests usan dobles que implementan los contratos de `domain/ports`, así que 
 - **Voces:** solo se ofrecen voces locales del idioma (ni de red ni sin descargar), primero las de la región exacta y de mejor calidad, en un orden estable; si la voz elegida se desinstala se usa la mejor.
 - **Ajustes:** edad, tutorial, voz y aspecto del personaje se guardan entre sesiones; se puede volver a la voz automática y un aspecto guardado desconocido vuelve al de por defecto.
 - **Aspecto:** cada fondo, color y antena se dibuja sin errores.
-- **Log de turnos:** cada turno cabe en una línea de JSON con todos sus datos y la instrucción larga se recorta.
+- **Log de turnos:** un turno largo se parte en líneas cortas solo ASCII que se vuelven a juntar igual, aunque haya otras líneas en medio; un turno incompleto se descarta y la instrucción larga se recorta.
+- **Conversación:** al cambiar de edad o de idioma no se arrastran las respuestas anteriores; sin foto, el resumen no habla de «la misma foto».
 
 Antes de subir cambios, `dart analyze` debe terminar sin avisos; el formato es el de `dart format` con 120 columnas (fijado en `analysis_options.yaml`).
 
