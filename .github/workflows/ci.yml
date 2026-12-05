@@ -44,6 +44,11 @@ jobs:
       - name: Instalar Flutter
         uses: subosito/flutter-action@v2
         with:
+          # Versión fija, la misma que usa el equipo en local: `flutter gen-l10n`
+          # genera un código algo distinto en cada versión, y con «la última
+          # estable» el paso de las traducciones fallaba aunque estuvieran al día.
+          # Al actualizar Flutter en local, hay que cambiarla también aquí.
+          flutter-version: 3.50.0
           channel: stable
           cache: true
 

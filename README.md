@@ -284,7 +284,7 @@ Mientras se trabaja en algo concreto se puede ejecutar un solo archivo (`flutter
 
 ### Integración continua
 
-En cada push a `main` y en cada PR hacia `main`, GitHub Actions (`.github/workflows/ci.yml`) comprueba, en este orden, que las traducciones generadas están al día (`flutter gen-l10n`), el formato (`dart format`), el análisis (`flutter analyze`) y todos los tests con cobertura (`flutter test --coverage`). Un push nuevo a la misma rama cancela la ejecución anterior.
+En cada push a `main` y en cada PR hacia `main`, GitHub Actions (`.github/workflows/ci.yml`) comprueba, en este orden, que las traducciones generadas están al día (`flutter gen-l10n`), el formato (`dart format`), el análisis (`flutter analyze`) y todos los tests con cobertura (`flutter test --coverage`). Un push nuevo a la misma rama cancela la ejecución anterior. El CI usa una versión fija de Flutter (la de `flutter-version` en el workflow), la misma que en local: `flutter gen-l10n` genera código algo distinto en cada versión. Al actualizar Flutter hay que cambiarla también allí.
 
 La cobertura la resume `tool/coverage_report.dart` sin servicios externos: total, cobertura por capa, archivos cambiados en la PR y tabla completa. El informe aparece en el resumen del workflow y como un único comentario en la PR, que se actualiza en cada push; `lcov.info` queda 14 días como artefacto.
 
