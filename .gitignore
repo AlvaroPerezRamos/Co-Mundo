@@ -90,3 +90,4 @@ desktop.ini
 
 # Logs de flutter run redirigidos a archivo durante las pruebas en el móvil.
 /log*.txt
+log_*.csv
