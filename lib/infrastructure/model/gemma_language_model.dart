@@ -284,9 +284,22 @@ class GemmaLanguageModel implements LanguageModel {
       maxToolTurns: _maxToolTurns,
       isCancelled: () => _generationStopped,
     );
-    // Si el modelo escribe texto antes de llamar a la herramienta, la librería
-    // devuelve también el JSON de la llamada como texto: se quita aquí.
-    final toolCallFilter = ToolCallTextFilter();
+    // Las llamadas que llegan como texto se quitan aquí:
+    // - si el modelo escribe texto antes de llamar a la herramienta, la librería
+    //   devuelve también el JSON de la llamada como texto;
+    // - a veces el modelo escribe la llamada con la sintaxis propia de Gemma
+    //   (`show_diagram{topic:<|"|>water_cycle<|"|>}`) y la librería no la ejecuta.
+    //   En ese caso se enseña igualmente el diagrama que pedía.
+    final toolCallFilter = ToolCallTextFilter(
+      textualToolNames: const [_showDiagramToolName],
+      onTextualToolCall: (call) {
+        final topic = DiagramTopic.fromToolId(call.arguments['topic']);
+        debugPrint(
+          '[co_mundo.tool_call] textual ${call.name} ${call.arguments} -> ${topic == null ? 'rejected' : 'shown'}',
+        );
+        if (topic != null) onDiagramRequested?.call(topic);
+      },
+    );
     await for (final response in responses) {
       switch (response) {
         case TextResponse(:final token):
