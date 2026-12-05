@@ -25,6 +25,7 @@ import '../../state/settings_controller.dart';
 import '../widgets/buddy_character.dart';
 import '../widgets/magic_ear.dart';
 import '../widgets/magic_eye.dart';
+import '../widgets/photo_tips_illustration.dart';
 
 /// Contenido de una página del tutorial.
 final class _TutorialPage {
@@ -115,6 +116,17 @@ class _TutorialScreenState extends ConsumerState<TutorialScreen> {
       illustration: const MagicEye(isOpen: false, width: 220),
       title: l10n.tutorialEyeTitle,
       body: l10n.tutorialEyeBody,
+      spoken: true,
+    ),
+    _TutorialPage(
+      illustration: PhotoTipsIllustration(
+        goodLabel: l10n.photoTipGood,
+        darkLabel: l10n.photoTipDark,
+        clutteredLabel: l10n.photoTipCluttered,
+        farLabel: l10n.photoTipFar,
+      ),
+      title: l10n.tutorialPhotoTitle,
+      body: l10n.tutorialPhotoBody,
       spoken: true,
     ),
     _TutorialPage(

@@ -594,6 +594,25 @@ class AppLocalizationsEn extends AppLocalizations {
       'Press my eye to take a photo of something you want to discover. I will count to three before taking it.';
 
   @override
+  String get tutorialPhotoTitle => 'Photos I understand';
+
+  @override
+  String get tutorialPhotoBody =>
+      'So I know what it is, take the photo of just one thing, in the middle, with good light and from close up.';
+
+  @override
+  String get photoTipGood => 'Like this!';
+
+  @override
+  String get photoTipDark => 'Too dark';
+
+  @override
+  String get photoTipCluttered => 'Too many things';
+
+  @override
+  String get photoTipFar => 'Too far';
+
+  @override
   String get tutorialEarTitle => 'My ear';
 
   @override

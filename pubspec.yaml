@@ -60,6 +60,8 @@ flutter:
     - assets/sounds/
     # Dibujos de los diagramas (PNG generados desde design/diagrams/*.svg).
     - assets/diagrams/
+    # Ejemplos de fotos del tutorial (PNG generados desde design/tutorial/*.svg).
+    - assets/tutorial/
     # Licencia de la fuente Nunito: la OFL exige que viaje con la fuente.
     - assets/fonts/OFL.txt
 
