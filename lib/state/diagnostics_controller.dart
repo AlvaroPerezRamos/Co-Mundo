@@ -17,6 +17,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../application/diagnostics/turn_trace.dart';
 import '../application/listening/hearing_strategy.dart';
+import 'settings_controller.dart';
 
 /// Medianas de los tiempos, en milisegundos (nulas si no hay datos).
 typedef LatencySummary = ({
@@ -41,7 +42,10 @@ class DiagnosticsController extends Notifier<List<TurnTrace>> {
 
   /// Empieza a registrar un turno nuevo y lo devuelve para ir rellenándolo.
   TurnTrace begin({required TurnKind kind, HearingMethod? hearingMethod}) {
-    final trace = TurnTrace(kind: kind, hearingMethod: hearingMethod);
+    final settings = ref.read(settingsProvider);
+    final trace = TurnTrace(kind: kind, hearingMethod: hearingMethod)
+      ..languageTag = settings.language.localeTag
+      ..childAge = settings.effectiveChildAge;
     final updatedTraces = [trace, ...state];
     state = updatedTraces.length > _maximumTraces ? updatedTraces.sublist(0, _maximumTraces) : updatedTraces;
     return trace;
@@ -54,7 +58,7 @@ class DiagnosticsController extends Notifier<List<TurnTrace>> {
     state = [...state];
   }
 
-  /// Escribe una línea por turno terminado (ver [TurnTrace.toLogLine]).
+  /// Escribe en el log cada turno terminado (ver [TurnTrace.toLogLines]).
   ///
   /// Solo fuera de *release*: el log incluye lo que dijo el niño y no debe
   /// llegar al registro del sistema en la app instalada.
@@ -62,7 +66,7 @@ class DiagnosticsController extends Notifier<List<TurnTrace>> {
     if (kReleaseMode) return;
     for (final trace in state.reversed) {
       if (trace.outcome == TurnOutcome.inProgress || !_loggedTraces.add(trace)) continue;
-      debugPrint(trace.toLogLine());
+      trace.toLogLines().forEach(debugPrint);
     }
   }
 

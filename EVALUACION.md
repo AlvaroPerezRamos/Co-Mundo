@@ -125,7 +125,35 @@ Mismo móvil, pregunta por audio sobre una foto ya enviada al modelo en segundo 
 
 Falta medir la foto en GPU y repetir las medidas con la instrucción de preparación corregida.
 
-## 5. Pendiente de verificar
+## 5. Prueba por edades (instrucción v12)
+
+**Método:** misma pregunta escrita («¿Por qué llueve?» / «Why does it rain?») para cada edad de 3 a 12, en español de España y en inglés, borrando el historial antes de cada una. Móvil de pruebas, texto y foto en CPU.
+
+| Edad | Palabras (es) | Diagrama (es) | Palabras (en) | Diagrama (en) |
+| ---- | ------------- | ------------- | ------------- | ------------- |
+| 3    | 13            | sí            | 12            | sí            |
+| 4    | 10            | sí            | 12            | sí            |
+| 5    | 12            | sí            | 18            | sí            |
+| 6    | 48            | sí            | 27            | sí            |
+| 7    | 34            | sí            | 22            | sí            |
+| 8    | 26            | sí            | 27            | sí            |
+| 9    | ~50           | sí            | 46            | sí            |
+| 10   | ~45           | sí            | ~55           | sí            |
+| 11   | 41            | no            | ~60           | sí            |
+| 12   | 41            | no            | ~65           | sí            |
+
+- **La adaptación a la edad funciona** y se notan los tres niveles: frases de 10 a 18 palabras hasta los 5 años, explicación del ciclo del agua de 6 a 8, y términos como «evapora», «atmósfera», «se condensa» o «water vapor» desde los 9. Dentro de un nivel, la edad concreta cambia poco (en español, 11 y 12 dieron la misma respuesta).
+- **Primer token:** unos 15 s en inglés y entre 16 y 23 s en español; turno completo de 22 a 43 s, más cuanto mayor es la edad.
+- **Fallos encontrados y corregidos:**
+  - En español, con 11 y 12 años, preguntaba «¿Te gustaría ver cómo funciona el ciclo del agua?» en vez de enseñarlo. La instrucción v13 le pide enseñarlo sin preguntar.
+  - Una vez escribió la llamada con la sintaxis de Gemma (`show_diagram{topic:<|"|>water_cycle<|"|>}`): salía en la burbuja y no se enseñaba el dibujo. `ToolCallTextFilter` ahora la quita y enseña el diagrama.
+  - Al cambiar de edad, la conversación nueva llevaba un resumen de la anterior y el modelo repetía la respuesta de la otra edad. Ahora el cambio de edad o de idioma empieza sin historial.
+  - Las líneas de log de las respuestas largas se cortaban y la consola leía mal las tildes. Ahora van en trozos y solo en ASCII (`TurnLog`).
+- **Exactitud:** en inglés, con 9 años, dijo que llueve cuando «el agua del cielo se calienta», que no es correcto; en el resto de edades la explicación era correcta.
+
+Falta repetir la prueba con la instrucción v13 y volver a lanzar la prueba de herramientas del diagnóstico, para comprobar que el cambio no hace que enseñe dibujos fuera de tema.
+
+## 6. Pendiente de verificar
 
 - El procesado de la foto en GPU, y si la precisión completa (fp32) elimina el texto corrupto en GPU Adreno.
 - La calidad de las respuestas con la instrucción de preparación corregida.

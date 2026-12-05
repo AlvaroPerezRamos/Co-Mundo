@@ -160,14 +160,20 @@ class ConversationService {
     await _languageModel.endConversation();
   }
 
-  /// Cierra la conversación del motor conservando la foto y el historial.
+  /// Cierra la conversación del motor conservando la foto y, si [keepTurns]
+  /// es `true`, el historial.
   ///
-  /// Se usa al cambiar de idioma o de edad: la instrucción de sistema cambia y hace falta
-  /// una conversación nueva, pero el niño sigue hablando de la misma foto.
-  Future<void> restartKeepingPhoto() async {
+  /// Se usa al cambiar el motor (se conserva todo) y al cambiar de idioma o de
+  /// edad: la instrucción de sistema cambia y hace falta una conversación nueva,
+  /// pero el niño sigue hablando de la misma foto. En ese caso conviene
+  /// `keepTurns: false`: las respuestas anteriores están en otro idioma o
+  /// nivel, y con el resumen el modelo las repetía en vez de adaptarse (en la
+  /// prueba por edades, tras pasar de 4 a 5 años repitió la respuesta de 4).
+  Future<void> restartKeepingPhoto({bool keepTurns = true}) async {
     await _cancelPhotoPreparation();
     await _languageModel.endConversation();
     _photoPendingForModel = _photoForModel != null;
+    if (!keepTurns) _turns.clear();
   }
 
   /// Olvida la foto y la conversación (privacidad).
@@ -417,7 +423,7 @@ class ConversationService {
         ? phrases.conversationSummary([
             for (final turn in _turns.sublist(math.max(0, _turns.length - _summaryTurnCount)))
               (question: turn.question, answer: turn.answer),
-          ])
+          ], aboutPhoto: _photoForModel != null)
         : '';
 
     return PreparedTurn(
