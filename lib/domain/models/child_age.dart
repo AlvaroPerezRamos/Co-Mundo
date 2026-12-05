@@ -51,7 +51,8 @@ abstract final class ChildAge {
 
   /// Edad que se supone mientras el adulto no indique otra.
   ///
-  /// Está en el centro del público para el que se diseñó la app (4 a 8 años).
+  /// Está en el centro del público inicial de la app (4 a 8 años), que después
+  /// se amplió a 3–12 con tres niveles de vocabulario.
   static const int assumed = 6;
 
   /// Todas las edades que se pueden elegir, de menor a mayor.

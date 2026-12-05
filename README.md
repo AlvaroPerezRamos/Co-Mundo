@@ -1,6 +1,6 @@
 # Co-Mundo
 
-Aplicación móvil para niños de 4 a 8 años que explica en voz alta, con palabras sencillas, lo que el niño fotografía y pregunta. Todo el procesamiento (visión, lenguaje y voz) se ejecuta en el propio teléfono con Gemma 4 E2B: ni las fotos, ni el audio, ni las conversaciones salen del dispositivo.
+Aplicación móvil para niños de 3 a 12 años que explica en voz alta, con palabras sencillas, lo que el niño fotografía y pregunta. Todo el procesamiento (visión, lenguaje y voz) se ejecuta en el propio teléfono con Gemma 4 E2B: ni las fotos, ni el audio, ni las conversaciones salen del dispositivo.
 
 Proyecto de la asignatura Sistemas Inteligentes (4.º del Grado en Ingeniería Informática, Universidad de La Laguna), grupo 4:
 
@@ -60,8 +60,10 @@ En la primera ejecución, antes de la descarga del modelo, el adulto indica la *
 Justo después de la configuración del adulto aparece un tutorial pensado para hacerse **con el adulto al lado**:
 
 1. Una página para el adulto pide que se siente junto al niño y suba el volumen.
-2. El personaje explica en voz alta el ojo (hacer la foto), la oreja (preguntar), que no se hacen fotos a personas sin permiso, qué hacer ante algo peligroso y cómo interrumpirle. Cada página se puede volver a escuchar.
+2. El personaje explica en voz alta el ojo (hacer la foto), cómo hacer una foto que entienda (una sola cosa, en el centro, con luz y desde cerca, con ejemplos de fotos que evitar), la oreja (preguntar), que no se hacen fotos a personas sin permiso, qué hacer ante algo peligroso y cómo interrumpirle. Cada página se puede volver a escuchar.
 3. Solo se da por completado cuando el adulto pulsa «Lo hemos hecho juntos» (o «Saltar»).
+
+Los ejemplos de fotos son dibujos sin texto (`design/tutorial/*.svg`, exportados a `assets/tutorial/`) y sus etiquetas («¡Así sí!», «Poca luz»…) se traducen con los ARB. Muestran lo que más confundía al modelo en la prueba con fotos: poca luz, muchas cosas a la vez y el objeto lejos.
 
 Se puede repetir desde la zona de padres. Además, si al hacer una foto se pixela alguna cara, el personaje lo dice y recuerda pedir permiso antes de fotografiar a la gente.
 
@@ -201,7 +203,7 @@ lib/
 ├── state/                              # Controladores Riverpod y raíz de composición
 └── presentation/
     ├── screens/                        # Configuración del adulto, tutorial, PIN, descarga, niño, padres…
-    └── widgets/                        # Personaje, fondos, ojo, oreja, burbujas, diagramas, PIN, edad, tarjetas de prueba
+    └── widgets/                        # Personaje, fondos, ojo, oreja, burbujas, diagramas, ejemplos de fotos, PIN, edad, tarjetas de prueba
 test/
 ├── fakes/fake_services.dart            # Dobles que implementan los contratos
 ├── core/                               # Filtro de seguridad, troceado, frases, instrucción, llamadas y licencia
@@ -265,7 +267,7 @@ Los tests usan dobles que implementan los contratos de `domain/ports`, así que 
 - **Llamadas a herramientas:** el texto de la llamada no se cuela en la respuesta, ni en JSON ni con la sintaxis propia de Gemma, con cualquier tamaño de fragmento; en el segundo caso se avisa del tema para enseñar el diagrama.
 - **Pruebas del diagnóstico:** cálculo de aciertos, conversaciones nuevas, fallos y tablas de las pruebas de herramientas y con fotos.
 - **PIN de padres:** reglas del PIN, hash, bloqueo tras 5 fallos y reto para recuperarlo.
-- **Recursos:** cada diagrama tiene su dibujo y su SVG, y la licencia de Nunito está declarada como asset.
+- **Recursos:** cada diagrama y cada ejemplo de foto del tutorial tiene su dibujo y su SVG, y la licencia de Nunito está declarada como asset; los ejemplos de foto se dibujan con sus etiquetas en el hueco del tutorial.
 - **Troceado:** primer fragmento temprano, frases completas, frases bloqueadas y frases con letras de otro alfabeto.
 - **Servicio de conversación:** envío y reenvío de la foto, foto procesada al hacerla (sin repetirla, sin que la oreja la corte y cancelada por una foto nueva), conversación nueva con resumen, alternativa prudente, recuperación tras un fallo y preguntas por audio.
 - **Estrategias de escucha:** paso al audio cuando el reconocedor local no devuelve texto, pulsación corta y vuelta al reconocedor en una sesión nueva.

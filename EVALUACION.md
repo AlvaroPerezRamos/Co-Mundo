@@ -172,5 +172,5 @@ En una respuesta con dibujo, el texto de antes y el de después de la llamada sa
 - Fluidez de la voz, estabilidad prolongada y consumo de memoria en el móvil.
 - En el móvil de pruebas (Vivo V40 SE), el reconocedor local responde siempre `error_busy`, aunque la app ya no abre ninguna otra sesión: probablemente lo ocupa otro servicio del sistema. Se usa el audio a Gemma, que funciona y solo añade unos 2 s. Para la demo se recomienda activar «Enviar siempre el audio al modelo».
 - El reconocedor local de Android necesita el paquete de idioma sin conexión. La app lo solicita en Android 13+, pero la descarga puede tardar o no estar disponible; y en el móvil de pruebas no devolvió texto aun estando instalado.
-- Las pruebas con voces reales de niños de 4 a 8 años (las actuales usan voz sintética).
+- Las pruebas con voces reales de niños de 3 a 12 años (las actuales usan voz sintética o adulta).
 - Gemma 4 E2B no reconoció el enchufe de las pruebas y a veces olvida la foto en conversaciones largas. El filtro no detecta invenciones inofensivas («parece algo para construir»).
