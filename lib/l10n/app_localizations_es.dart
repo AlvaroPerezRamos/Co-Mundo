@@ -593,6 +593,25 @@ class AppLocalizationsEs extends AppLocalizations {
       'Pulsa mi ojo para hacer una foto de algo que quieras descubrir. Contaré hasta tres antes de hacerla.';
 
   @override
+  String get tutorialPhotoTitle => 'Fotos que entiendo';
+
+  @override
+  String get tutorialPhotoBody =>
+      'Para que sepa qué es, haz la foto de una sola cosa, en el centro, con buena luz y desde cerca.';
+
+  @override
+  String get photoTipGood => '¡Así sí!';
+
+  @override
+  String get photoTipDark => 'Poca luz';
+
+  @override
+  String get photoTipCluttered => 'Muchas cosas';
+
+  @override
+  String get photoTipFar => 'Muy lejos';
+
+  @override
   String get tutorialEarTitle => 'Mi oreja';
 
   @override

@@ -1082,6 +1082,42 @@ abstract class AppLocalizations {
   /// **'Press my eye to take a photo of something you want to discover. I will count to three before taking it.'**
   String get tutorialEyeBody;
 
+  /// No description provided for @tutorialPhotoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos I understand'**
+  String get tutorialPhotoTitle;
+
+  /// No description provided for @tutorialPhotoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'So I know what it is, take the photo of just one thing, in the middle, with good light and from close up.'**
+  String get tutorialPhotoBody;
+
+  /// No description provided for @photoTipGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Like this!'**
+  String get photoTipGood;
+
+  /// No description provided for @photoTipDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Too dark'**
+  String get photoTipDark;
+
+  /// No description provided for @photoTipCluttered.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many things'**
+  String get photoTipCluttered;
+
+  /// No description provided for @photoTipFar.
+  ///
+  /// In en, this message translates to:
+  /// **'Too far'**
+  String get photoTipFar;
+
   /// No description provided for @tutorialEarTitle.
   ///
   /// In en, this message translates to:
