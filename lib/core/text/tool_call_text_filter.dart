@@ -29,6 +29,9 @@ typedef TextualToolCall = ({String name, Map<String, String> arguments});
 ///   diagrama. Por eso, además de quitarla, se avisa a [onTextualToolCall] con
 ///   el nombre y los argumentos, para que se pueda hacer lo que pedía.
 ///
+/// Si el texto de antes y el de después de la llamada quedan pegados
+/// («…del agua.El agua se evapora…», visto en el móvil), añade un espacio.
+///
 /// Trabaja fragmento a fragmento, como llegan los tokens: retiene el texto que
 /// puede ser el comienzo de una llamada hasta saber si lo es y, si es así,
 /// descarta todo hasta la `}` que la cierra, respetando las llaves dentro de
@@ -68,6 +71,12 @@ final class ToolCallTextFilter {
   /// si la llamada en curso es JSON.
   String? _textualToolName;
 
+  /// Último carácter entregado, para saber si hace falta un espacio tras una llamada.
+  String _lastVisibleCharacter = '';
+
+  /// Si se acaba de quitar una llamada y el siguiente texto puede quedar pegado.
+  bool _separatorPending = false;
+
   bool _insideCall = false;
   int _braceDepth = 0;
   bool _insideString = false;
@@ -83,6 +92,10 @@ final class ToolCallTextFilter {
     }
     return visibleText.toString();
   }
+
+  /// Avisa de que la librería ha ejecutado una llamada y el modelo vuelve a
+  /// generar: el texto nuevo no debe quedar pegado al anterior.
+  void markToolCallBoundary() => _separatorPending = true;
 
   /// Devuelve el texto retenido al terminar la respuesta, si no era una llamada.
   ///
@@ -103,7 +116,7 @@ final class ToolCallTextFilter {
       if (_allMarkers.any((marker) => marker.startsWith(character))) {
         _heldText.write(character);
       } else {
-        visibleText.write(character);
+        _emit(character, visibleText);
       }
     } else {
       _holdOrRelease(character, visibleText);
@@ -128,10 +141,22 @@ final class ToolCallTextFilter {
     // No era una llamada: se entrega el primer carácter y el resto se vuelve a
     // analizar, porque una llamada puede empezar más adelante («so{"role"…»).
     _heldText.clear();
-    visibleText.write(heldText[0]);
+    _emit(heldText[0], visibleText);
     for (final pendingCharacter in heldText.substring(1).split('')) {
       _process(pendingCharacter, visibleText);
     }
+  }
+
+  /// Entrega [character] y, si viene justo tras una llamada quitada y el texto
+  /// quedaría pegado, antes un espacio.
+  void _emit(String character, StringBuffer visibleText) {
+    final isSpace = character.trim().isEmpty;
+    if (_separatorPending && !isSpace && _lastVisibleCharacter.isNotEmpty && _lastVisibleCharacter.trim().isNotEmpty) {
+      visibleText.write(' ');
+    }
+    _separatorPending = false;
+    visibleText.write(character);
+    _lastVisibleCharacter = character;
   }
 
   void _skipCallCharacter(String character) {
@@ -154,6 +179,7 @@ final class ToolCallTextFilter {
   /// Cierra la llamada en curso y, si era de la sintaxis de Gemma, la notifica.
   void _finishCall() {
     _insideCall = false;
+    _separatorPending = true;
     final toolName = _textualToolName;
     _textualToolName = null;
     if (toolName == null) return;

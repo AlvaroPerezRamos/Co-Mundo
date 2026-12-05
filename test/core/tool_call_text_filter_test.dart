@@ -53,6 +53,23 @@ void main() {
     expect(filterInPieces('Termina en llave {'), 'Termina en llave {');
   });
 
+  test('separa con un espacio el texto que quedaría pegado tras quitar la llamada', () {
+    // Caso real del móvil: «…el ciclo del agua.El agua se evapora…».
+    expect(
+      filterInPieces('Mira el ciclo del agua.${leakedCall}El agua se evapora.'),
+      'Mira el ciclo del agua. El agua se evapora.',
+    );
+    expect(filterInPieces('Mira.\n${leakedCall}El agua.'), 'Mira.\nEl agua.', reason: 'ya hay un salto de línea');
+    expect(filterInPieces('${leakedCall}El agua.'), 'El agua.', reason: 'no hay texto antes');
+  });
+
+  test('tras una llamada que ejecuta la librería, el texto nuevo no queda pegado', () {
+    final filter = ToolCallTextFilter();
+    final firstGeneration = filter.add('Mira el ciclo del agua.');
+    filter.markToolCallBoundary();
+    expect('$firstGeneration${filter.add('El agua se evapora.')}', 'Mira el ciclo del agua. El agua se evapora.');
+  });
+
   test('descarta una llamada que se queda sin cerrar', () {
     expect(filterInPieces('Texto {"role":"assistant","tool_ca'), 'Texto ');
   });
