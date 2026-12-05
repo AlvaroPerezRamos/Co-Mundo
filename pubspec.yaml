@@ -1,7 +1,7 @@
 name: co_mundo
 description: "Co-Mundo: app móvil para niños que explica en voz alta lo que fotografían, con IA ejecutada íntegramente en el dispositivo."
 publish_to: 'none'
-version: 1.0.0+2
+version: 1.0.0+3
 
 environment:
   sdk: ^3.14.0
