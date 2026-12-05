@@ -93,6 +93,42 @@ void main() {
     expect(lastQuery.text, endsWith('¿De qué color es?'));
   });
 
+  test('al cambiar de edad o de idioma, la conversación nueva no arrastra las respuestas anteriores', () async {
+    await conversation.startPhotoTopic(photo);
+    languageModel.scriptedReplies.addAll(['El agua sube y baja.', 'El agua se evapora y forma nubes.']);
+    await ask('¿Por qué llueve?');
+
+    await conversation.restartKeepingPhoto(keepTurns: false);
+    await ask('¿Por qué llueve?');
+
+    final lastQuery = languageModel.receivedQueries.last;
+    expect(languageModel.systemInstructions, hasLength(2));
+    expect(lastQuery.imageBytes, isNotNull, reason: 'la foto se conserva');
+    expect(lastQuery.text, '¿Por qué llueve?', reason: 'sin resumen de la respuesta anterior');
+  });
+
+  test('al cambiar el motor se conserva el historial y se resume', () async {
+    await conversation.startPhotoTopic(photo);
+    languageModel.scriptedReplies.addAll(['Es un osito.', 'Es marrón.']);
+    await ask('¿Qué es?');
+
+    await conversation.restartKeepingPhoto();
+    await ask('¿De qué color es?');
+    expect(languageModel.receivedQueries.last.text, contains('Es un osito.'));
+  });
+
+  test('sin foto, el resumen no habla de «la misma foto»', () async {
+    languageModel.scriptedReplies.addAll(['Llueve porque el agua sube.', 'Sí, mucho.']);
+    await ask('¿Por qué llueve?');
+
+    languageModel.simulatedContextTokens = ModelConfig.contextRebuildThresholdTokens + 1;
+    await ask('¿Llueve mucho?');
+
+    final lastQuery = languageModel.receivedQueries.last;
+    expect(lastQuery.text, contains('Llueve porque el agua sube.'));
+    expect(lastQuery.text, isNot(contains('foto')));
+  });
+
   test('si el filtro lo bloquea todo, responde con la alternativa prudente', () async {
     languageModel.scriptedReplies.add('¿Te gustaría tocarlo?');
     final result = await ask('¿Qué es esto?');

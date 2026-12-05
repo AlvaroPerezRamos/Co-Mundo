@@ -505,16 +505,17 @@ class BuddyController extends Notifier<BuddyState> {
         previous?.language != next.language || previous?.effectiveChildAge != next.effectiveChildAge;
     if (instructionChanged) {
       // La instrucción de sistema depende del idioma y de la edad: hace falta conversación nueva.
-      unawaited(_restartConversationKeepingPhoto());
+      unawaited(_restartConversationForNewInstruction());
     }
     if (previous != null && previous.engineSettings != next.engineSettings) {
       unawaited(_applyEngineSettings(next.engineSettings));
     }
   }
 
-  /// Abre una conversación nueva sobre la misma foto y la vuelve a enviar al modelo.
-  Future<void> _restartConversationKeepingPhoto() async {
-    await _conversation.restartKeepingPhoto();
+  /// Abre una conversación nueva sobre la misma foto, sin el historial (que
+  /// está en otro idioma o nivel), y vuelve a enviar la foto al modelo.
+  Future<void> _restartConversationForNewInstruction() async {
+    await _conversation.restartKeepingPhoto(keepTurns: false);
     if (ref.mounted) await _preparePhotoInBackground();
   }
 

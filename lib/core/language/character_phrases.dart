@@ -90,7 +90,9 @@ abstract interface class CharacterPhrases {
 
   /// Prefijo con el resumen de la conversación anterior, que se envía cuando
   /// se abre una conversación nueva por falta de contexto.
-  String conversationSummary(List<({String question, String answer})> previousTurns);
+  ///
+  /// [aboutPhoto] indica si hay una foto: sin ella no se habla de «la misma foto».
+  String conversationSummary(List<({String question, String answer})> previousTurns, {required bool aboutPhoto});
 
   /// Indica si [heardText] es la orden de voz para hacer una foto.
   bool isPhotoCommand(String heardText);
@@ -162,11 +164,12 @@ final class SpanishCharacterPhrases implements CharacterPhrases {
       'pregunte, respóndele con normalidad, según tus instrucciones.';
 
   @override
-  String conversationSummary(List<({String question, String answer})> previousTurns) {
+  String conversationSummary(List<({String question, String answer})> previousTurns, {required bool aboutPhoto}) {
     final summaryLines = [
       for (final turn in previousTurns) 'El niño dijo: «${turn.question}». Tú respondiste: «${turn.answer}».',
     ];
-    return 'Seguimos hablando de la misma foto. Esto es lo que hemos hablado:\n'
+    final opening = aboutPhoto ? 'Seguimos hablando de la misma foto.' : 'Seguimos con la conversación.';
+    return '$opening Esto es lo que hemos hablado:\n'
         '${summaryLines.join('\n')}\n'
         'Ahora el niño dice: ';
   }
@@ -247,11 +250,12 @@ final class EnglishCharacterPhrases implements CharacterPhrases {
       'child asks, answer them normally, following your instructions.';
 
   @override
-  String conversationSummary(List<({String question, String answer})> previousTurns) {
+  String conversationSummary(List<({String question, String answer})> previousTurns, {required bool aboutPhoto}) {
     final summaryLines = [
       for (final turn in previousTurns) 'The child said: "${turn.question}". You answered: "${turn.answer}".',
     ];
-    return "We're still talking about the same photo. This is what we said:\n"
+    final opening = aboutPhoto ? "We're still talking about the same photo." : "We're carrying on our conversation.";
+    return '$opening This is what we said:\n'
         '${summaryLines.join('\n')}\n'
         'Now the child says: ';
   }
