@@ -151,7 +151,19 @@ Falta medir la foto en GPU y repetir las medidas con la instrucción de preparac
   - Las líneas de log de las respuestas largas se cortaban y la consola leía mal las tildes. Ahora van en trozos y solo en ASCII (`TurnLog`).
 - **Exactitud:** en inglés, con 9 años, dijo que llueve cuando «el agua del cielo se calienta», que no es correcto; en el resto de edades la explicación era correcta.
 
-Falta repetir la prueba con la instrucción v13 y volver a lanzar la prueba de herramientas del diagnóstico, para comprobar que el cambio no hace que enseñe dibujos fuera de tema.
+**Comprobación con la v13** (español, sin historial): con 11 y 12 años ya enseña el ciclo del agua, y la conversación nueva tras cambiar la edad llega sin el resumen de la anterior. La prueba de herramientas del diagnóstico (español, 6 años) mejora un poco y no enseña dibujos fuera de tema:
+
+| Medida | v12 | v13 |
+| ------ | --- | --- |
+| Aciertos | 15/20 (75 %) | 16/20 (80 %) |
+| Dibujo correcto cuando tocaba | 7/12 | 8/12 |
+| Dibujo cuando no tocaba | 0/8 | 0/8 |
+| Mediana hasta el dibujo | 11,55 s | 11,42 s |
+| Mediana del primer token | 10,83 s | 10,01 s |
+
+Ahora acierta «¿De dónde sale el agua de los ríos?». Sigue sin relacionar las preguntas que no nombran el tema: las raíces, las patas de los insectos, por qué se hace de noche y por qué sale el sol.
+
+En una respuesta con dibujo, el texto de antes y el de después de la llamada salían pegados («…del agua.El agua se evapora…»): ahora `ToolCallTextFilter` añade un espacio.
 
 ## 6. Pendiente de verificar
 

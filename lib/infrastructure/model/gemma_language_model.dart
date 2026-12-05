@@ -276,14 +276,6 @@ class GemmaLanguageModel implements LanguageModel {
     await chat.addQueryChunk(
       Message(text: query.text, isUser: true, imageBytes: query.imageBytes, audioBytes: query.audioWavBytes),
     );
-    // Gemma 4 E2B, cuando usa la herramienta, devuelve solo la llamada y ningún
-    // texto. Este bucle de la librería ejecuta la herramienta, le devuelve el
-    // resultado al modelo y vuelve a generar para que siga hablando.
-    final responses = chat.generateChatResponseWithTools(
-      onToolCall: (call) => _answerToolCall(call, onDiagramRequested),
-      maxToolTurns: _maxToolTurns,
-      isCancelled: () => _generationStopped,
-    );
     // Las llamadas que llegan como texto se quitan aquí:
     // - si el modelo escribe texto antes de llamar a la herramienta, la librería
     //   devuelve también el JSON de la llamada como texto;
@@ -299,6 +291,18 @@ class GemmaLanguageModel implements LanguageModel {
         );
         if (topic != null) onDiagramRequested?.call(topic);
       },
+    );
+    // Gemma 4 E2B, cuando usa la herramienta, devuelve solo la llamada y ningún
+    // texto. Este bucle de la librería ejecuta la herramienta, le devuelve el
+    // resultado al modelo y vuelve a generar para que siga hablando.
+    final responses = chat.generateChatResponseWithTools(
+      onToolCall: (call) {
+        // El texto que genere después no debe quedar pegado al de antes de la llamada.
+        toolCallFilter.markToolCallBoundary();
+        return _answerToolCall(call, onDiagramRequested);
+      },
+      maxToolTurns: _maxToolTurns,
+      isCancelled: () => _generationStopped,
     );
     await for (final response in responses) {
       switch (response) {
