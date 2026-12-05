@@ -7,36 +7,34 @@
 // Autores: Alejandro Feo Martín, Keran Miranda González, Álvaro Pérez Ramos
 // Fecha: 2026-12-04
 // Versión: 1.0.0
-// Descripción: Tests de la línea de log de cada turno, usada para recoger las pruebas en el móvil.
+// Descripción: Tests de las líneas de log de cada turno, usadas para recoger las pruebas en el móvil.
 
-import 'dart:convert';
-
+import 'package:co_mundo/application/diagnostics/turn_log.dart';
 import 'package:co_mundo/application/diagnostics/turn_trace.dart';
 import 'package:co_mundo/application/listening/hearing_strategy.dart';
 import 'package:co_mundo/domain/models/engine_settings.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Quita el prefijo de [logLine] y devuelve el JSON como mapa.
-Map<String, dynamic> decodeLogLine(String logLine) {
-  expect(logLine, startsWith('${TurnTrace.logLinePrefix} '));
-  return jsonDecode(logLine.substring(TurnTrace.logLinePrefix.length + 1)) as Map<String, dynamic>;
-}
-
 void main() {
-  test('la línea de log es una sola línea con el prefijo y los datos del turno', () {
+  test('el turno se escribe con todos sus datos, el idioma y la edad, y se vuelve a leer igual', () {
     final trace = TurnTrace(kind: TurnKind.voice, hearingMethod: HearingMethod.audioToModel)
       ..engine = const EngineSettings()
+      ..languageTag = 'es-ES'
+      ..childAge = 4
       ..transcript = '¿Por qué\nvuela?'
       ..firstTokenMilliseconds = 5300
       ..totalMilliseconds = 17800
       ..spokenAnswer = 'Vuela porque mueve las alas.'
       ..outcome = TurnOutcome.correct;
 
-    final logLine = trace.toLogLine();
-    expect(logLine, isNot(contains('\n')), reason: 'los saltos de línea van escapados en el JSON');
+    final logLines = trace.toLogLines();
+    expect(logLines, everyElement(startsWith('${TurnLog.linePrefix} ')));
+    expect(logLines, everyElement(isNot(contains('\n'))), reason: 'cada línea es una sola línea');
 
-    final turnData = decodeLogLine(logLine);
+    final turnData = TurnLog.decode(logLines.join('\n')).single;
     expect(turnData['kind'], 'voice');
+    expect(turnData['language'], 'es-ES');
+    expect(turnData['childAge'], 4);
     expect(turnData['hearingMethod'], 'audioToModel');
     expect(turnData['engine'], 'CPU');
     expect(turnData['outcome'], 'correct');
@@ -46,9 +44,9 @@ void main() {
     expect(turnData['spokenAnswer'], 'Vuela porque mueve las alas.');
   });
 
-  test('la instrucción larga se corta para no superar el límite de logcat', () {
+  test('la instrucción larga se recorta', () {
     final trace = TurnTrace(kind: TurnKind.typed)..prompt = 'a' * (TurnTrace.maximumLoggedPromptLength + 500);
-    final loggedPrompt = decodeLogLine(trace.toLogLine())['prompt'] as String;
+    final loggedPrompt = TurnLog.decode(trace.toLogLines().join('\n')).single['prompt'] as String;
     expect(loggedPrompt.length, TurnTrace.maximumLoggedPromptLength + 1);
     expect(loggedPrompt, endsWith('…'));
   });
