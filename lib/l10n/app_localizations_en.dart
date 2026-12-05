@@ -128,6 +128,57 @@ class AppLocalizationsEn extends AppLocalizations {
       'Only voices that work offline are offered. To get more, download them in the Android settings, under \"Text-to-speech output\".';
 
   @override
+  String get parentsSectionLook => 'Character';
+
+  @override
+  String get parentsLookSubtitle => 'Choose with the child how their buddy looks.';
+
+  @override
+  String get parentsLookBackground => 'Background';
+
+  @override
+  String get parentsLookColor => 'Color';
+
+  @override
+  String get parentsLookAntenna => 'Antenna';
+
+  @override
+  String lookBackgroundName(String background) {
+    String _temp0 = intl.Intl.selectLogic(background, {
+      'daySky': 'Daytime sky',
+      'sunset': 'Sunset',
+      'night': 'Night',
+      'forest': 'Forest',
+      'other': '–',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String lookColorName(String color) {
+    String _temp0 = intl.Intl.selectLogic(color, {
+      'sunny': 'Yellow',
+      'mint': 'Mint',
+      'berry': 'Raspberry',
+      'lavender': 'Lavender',
+      'other': '–',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String lookAntennaName(String antennaTip) {
+    String _temp0 = intl.Intl.selectLogic(antennaTip, {
+      'ball': 'Ball',
+      'star': 'Star',
+      'heart': 'Heart',
+      'flower': 'Flower',
+      'other': '–',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get parentsSectionListening => 'Listening';
 
   @override

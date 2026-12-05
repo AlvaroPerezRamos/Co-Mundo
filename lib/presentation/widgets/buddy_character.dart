@@ -19,6 +19,45 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../domain/models/buddy_look.dart';
+
+/// Colores del cuerpo de un [BuddyColor].
+typedef BodyColors = ({Color light, Color body, Color shade, Color cheek});
+
+/// Colores del cuerpo de cada [BuddyColor].
+///
+/// `light`, `body` y `shade` van de dentro afuera en el degradado del cuerpo
+/// (la sombra pinta también la antena). `cheek` es el de los mofletes: en el
+/// cuerpo rosa, el rosa de siempre apenas se distingue y se oscurece.
+extension BuddyBodyColors on BuddyColor {
+  /// Brillo, color principal, sombra y mofletes.
+  BodyColors get bodyColors => switch (this) {
+    BuddyColor.sunny => (
+      light: const Color(0xFFFFE2BF),
+      body: Palette.body,
+      shade: Palette.bodyShade,
+      cheek: Palette.cheek,
+    ),
+    BuddyColor.mint => (
+      light: const Color(0xFFE3FFF1),
+      body: const Color(0xFFA8E6C5),
+      shade: const Color(0xFF6FC59B),
+      cheek: Palette.cheek,
+    ),
+    BuddyColor.berry => (
+      light: const Color(0xFFFFE4EE),
+      body: const Color(0xFFFFB3CB),
+      shade: const Color(0xFFEE8AAB),
+      cheek: const Color(0xFFE0607F),
+    ),
+    BuddyColor.lavender => (
+      light: const Color(0xFFF1EAFF),
+      body: const Color(0xFFC9B6F2),
+      shade: const Color(0xFFA28BDB),
+      cheek: Palette.cheek,
+    ),
+  };
+}
 
 /// Expresión del personaje, derivada de la fase de la app.
 enum BuddyMood {
@@ -54,6 +93,7 @@ class BuddyCharacter extends StatefulWidget {
     required this.spokenWordCount,
     this.size = 240,
     this.onTap,
+    this.look = const BuddyLook(),
   });
 
   /// Expresión actual.
@@ -70,6 +110,9 @@ class BuddyCharacter extends StatefulWidget {
 
   /// Acción al tocar al personaje (interrumpirlo).
   final VoidCallback? onTap;
+
+  /// Color del cuerpo y remate de la antena (el fondo no lo pinta este widget).
+  final BuddyLook look;
 
   @override
   State<BuddyCharacter> createState() => _BuddyCharacterState();
@@ -179,6 +222,8 @@ class _BuddyCharacterState extends State<BuddyCharacter> with TickerProviderStat
                 isTalking: widget.isTalking.value,
                 loopProgress: _idleLoop.value,
                 bounce: bounceAmount,
+                bodyColors: widget.look.color.bodyColors,
+                antennaTip: widget.look.antennaTip,
               ),
             ),
           );
@@ -198,6 +243,8 @@ class _BuddyPainter extends CustomPainter {
     required this.isTalking,
     required this.loopProgress,
     required this.bounce,
+    required this.bodyColors,
+    required this.antennaTip,
   });
 
   final BuddyMood mood;
@@ -207,6 +254,8 @@ class _BuddyPainter extends CustomPainter {
   final bool isTalking;
   final double loopProgress;
   final double bounce;
+  final BodyColors bodyColors;
+  final AntennaTip antennaTip;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -234,10 +283,10 @@ class _BuddyPainter extends CustomPainter {
     canvas.drawOval(
       bodyRect,
       Paint()
-        ..shader = const RadialGradient(
-          center: Alignment(-0.35, -0.45),
+        ..shader = RadialGradient(
+          center: const Alignment(-0.35, -0.45),
           radius: 1.05,
-          colors: [Color(0xFFFFE2BF), Palette.body, Palette.bodyShade],
+          colors: [bodyColors.light, bodyColors.body, bodyColors.shade],
           stops: [0, 0.55, 1],
         ).createShader(bodyRect),
     );
@@ -265,18 +314,76 @@ class _BuddyPainter extends CustomPainter {
         : math.sin(breathing * math.pi) * 0.06;
     final base = Offset(0, -radius * 0.92);
     final tip = base + Offset(math.sin(swayAngle) * radius * 0.32, -radius * 0.30);
-    canvas
-      ..drawPath(
-        Path()
-          ..moveTo(base.dx, base.dy)
-          ..quadraticBezierTo(base.dx + radius * 0.05, base.dy - radius * 0.2, tip.dx, tip.dy),
-        Paint()
-          ..color = Palette.bodyShade
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = radius * 0.05
-          ..strokeCap = StrokeCap.round,
-      )
-      ..drawCircle(tip, radius * 0.09, Paint()..color = Palette.cheek);
+    canvas.drawPath(
+      Path()
+        ..moveTo(base.dx, base.dy)
+        ..quadraticBezierTo(base.dx + radius * 0.05, base.dy - radius * 0.2, tip.dx, tip.dy),
+      Paint()
+        ..color = bodyColors.shade
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = radius * 0.05
+        ..strokeCap = StrokeCap.round,
+    );
+    _paintAntennaTip(canvas, tip, radius);
+  }
+
+  /// Remate de la antena en [tip]: bolita, estrella, corazón o flor.
+  void _paintAntennaTip(Canvas canvas, Offset tip, double radius) {
+    final tipPaint = Paint()..color = Palette.cheek;
+    switch (antennaTip) {
+      case AntennaTip.ball:
+        canvas.drawCircle(tip, radius * 0.09, tipPaint);
+      case AntennaTip.star:
+        final starPath = Path();
+        const starPoints = 5;
+        for (var pointIndex = 0; pointIndex < starPoints * 2; pointIndex++) {
+          // Alterna puntas (radio grande) y huecos (radio pequeño), empezando arriba.
+          final pointRadius = radius * (pointIndex.isEven ? 0.14 : 0.06);
+          final angle = -math.pi / 2 + pointIndex * math.pi / starPoints;
+          final point = tip + Offset(math.cos(angle) * pointRadius, math.sin(angle) * pointRadius);
+          if (pointIndex == 0) {
+            starPath.moveTo(point.dx, point.dy);
+          } else {
+            starPath.lineTo(point.dx, point.dy);
+          }
+        }
+        canvas.drawPath(starPath..close(), tipPaint);
+      case AntennaTip.heart:
+        final heartSize = radius * 0.13;
+        canvas.drawPath(
+          Path()
+            ..moveTo(tip.dx, tip.dy + heartSize * 0.9)
+            ..cubicTo(
+              tip.dx - heartSize * 1.4,
+              tip.dy - heartSize * 0.1,
+              tip.dx - heartSize * 0.6,
+              tip.dy - heartSize * 1.1,
+              tip.dx,
+              tip.dy - heartSize * 0.35,
+            )
+            ..cubicTo(
+              tip.dx + heartSize * 0.6,
+              tip.dy - heartSize * 1.1,
+              tip.dx + heartSize * 1.4,
+              tip.dy - heartSize * 0.1,
+              tip.dx,
+              tip.dy + heartSize * 0.9,
+            )
+            ..close(),
+          tipPaint,
+        );
+      case AntennaTip.flower:
+        const petalCount = 5;
+        for (var petalIndex = 0; petalIndex < petalCount; petalIndex++) {
+          final angle = -math.pi / 2 + petalIndex * 2 * math.pi / petalCount;
+          canvas.drawCircle(
+            tip + Offset(math.cos(angle) * radius * 0.075, math.sin(angle) * radius * 0.075),
+            radius * 0.06,
+            tipPaint,
+          );
+        }
+        canvas.drawCircle(tip, radius * 0.05, Paint()..color = const Color(0xFFFFE08A));
+    }
   }
 
   void _paintFace(Canvas canvas, double radius) {
@@ -328,7 +435,7 @@ class _BuddyPainter extends CustomPainter {
       }
     }
     // Mofletes.
-    final cheekPaint = Paint()..color = Palette.cheek.withValues(alpha: 0.55);
+    final cheekPaint = Paint()..color = bodyColors.cheek.withValues(alpha: 0.55);
     canvas
       ..drawOval(
         Rect.fromCenter(center: Offset(-radius * 0.62, radius * 0.14), width: radius * 0.3, height: radius * 0.17),

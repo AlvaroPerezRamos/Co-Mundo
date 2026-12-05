@@ -9,6 +9,7 @@
 // Versión: 1.0.0
 // Descripción: Tests de las preferencias del adulto y su persistencia entre sesiones.
 
+import 'package:co_mundo/domain/models/buddy_look.dart';
 import 'package:co_mundo/domain/models/child_age.dart';
 import 'package:co_mundo/state/providers.dart';
 import 'package:co_mundo/state/settings_controller.dart';
@@ -73,6 +74,33 @@ void main() {
   test('copyWith sin voiceName conserva la voz elegida', () {
     const settings = AppSettings(voiceName: 'es-es-x-eed-local');
     expect(settings.copyWith(speechRate: 0.6).voiceName, 'es-es-x-eed-local');
+  });
+
+  test('el aspecto del personaje se guarda entre sesiones', () async {
+    const chosenLook = BuddyLook(
+      background: SceneBackground.night,
+      color: BuddyColor.lavender,
+      antennaTip: AntennaTip.star,
+    );
+    final firstSession = createContainer();
+    await firstSession.read(settingsProvider.notifier).update((current) => current.copyWith(buddyLook: chosenLook));
+    firstSession.dispose();
+
+    final secondSession = createContainer();
+    addTearDown(secondSession.dispose);
+    expect(secondSession.read(settingsProvider).buddyLook, chosenLook);
+  });
+
+  test('un aspecto guardado con nombres desconocidos vuelve al de por defecto', () async {
+    SharedPreferences.setMockInitialValues({
+      'co_mundo.look.background': 'volcán',
+      'co_mundo.look.color': 'arcoíris',
+      'co_mundo.look.antenna_tip': 'cohete',
+    });
+    preferences = await SharedPreferences.getInstance();
+    final container = createContainer();
+    addTearDown(container.dispose);
+    expect(container.read(settingsProvider).buddyLook, const BuddyLook());
   });
 
   test('una edad guardada fuera de rango se ajusta al cargarla', () async {

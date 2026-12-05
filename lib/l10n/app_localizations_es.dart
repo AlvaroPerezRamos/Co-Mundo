@@ -128,6 +128,57 @@ class AppLocalizationsEs extends AppLocalizations {
       'Solo se ofrecen voces que funcionan sin internet. Para tener más, descárgalas en los ajustes de Android, en «Salida de texto a voz».';
 
   @override
+  String get parentsSectionLook => 'Personaje';
+
+  @override
+  String get parentsLookSubtitle => 'Elige con el niño cómo se ve su compañero.';
+
+  @override
+  String get parentsLookBackground => 'Fondo';
+
+  @override
+  String get parentsLookColor => 'Color';
+
+  @override
+  String get parentsLookAntenna => 'Antena';
+
+  @override
+  String lookBackgroundName(String background) {
+    String _temp0 = intl.Intl.selectLogic(background, {
+      'daySky': 'Cielo de día',
+      'sunset': 'Atardecer',
+      'night': 'Noche',
+      'forest': 'Bosque',
+      'other': '–',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String lookColorName(String color) {
+    String _temp0 = intl.Intl.selectLogic(color, {
+      'sunny': 'Amarillo',
+      'mint': 'Menta',
+      'berry': 'Frambuesa',
+      'lavender': 'Lavanda',
+      'other': '–',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String lookAntennaName(String antennaTip) {
+    String _temp0 = intl.Intl.selectLogic(antennaTip, {
+      'ball': 'Bolita',
+      'star': 'Estrella',
+      'heart': 'Corazón',
+      'flower': 'Flor',
+      'other': '–',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get parentsSectionListening => 'Escucha';
 
   @override

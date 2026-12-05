@@ -16,6 +16,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../application/listening/hearing_strategy.dart';
 import '../core/language/app_language.dart';
+import '../domain/models/buddy_look.dart';
 import '../domain/models/child_age.dart';
 import '../domain/models/engine_settings.dart';
 import 'providers.dart';
@@ -26,6 +27,7 @@ final class AppSettings {
   const AppSettings({
     this.speechRate = 0.45,
     this.voiceName,
+    this.buddyLook = const BuddyLook(),
     this.language = AppLanguage.defaultLanguage,
     this.saveMemories = false,
     this.handsFree = true,
@@ -44,6 +46,9 @@ final class AppSettings {
   /// Es el identificador interno del motor de voz. Si deja de estar instalada,
   /// la app vuelve sola a la mejor disponible.
   final String? voiceName;
+
+  /// Fondo, color del cuerpo y remate de la antena del personaje.
+  final BuddyLook buddyLook;
 
   /// Idioma de la conversación.
   final AppLanguage language;
@@ -80,6 +85,7 @@ final class AppSettings {
   AppSettings copyWith({
     double? speechRate,
     String? Function()? voiceName,
+    BuddyLook? buddyLook,
     AppLanguage? language,
     bool? saveMemories,
     bool? handsFree,
@@ -90,6 +96,7 @@ final class AppSettings {
   }) => AppSettings(
     speechRate: speechRate ?? this.speechRate,
     voiceName: voiceName == null ? this.voiceName : voiceName(),
+    buddyLook: buddyLook ?? this.buddyLook,
     language: language ?? this.language,
     saveMemories: saveMemories ?? this.saveMemories,
     handsFree: handsFree ?? this.handsFree,
@@ -104,6 +111,9 @@ final class AppSettings {
 class SettingsController extends Notifier<AppSettings> {
   static const String _speechRateKey = 'co_mundo.speech_rate';
   static const String _voiceNameKey = 'co_mundo.voice_name';
+  static const String _backgroundKey = 'co_mundo.look.background';
+  static const String _buddyColorKey = 'co_mundo.look.color';
+  static const String _antennaTipKey = 'co_mundo.look.antenna_tip';
   static const String _languageKey = 'co_mundo.language';
   static const String _saveMemoriesKey = 'co_mundo.save_memories';
   static const String _handsFreeKey = 'co_mundo.hands_free';
@@ -122,9 +132,16 @@ class SettingsController extends Notifier<AppSettings> {
     final computeUnits = ComputeUnit.values.asNameMap();
     final defaultEngine = defaults.engineSettings;
     final storedChildAge = preferences.getInt(_childAgeKey);
+    final defaultLook = defaults.buddyLook;
     return AppSettings(
       speechRate: preferences.getDouble(_speechRateKey) ?? defaults.speechRate,
       voiceName: preferences.getString(_voiceNameKey),
+      // Un nombre desconocido (por ejemplo, de una versión futura) vuelve al aspecto por defecto.
+      buddyLook: BuddyLook(
+        background: SceneBackground.values.asNameMap()[preferences.getString(_backgroundKey)] ?? defaultLook.background,
+        color: BuddyColor.values.asNameMap()[preferences.getString(_buddyColorKey)] ?? defaultLook.color,
+        antennaTip: AntennaTip.values.asNameMap()[preferences.getString(_antennaTipKey)] ?? defaultLook.antennaTip,
+      ),
       language: AppLanguage.fromLocaleTag(preferences.getString(_languageKey)),
       saveMemories: preferences.getBool(_saveMemoriesKey) ?? defaults.saveMemories,
       handsFree: preferences.getBool(_handsFreeKey) ?? defaults.handsFree,
@@ -150,6 +167,9 @@ class SettingsController extends Notifier<AppSettings> {
     } else {
       await preferences.setString(_voiceNameKey, voiceName);
     }
+    await preferences.setString(_backgroundKey, state.buddyLook.background.name);
+    await preferences.setString(_buddyColorKey, state.buddyLook.color.name);
+    await preferences.setString(_antennaTipKey, state.buddyLook.antennaTip.name);
     await preferences.setString(_languageKey, state.language.localeTag);
     await preferences.setBool(_saveMemoriesKey, state.saveMemories);
     await preferences.setBool(_handsFreeKey, state.handsFree);

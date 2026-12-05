@@ -15,6 +15,8 @@
 /// el adulto los pone la interfaz en su idioma.
 library;
 
+import 'dart:convert';
+
 import '../../domain/models/diagram_topic.dart';
 import '../../domain/models/engine_settings.dart';
 import '../listening/hearing_strategy.dart';
@@ -144,6 +146,51 @@ class TurnTrace {
 
   /// Milisegundos transcurridos desde el inicio del turno.
   int get elapsedMilliseconds => _stopwatch.elapsedMilliseconds;
+
+  /// Prefijo de las líneas de [toLogLine], para buscarlas en el log de `flutter run`.
+  static const String logLinePrefix = 'CO_MUNDO_TURN';
+
+  /// Longitud máxima de la instrucción enviada al modelo en [toLogLine]; el
+  /// resto se corta para no superar el límite de longitud de línea de logcat.
+  static const int maximumLoggedPromptLength = 1500;
+
+  /// El turno en una sola línea: [logLinePrefix] seguido de un JSON con todos
+  /// los datos que muestra el diagnóstico.
+  ///
+  /// Sirve para recoger las pruebas en el móvil a partir del log de
+  /// `flutter run`, sin copiar a mano la pantalla de diagnóstico. Los tiempos
+  /// van en milisegundos y los enums con su nombre en el código.
+  String toLogLine() {
+    final loggedPrompt = prompt.length > maximumLoggedPromptLength
+        ? '${prompt.substring(0, maximumLoggedPromptLength)}…'
+        : prompt;
+    final turnData = <String, Object?>{
+      'startedAt': startedAt.toIso8601String(),
+      'kind': kind.name,
+      'hearingMethod': hearingMethod?.name,
+      'engine': engine?.textEngineLabel,
+      'visionUnit': engine?.visionUnit.label,
+      'outcome': outcome.name,
+      'reactionMs': reactionMilliseconds,
+      'transcriptMs': transcriptMilliseconds,
+      'photoWaitMs': photoWaitMilliseconds,
+      'firstTokenMs': firstTokenMilliseconds,
+      'firstWordMs': firstAnswerSoundMilliseconds,
+      'totalMs': totalMilliseconds,
+      'imageSent': imageSent,
+      'newConversation': startedNewConversation,
+      'contextTokensBefore': contextTokensBefore,
+      'facesHidden': facesHidden,
+      'faceDetectionFailed': faceDetectionFailed,
+      'diagram': diagram?.name,
+      'transcript': transcript,
+      'prompt': loggedPrompt,
+      'rawAnswer': rawAnswer,
+      'spokenAnswer': spokenAnswer,
+      'blockedSentences': blockedSentences,
+    };
+    return '$logLinePrefix ${jsonEncode(turnData)}';
+  }
 
   /// Formatea [milliseconds] en segundos con dos decimales, o un guion si no hay dato.
   static String formatSeconds(int? milliseconds) =>
