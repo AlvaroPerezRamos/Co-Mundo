@@ -90,6 +90,16 @@ void main() {
     );
   });
 
+  test('en todos los idiomas pide abrir la cámara con take_photo cuando el niño pide una foto', () {
+    for (final language in AppLanguage.values) {
+      expect(
+        SystemInstruction.build(language: language, childAge: ChildAge.assumed),
+        contains('take_photo'),
+        reason: language.localeTag,
+      );
+    }
+  });
+
   test('en todos los idiomas recuerda los dibujos y la herramienta show_diagram', () {
     for (final language in AppLanguage.values) {
       expect(

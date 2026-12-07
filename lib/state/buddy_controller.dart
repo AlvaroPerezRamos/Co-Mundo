@@ -369,6 +369,17 @@ class BuddyController extends Notifier<BuddyState> {
         if (!_isCurrent(actionId)) return;
         state = state.copyWith(phase: BuddyPhase.idle, answer: '');
         await _sayCharacterLine(question is AudioQuestion ? _phrases.notHeard : _phrases.confused);
+      case AnswerOutcome.answered when result.photoRequested:
+        // El niño pidió la foto y el modelo lo entendió (por ejemplo, con la
+        // pregunta como audio, donde la app no puede buscar la orden en el texto).
+        await _speechSynthesizer.waitUntilFinished();
+        trace
+          ..totalMilliseconds = trace.elapsedMilliseconds
+          ..outcome = TurnOutcome.photoCommand;
+        _diagnostics.refresh();
+        if (!_isCurrent(actionId)) return;
+        state = state.copyWith(phase: BuddyPhase.idle, answer: '');
+        await tapEye();
       case AnswerOutcome.answered:
         state = state.copyWith(phase: BuddyPhase.answering, answer: result.visibleAnswer);
         _saveMemoryIfEnabled();

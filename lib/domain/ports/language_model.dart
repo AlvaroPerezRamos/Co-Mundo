@@ -92,7 +92,16 @@ abstract interface class LanguageModel {
   /// Si el modelo pide enseñar un diagrama con la herramienta `show_diagram` y
   /// el tema existe en [DiagramTopic], se llama a [onDiagramRequested]. Después
   /// el modelo sigue respondiendo con palabras, que llegan por el mismo flujo.
-  Stream<String> ask(ModelQuery query, {void Function(DiagramTopic topic)? onDiagramRequested});
+  ///
+  /// Si el niño pide hacer una foto y el modelo llama a la herramienta
+  /// `take_photo`, se llama a [onPhotoRequested]. Sin [onPhotoRequested] (por
+  /// ejemplo, en las pruebas del diagnóstico) se le contesta al modelo que la
+  /// cámara no se puede abrir.
+  Stream<String> ask(
+    ModelQuery query, {
+    void Function(DiagramTopic topic)? onDiagramRequested,
+    void Function()? onPhotoRequested,
+  });
 
   /// Interrumpe la generación en curso.
   ///

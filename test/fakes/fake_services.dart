@@ -60,6 +60,9 @@ class FakeLanguageModel implements LanguageModel {
   /// Diagramas que el modelo «pedirá» antes de responder, uno por consulta y en orden.
   final List<DiagramTopic> scriptedDiagrams = [];
 
+  /// Si es `true`, la siguiente consulta «llama» a la herramienta `take_photo`.
+  bool requestPhotoOnNextQuery = false;
+
   /// Configuraciones de motor recibidas, en orden.
   final List<EngineSettings> configuredEngines = [];
 
@@ -112,7 +115,11 @@ class FakeLanguageModel implements LanguageModel {
   }
 
   @override
-  Stream<String> ask(ModelQuery query, {void Function(DiagramTopic topic)? onDiagramRequested}) async* {
+  Stream<String> ask(
+    ModelQuery query, {
+    void Function(DiagramTopic topic)? onDiagramRequested,
+    void Function()? onPhotoRequested,
+  }) async* {
     if (!_conversationOpen) throw StateError('No hay conversación abierta');
     receivedQueries.add(query);
     if (failNextQuery) {
@@ -121,6 +128,10 @@ class FakeLanguageModel implements LanguageModel {
     }
     // Como Gemma 4: la llamada a la herramienta llega antes del texto de la respuesta.
     if (scriptedDiagrams.isNotEmpty) onDiagramRequested?.call(scriptedDiagrams.removeAt(0));
+    if (requestPhotoOnNextQuery) {
+      requestPhotoOnNextQuery = false;
+      onPhotoRequested?.call();
+    }
     final reply = scriptedReplies.isEmpty ? 'Vale.' : scriptedReplies.removeAt(0);
     _stopRequested = false;
     for (final word in reply.split(' ')) {
@@ -283,6 +294,9 @@ class FakeVoiceRecorder implements VoiceRecorder {
 
 /// Cámara simulada.
 class FakePhotoCamera implements PhotoCamera {
+  /// Veces que se ha abierto la cámara.
+  int openCount = 0;
+
   @override
   bool get isReady => false;
 
@@ -290,7 +304,9 @@ class FakePhotoCamera implements PhotoCamera {
   Future<PermissionOutcome> ensurePermission() async => PermissionOutcome.granted;
 
   @override
-  Future<void> open() async {}
+  Future<void> open() async {
+    openCount++;
+  }
 
   @override
   Widget? buildPreview() => null;

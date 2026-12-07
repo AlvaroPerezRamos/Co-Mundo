@@ -54,6 +54,19 @@ void main() {
     expect(languageModel.systemInstructions, hasLength(1));
   });
 
+  test('si el modelo pide la foto, no es un fallo aunque no diga nada y no entra en el historial', () async {
+    await conversation.startPhotoTopic(photo);
+    languageModel
+      ..requestPhotoOnNextQuery = true
+      ..scriptedReplies.add('');
+
+    final result = await ask('¡Saca la foto!');
+
+    expect(result.outcome, AnswerOutcome.answered);
+    expect(result.photoRequested, isTrue);
+    expect(conversation.turns, isEmpty);
+  });
+
   test('la pregunta llega al modelo tal cual, sin envoltorios', () async {
     await conversation.startPhotoTopic(photo);
     await ask('¿se ha roto');

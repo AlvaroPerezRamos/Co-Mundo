@@ -11,7 +11,7 @@
 
 /// Instrucción de sistema que recibe el modelo al empezar cada conversación.
 ///
-/// Versión 13. La versión 7 corrigió los problemas detectados en la evaluación
+/// Versión 14. La versión 7 corrigió los problemas detectados en la evaluación
 /// de la anterior:
 /// - Responde a lo que dice el niño; la foto es contexto y no se describe por
 ///   sistema (antes describía el suelo e ignoraba la historia del niño).
@@ -56,6 +56,12 @@
 /// y 12 años, en vez de enseñar el ciclo del agua preguntaba «¿Te gustaría ver
 /// cómo funciona el ciclo del agua?» sin usar la herramienta. Ahora se le dice
 /// que no pregunte si quiere verlo y que lo enseñe directamente.
+///
+/// La versión 14 añade la herramienta `take_photo` para la orden «¡saca la
+/// foto!». En la prueba de voz con un vivo V2550, el reconocedor del móvil no
+/// devolvía texto y la pregunta llegaba a Gemma como audio: sin texto, la app
+/// no podía reconocer la orden y la cámara no se abría. Ahora el modelo, que sí
+/// entiende el audio, abre la cámara con la herramienta y no dice nada más.
 library;
 
 import '../../domain/models/child_age.dart';
@@ -122,6 +128,8 @@ abstract final class SystemInstruction {
       'herramienta show_diagram y explícaselo también con palabras; no le preguntes si quiere verlo, enséñaselo. '
       'Si la pregunta no trata de esos temas, no uses '
       'la herramienta, no ofrezcas dibujos y no hables de ellos.\n'
+      'Si el niño te pide que hagas una foto (por ejemplo, «¡saca la foto!» o «haz una foto»), usa la '
+      'herramienta take_photo y no digas nada más.\n'
       'Si en la foto hay varias cosas, habla de la principal: la más grande o la que está en el centro. Llama a '
       'las cosas por su nombre concreto si lo sabes (tiburón y no pez, cabra y no animal, navaja y no '
       'herramienta).\n'
@@ -153,6 +161,8 @@ abstract final class SystemInstruction {
       'also explain it with words; do not ask whether they want to see it, just show it. If the question is not '
       'about those topics, do not use the tool, do not offer '
       'pictures and do not talk about them.\n'
+      'If the child asks you to take a photo (for example, "take the photo" or "take a picture"), use the '
+      'take_photo tool and do not say anything else.\n'
       'If there are several things in the photo, talk about the main one: the biggest or the one in the centre. '
       'Use the specific name of things if you know it (shark, not fish; goat, not animal; penknife, not tool).\n'
       'The question may arrive without question marks or with a misheard word; interpret it sensibly.\n'
