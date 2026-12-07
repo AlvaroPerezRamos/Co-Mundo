@@ -38,6 +38,7 @@ Los scripts, las imágenes descargadas y los registros de la evaluación no est�
 | 14  | Gemma 4 en GPU Adreno con precisión media (fp16) corrompe el texto (LiteRT-LM#3012) | Palabras partidas y letras cirílicas: «unos altav отлисos» | Opción de precisión completa (fp32) y filtro que descarta frases con letras de otro alfabeto |
 | 15  | La foto se procesaba con la primera pregunta, y la librería la procesa en la CPU por defecto | Unos 25 s de más en la primera pregunta de cada foto | La foto se envía al modelo al hacerla, en segundo plano; el motor (CPU o GPU) se elige en el diagnóstico |
 | 16  | Instrucción v7: «amigo curioso y cariñoso», «tono cálido» | En el móvil: «Es una pantalla de ordenador, mi amor. Es donde hacemos muchas cosas divertidas» | Instrucción v8: sin apelativos cariñosos y sin hablar como una persona (pendiente de medir) |
+| 17  | La foto se recortaba y pixelaba dibujándola en la GPU y leyendo los píxeles de vuelta. En un vivo V2550 (GPU Mali, Impeller con Vulkan) esa lectura devolvía otro búfer | En la prueba de voz, 6 de las 8 fotos preparadas en segundo plano eran la pantalla de la app (el personaje): el modelo respondía «día y noche», «mariposa» o «ciclo del agua» | Recorte, escalado y pixelado en la CPU con el paquete `image`, en un isolate aparte |
 
 ### Limitaciones de los modelos evaluados
 

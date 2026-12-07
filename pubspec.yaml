@@ -31,6 +31,9 @@ dependencies:
   # Selector de fotos del sistema, solo para la prueba con fotos del diagnóstico.
   image_picker: ^1.1.2
 
+  # Recorte, escalado y pixelado de la foto en la CPU (leer píxeles de la GPU no es fiable en todos los móviles).
+  image: ^4.5.4
+
   # Detección de caras en el dispositivo (ML Kit, modelos de MediaPipe), para pixelarlas.
   google_mlkit_face_detection: ^0.13.1
   record: ^7.1.2
