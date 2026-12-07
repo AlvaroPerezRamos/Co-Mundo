@@ -6,15 +6,17 @@
 //
 // Autores: Alejandro Feo Martín, Keran Miranda González, Álvaro Pérez Ramos
 // Fecha: 2026-11-17
-// Versión: 1.0.0
+// Versión: 1.1.0
 // Descripción: Preparación de la foto antes de enviarla al modelo.
 
 /// Preparación de la foto antes de enviarla al modelo.
 library;
 
+import 'dart:isolate';
 import 'dart:math' as math;
 import 'dart:typed_data';
-import 'dart:ui' as ui;
+
+import 'package:image/image.dart' as img;
 
 import '../../core/config/model_config.dart';
 
@@ -22,37 +24,43 @@ import '../../core/config/model_config.dart';
 /// del modelo.
 ///
 /// El recorte cuadrado coincide con lo que el niño veía dentro de la pupila
-/// redonda, y al llegar ya al tamaño nativo el motor no deforma la imagen. La
-/// decodificación la hace el motor gráfico de Flutter, no Dart.
+/// redonda, y al llegar ya al tamaño nativo el motor no deforma la imagen.
+///
+/// Todo se hace en la CPU, en un isolate aparte para no frenar la interfaz.
+/// Antes se dibujaba con el motor gráfico de Flutter y se leían los píxeles de
+/// la GPU, pero en algunos móviles (GPU Mali con Impeller y Vulkan) esa lectura
+/// devolvía otro búfer: el modelo recibía la pantalla de la app en vez de la foto.
 abstract final class PhotoPreparer {
-  /// Devuelve [jpegBytes] recortada y reducida a [sidePixels] × [sidePixels], en PNG.
-  static Future<Uint8List> prepareForModel(Uint8List jpegBytes, {int sidePixels = ModelConfig.imageSidePixels}) async {
-    // La decodificación aplica la rotación EXIF de la cámara.
-    final codec = await ui.instantiateImageCodec(jpegBytes);
-    final frame = await codec.getNextFrame();
-    final sourceImage = frame.image;
-    final cropSide = math.min(sourceImage.width, sourceImage.height).toDouble();
-    final cropRect = ui.Rect.fromLTWH(
-      (sourceImage.width - cropSide) / 2,
-      (sourceImage.height - cropSide) / 2,
-      cropSide,
-      cropSide,
-    );
+  /// Devuelve [photoBytes] (JPEG, PNG o WebP) recortada y reducida a
+  /// [sidePixels] × [sidePixels], en PNG.
+  ///
+  /// Lanza [FormatException] si la imagen no se puede leer.
+  static Future<Uint8List> prepareForModel(Uint8List photoBytes, {int sidePixels = ModelConfig.imageSidePixels}) =>
+      Isolate.run(() => _prepare(photoBytes, sidePixels));
 
-    final pictureRecorder = ui.PictureRecorder();
-    ui.Canvas(pictureRecorder).drawImageRect(
-      sourceImage,
-      cropRect,
-      ui.Rect.fromLTWH(0, 0, sidePixels.toDouble(), sidePixels.toDouble()),
-      ui.Paint()..filterQuality = ui.FilterQuality.medium,
-    );
-    final preparedImage = await pictureRecorder.endRecording().toImage(sidePixels, sidePixels);
-    final pngData = await preparedImage.toByteData(format: ui.ImageByteFormat.png);
+  /// Hace el trabajo de [prepareForModel] dentro del isolate.
+  static Uint8List _prepare(Uint8List photoBytes, int sidePixels) {
+    final decodedImage = img.decodeImage(photoBytes);
+    if (decodedImage == null) throw const FormatException('No se pudo leer la foto');
+    // La cámara guarda la foto sin girar e indica el giro en los datos EXIF.
+    final uprightImage = img.bakeOrientation(decodedImage);
 
-    sourceImage.dispose();
-    preparedImage.dispose();
-    codec.dispose();
-    if (pngData == null) throw StateError('No se pudo codificar la foto');
-    return pngData.buffer.asUint8List();
+    final cropSide = math.min(uprightImage.width, uprightImage.height);
+    final squareImage = img.copyCrop(
+      uprightImage,
+      x: (uprightImage.width - cropSide) ~/ 2,
+      y: (uprightImage.height - cropSide) ~/ 2,
+      width: cropSide,
+      height: cropSide,
+    );
+    // Al reducir se hace la media de cada zona, que evita los dientes de sierra;
+    // si la foto es más pequeña que el tamaño del modelo, se interpola.
+    final preparedImage = img.copyResize(
+      squareImage,
+      width: sidePixels,
+      height: sidePixels,
+      interpolation: cropSide > sidePixels ? img.Interpolation.average : img.Interpolation.linear,
+    );
+    return img.encodePng(preparedImage);
   }
 }

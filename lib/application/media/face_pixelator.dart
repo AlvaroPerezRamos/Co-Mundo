@@ -6,21 +6,26 @@
 //
 // Autores: Alejandro Feo Martín, Keran Miranda González, Álvaro Pérez Ramos
 // Fecha: 2026-12-01
-// Versión: 1.0.0
+// Versión: 1.1.0
 // Descripción: Pixelado de las caras de una foto.
 
 /// Pixelado de las caras de una foto.
 library;
 
+import 'dart:isolate';
+import 'dart:math' as math;
 import 'dart:typed_data';
-import 'dart:ui' as ui;
+
+import 'package:image/image.dart' as img;
 
 import '../../domain/models/face_region.dart';
 
-/// Pixela zonas de una imagen con el motor gráfico de Flutter.
+/// Pixela zonas de una imagen en la CPU.
 ///
 /// Se pixela en vez de desenfocar porque un pixelado grueso no se puede
-/// revertir: cada bloque guarda un solo color.
+/// revertir: cada bloque guarda un solo color. Se hace en la CPU, en un isolate
+/// aparte, por el mismo motivo que `PhotoPreparer`: leer los píxeles de la GPU
+/// no es fiable en todos los móviles.
 abstract final class FacePixelator {
   /// Bloques por lado de cada cara: con 6 no se distinguen rasgos.
   static const int defaultBlocksPerSide = 6;
@@ -32,6 +37,7 @@ abstract final class FacePixelator {
   /// Devuelve [pngBytes] (de [width] × [height] píxeles) con [faces] pixeladas, en PNG.
   ///
   /// Si no hay caras, devuelve los mismos bytes sin volver a codificar.
+  /// Lanza [FormatException] si la imagen no se puede leer.
   static Future<Uint8List> pixelate(
     Uint8List pngBytes, {
     required int width,
@@ -41,52 +47,69 @@ abstract final class FacePixelator {
     double margin = defaultMargin,
   }) async {
     if (faces.isEmpty) return pngBytes;
-    final codec = await ui.instantiateImageCodec(pngBytes);
-    final sourceImage = (await codec.getNextFrame()).image;
-    final imageBounds = ui.Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble());
-
-    final recorder = ui.PictureRecorder();
-    final canvas = ui.Canvas(recorder)..drawImage(sourceImage, ui.Offset.zero, ui.Paint());
-    final temporaryImages = <ui.Image>[];
-    for (final face in faces) {
-      final faceRect = _expandedRect(face, width: width, height: height, margin: margin).intersect(imageBounds);
-      if (faceRect.isEmpty) continue;
-      // Se reduce la cara a unos pocos píxeles y se vuelve a ampliar sin suavizar.
-      final blocks = await _downscale(sourceImage, faceRect, blocksPerSide);
-      temporaryImages.add(blocks);
-      canvas.drawImageRect(
-        blocks,
-        ui.Rect.fromLTWH(0, 0, blocksPerSide.toDouble(), blocksPerSide.toDouble()),
-        faceRect,
-        ui.Paint()..filterQuality = ui.FilterQuality.none,
-      );
-    }
-    final resultImage = await recorder.endRecording().toImage(width, height);
-    final pngData = await resultImage.toByteData(format: ui.ImageByteFormat.png);
-
-    for (final image in [sourceImage, resultImage, ...temporaryImages]) {
-      image.dispose();
-    }
-    codec.dispose();
-    if (pngData == null) throw StateError('No se pudo codificar la foto pixelada');
-    return pngData.buffer.asUint8List();
-  }
-
-  /// Rectángulo de la cara en píxeles, ampliado con [margin] por cada lado.
-  static ui.Rect _expandedRect(FaceRegion face, {required int width, required int height, required double margin}) {
-    final faceRect = ui.Rect.fromLTWH(face.left * width, face.top * height, face.width * width, face.height * height);
-    return faceRect.inflate(margin * (faceRect.width > faceRect.height ? faceRect.width : faceRect.height));
-  }
-
-  /// Copia [area] de [source] reducida a [side] × [side] píxeles, haciendo la media de color.
-  static Future<ui.Image> _downscale(ui.Image source, ui.Rect area, int side) {
-    final recorder = ui.PictureRecorder();
-    ui.Canvas(recorder).drawImageRect(
-      source,
-      area,
-      ui.Rect.fromLTWH(0, 0, side.toDouble(), side.toDouble()),
-      ui.Paint()..filterQuality = ui.FilterQuality.medium,
+    return Isolate.run(
+      () =>
+          _pixelate(pngBytes, width: width, height: height, faces: faces, blocksPerSide: blocksPerSide, margin: margin),
     );
-    return recorder.endRecording().toImage(side, side);
+  }
+
+  /// Hace el trabajo de [pixelate] dentro del isolate.
+  static Uint8List _pixelate(
+    Uint8List pngBytes, {
+    required int width,
+    required int height,
+    required List<FaceRegion> faces,
+    required int blocksPerSide,
+    required double margin,
+  }) {
+    final image = img.decodeImage(pngBytes);
+    if (image == null) throw const FormatException('No se pudo leer la foto que hay que pixelar');
+
+    for (final face in faces) {
+      final faceArea = _expandedArea(face, width: image.width, height: image.height, margin: margin);
+      if (faceArea == null) continue;
+      final faceImage = img.copyCrop(
+        image,
+        x: faceArea.left,
+        y: faceArea.top,
+        width: faceArea.width,
+        height: faceArea.height,
+      );
+      // Se reduce la cara a unos pocos píxeles haciendo la media de color y se
+      // vuelve a ampliar sin suavizar, para que queden bloques de un solo color.
+      final blocks = img.copyResize(
+        faceImage,
+        width: blocksPerSide,
+        height: blocksPerSide,
+        interpolation: img.Interpolation.average,
+      );
+      final pixelatedFace = img.copyResize(
+        blocks,
+        width: faceArea.width,
+        height: faceArea.height,
+        interpolation: img.Interpolation.nearest,
+      );
+      img.compositeImage(image, pixelatedFace, dstX: faceArea.left, dstY: faceArea.top, blend: img.BlendMode.direct);
+    }
+    return img.encodePng(image);
+  }
+
+  /// Zona de la cara en píxeles, ampliada con [margin] por cada lado y recortada
+  /// a la imagen. Devuelve `null` si queda fuera de la imagen.
+  static math.Rectangle<int>? _expandedArea(
+    FaceRegion face, {
+    required int width,
+    required int height,
+    required double margin,
+  }) {
+    final faceWidth = face.width * width;
+    final faceHeight = face.height * height;
+    final marginPixels = margin * math.max(faceWidth, faceHeight);
+    final left = math.max(0, (face.left * width - marginPixels).floor());
+    final top = math.max(0, (face.top * height - marginPixels).floor());
+    final right = math.min(width, (face.left * width + faceWidth + marginPixels).ceil());
+    final bottom = math.min(height, (face.top * height + faceHeight + marginPixels).ceil());
+    if (right <= left || bottom <= top) return null;
+    return math.Rectangle<int>(left, top, right - left, bottom - top);
   }
 }
