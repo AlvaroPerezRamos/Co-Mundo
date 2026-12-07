@@ -51,6 +51,7 @@ final class AnswerResult {
     this.rawAnswer = '',
     this.blockedSentences = const [],
     this.diagram,
+    this.photoRequested = false,
   });
 
   /// Cómo terminó el intento.
@@ -67,6 +68,10 @@ final class AnswerResult {
 
   /// Diagrama que el modelo pidió enseñar durante la respuesta, si pidió alguno.
   final DiagramTopic? diagram;
+
+  /// Si el niño pidió hacer una foto y el modelo llamó a la herramienta
+  /// `take_photo`. Quien llame debe abrir la cámara al terminar de hablar.
+  final bool photoRequested;
 }
 
 /// Datos del turno que se van a enviar al modelo (para el diagnóstico).
@@ -349,7 +354,16 @@ class ConversationService {
         onDiagramRequested?.call(topic);
       }
 
-      await for (final token in _languageModel.ask(query, onDiagramRequested: handleDiagramRequest)) {
+      var photoRequested = false;
+      void handlePhotoRequest() {
+        if (isStillWanted()) photoRequested = true;
+      }
+
+      await for (final token in _languageModel.ask(
+        query,
+        onDiagramRequested: handleDiagramRequest,
+        onPhotoRequested: handlePhotoRequest,
+      )) {
         if (!isStillWanted()) return const AnswerResult(outcome: AnswerOutcome.interrupted);
         if (rawAnswer.isEmpty) onFirstToken?.call();
         rawAnswer.write(token);
@@ -358,6 +372,17 @@ class ConversationService {
       if (!isStillWanted()) return const AnswerResult(outcome: AnswerOutcome.interrupted);
       chunker.close().forEach(deliver);
 
+      if (photoRequested) {
+        // Es una orden, no una pregunta: no entra en el historial y, si el
+        // modelo no ha dicho nada, tampoco es un fallo.
+        return AnswerResult(
+          outcome: AnswerOutcome.answered,
+          visibleAnswer: visibleSoFar(),
+          rawAnswer: rawAnswer.toString(),
+          blockedSentences: List.unmodifiable(chunker.blockedSentences),
+          photoRequested: true,
+        );
+      }
       final shownDiagram = requestedDiagram;
       if (rawAnswer.toString().trim().isEmpty && shownDiagram == null) {
         await _resetAfterFailure();

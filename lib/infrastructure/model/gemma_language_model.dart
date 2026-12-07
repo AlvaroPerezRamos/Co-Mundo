@@ -48,6 +48,9 @@ class GemmaLanguageModel implements LanguageModel {
   /// Nombre de la herramienta que enseña un diagrama.
   static const String _showDiagramToolName = 'show_diagram';
 
+  /// Nombre de la herramienta que abre la cámara.
+  static const String _takePhotoToolName = 'take_photo';
+
   /// Vueltas máximas del bucle de herramientas: una llamada y la respuesta en
   /// palabras. Evita que el modelo encadene diagramas sin llegar a hablar.
   static const int _maxToolTurns = 2;
@@ -72,6 +75,19 @@ class GemmaLanguageModel implements LanguageModel {
       },
       'required': ['topic'],
     },
+  );
+
+  /// Herramienta para abrir la cámara cuando el niño pide hacer una foto.
+  ///
+  /// Hace falta porque en algunos móviles el reconocedor de voz no devuelve
+  /// texto y la pregunta llega a Gemma como audio: sin texto, la app no puede
+  /// reconocer la orden «¡saca la foto!», pero el modelo sí la entiende.
+  static final Tool _takePhotoTool = Tool(
+    name: _takePhotoToolName,
+    description:
+        'Opens the camera to take a new photo. Call it only when the child asks you to take a photo or a '
+        'picture, for example "take the photo" or "saca la foto". Do not call it for any other question.',
+    parameters: {'type': 'object', 'properties': <String, dynamic>{}},
   );
 
   final SharedPreferences _preferences;
@@ -252,7 +268,7 @@ class GemmaLanguageModel implements LanguageModel {
       // Debe coincidir con el tipo de la instalación (ver _installationBuilder).
       modelType: ModelType.gemma4,
       supportsFunctionCalls: true,
-      tools: [_showDiagramTool],
+      tools: [_showDiagramTool, _takePhotoTool],
     );
   }
 
@@ -269,7 +285,11 @@ class GemmaLanguageModel implements LanguageModel {
   }
 
   @override
-  Stream<String> ask(ModelQuery query, {void Function(DiagramTopic topic)? onDiagramRequested}) async* {
+  Stream<String> ask(
+    ModelQuery query, {
+    void Function(DiagramTopic topic)? onDiagramRequested,
+    void Function()? onPhotoRequested,
+  }) async* {
     final chat = _chat;
     if (chat == null) throw StateError('No hay ninguna conversación abierta');
     _generationStopped = false;
@@ -281,10 +301,17 @@ class GemmaLanguageModel implements LanguageModel {
     //   devuelve también el JSON de la llamada como texto;
     // - a veces el modelo escribe la llamada con la sintaxis propia de Gemma
     //   (`show_diagram{topic:<|"|>water_cycle<|"|>}`) y la librería no la ejecuta.
-    //   En ese caso se enseña igualmente el diagrama que pedía.
+    //   En ese caso se hace igualmente lo que pedía: enseñar el diagrama o abrir la cámara.
     final toolCallFilter = ToolCallTextFilter(
-      textualToolNames: const [_showDiagramToolName],
+      textualToolNames: const [_showDiagramToolName, _takePhotoToolName],
       onTextualToolCall: (call) {
+        if (call.name == _takePhotoToolName) {
+          debugPrint(
+            '[co_mundo.tool_call] textual ${call.name} -> ${onPhotoRequested == null ? 'rejected' : 'opened'}',
+          );
+          onPhotoRequested?.call();
+          return;
+        }
         final topic = DiagramTopic.fromToolId(call.arguments['topic']);
         debugPrint(
           '[co_mundo.tool_call] textual ${call.name} ${call.arguments} -> ${topic == null ? 'rejected' : 'shown'}',
@@ -299,7 +326,7 @@ class GemmaLanguageModel implements LanguageModel {
       onToolCall: (call) {
         // El texto que genere después no debe quedar pegado al de antes de la llamada.
         toolCallFilter.markToolCallBoundary();
-        return _answerToolCall(call, onDiagramRequested);
+        return _answerToolCall(call, onDiagramRequested, onPhotoRequested);
       },
       maxToolTurns: _maxToolTurns,
       isCancelled: () => _generationStopped,
@@ -325,7 +352,17 @@ class GemmaLanguageModel implements LanguageModel {
   Map<String, dynamic> _answerToolCall(
     FunctionCallResponse call,
     void Function(DiagramTopic topic)? onDiagramRequested,
+    void Function()? onPhotoRequested,
   ) {
+    if (call.name == _takePhotoToolName) {
+      debugPrint('[co_mundo.tool_call] ${call.name} -> ${onPhotoRequested == null ? 'rejected' : 'opened'}');
+      if (onPhotoRequested == null) {
+        return {'opened': false, 'note': 'The camera cannot be opened now. Answer the child with words only.'};
+      }
+      onPhotoRequested();
+      // La app dice su propia frase al abrir la cámara: el modelo no debe añadir nada.
+      return {'opened': true, 'note': 'The camera is opening now. Do not say anything else.'};
+    }
     final topic = call.name == _showDiagramToolName ? DiagramTopic.fromToolId(call.args['topic']) : null;
     debugPrint('[co_mundo.tool_call] ${call.name} ${call.args} -> ${topic == null ? 'rejected' : 'shown'}');
     if (topic == null || onDiagramRequested == null) {

@@ -39,6 +39,7 @@ Los scripts, las imágenes descargadas y los registros de la evaluación no est�
 | 15  | La foto se procesaba con la primera pregunta, y la librería la procesa en la CPU por defecto | Unos 25 s de más en la primera pregunta de cada foto | La foto se envía al modelo al hacerla, en segundo plano; el motor (CPU o GPU) se elige en el diagnóstico |
 | 16  | Instrucción v7: «amigo curioso y cariñoso», «tono cálido» | En el móvil: «Es una pantalla de ordenador, mi amor. Es donde hacemos muchas cosas divertidas» | Instrucción v8: sin apelativos cariñosos y sin hablar como una persona (pendiente de medir) |
 | 17  | La foto se recortaba y pixelaba dibujándola en la GPU y leyendo los píxeles de vuelta. En un vivo V2550 (GPU Mali, Impeller con Vulkan) esa lectura devolvía otro búfer | En la prueba de voz, 6 de las 8 fotos preparadas en segundo plano eran la pantalla de la app (el personaje): el modelo respondía «día y noche», «mariposa» o «ciclo del agua» | Recorte, escalado y pixelado en la CPU con el paquete `image`, en un isolate aparte |
+| 18  | Con el reconocedor del móvil sin texto (vivo V2550), la pregunta llega a Gemma como audio y la app no tiene texto en el que buscar «¡saca la foto!» | La orden de voz no abría la cámara ni con la oreja pulsada | Instrucción v14 y herramienta `take_photo`: el modelo entiende la orden en el audio y la app abre la cámara |
 
 ### Limitaciones de los modelos evaluados
 
@@ -166,6 +167,22 @@ Ahora acierta «¿De dónde sale el agua de los ríos?». Sigue sin relacionar l
 
 En una respuesta con dibujo, el texto de antes y el de después de la llamada salían pegados («…del agua.El agua se evapora…»): ahora `ToolCallTextFilter` añade un espacio.
 
+**Instrucción v14 y herramienta `take_photo`** (vivo V2337, modo *profile*, español, 6 años). En la prueba de voz de Alejandro (vivo V2550), el reconocedor del móvil no devolvía texto y la orden «¡Saca la foto!» no abría la cámara (fila 18 de la tabla de causas). Con «Enviar siempre el audio al modelo» activado para simular ese móvil:
+
+- **Orden de voz:** 4 de 4 «¡Saca la foto!» abrieron la cámara, y el modelo no dijo nada antes. Las 2 preguntas normales hechas entre medias no la abrieron.
+- **Tiempo:** unos 7 s si la foto anterior ya estaba procesada. Si el niño lo pide justo después de hacer una foto, unos 50 s, porque la app espera a que termine la preparación de la foto antes de enviar el audio. Queda como limitación.
+- **Prueba de herramientas:** ninguna de las 20 preguntas llamó a `take_photo`.
+
+| Medida | v13 | v14 |
+| ------ | --- | --- |
+| Aciertos | 16/20 (80 %) | 17/20 (85 %) |
+| Dibujo correcto cuando tocaba | 8/12 | 10/12 |
+| Dibujo cuando no tocaba | 0/8 | 1/8 |
+| Mediana hasta el dibujo | 11,42 s | 12,92 s |
+| Mediana del primer token | 10,01 s | 13,18 s |
+
+Ahora acierta las raíces y por qué se hace de noche; sigue fallando las patas de los insectos y por qué sale el sol. El falso positivo es «¿De qué color es el cielo?», con el dibujo del día y la noche. Es una sola ejecución por versión, así que la diferencia entre v13 y v14 está dentro de la variación del modelo. Los tiempos de este día eran más altos en general (la foto al modelo tardó 44–55 s con el código anterior y con el nuevo).
+
 ## 6. Pendiente de verificar
 
 - El procesado de la foto en GPU, y si la precisión completa (fp32) elimina el texto corrupto en GPU Adreno.
@@ -174,4 +191,5 @@ En una respuesta con dibujo, el texto de antes y el de después de la llamada sa
 - En el móvil de pruebas (Vivo V40 SE), el reconocedor local responde siempre `error_busy`, aunque la app ya no abre ninguna otra sesión: probablemente lo ocupa otro servicio del sistema. Se usa el audio a Gemma, que funciona y solo añade unos 2 s. Para la demo se recomienda activar «Enviar siempre el audio al modelo».
 - El reconocedor local de Android necesita el paquete de idioma sin conexión. La app lo solicita en Android 13+, pero la descarga puede tardar o no estar disponible; y en el móvil de pruebas no devolvió texto aun estando instalado.
 - Las pruebas con voces reales de niños de 3 a 12 años (las actuales usan voz sintética o adulta).
+- **Decisión de diseño:** en la prueba de voz, ante «¿Se puede comer?» (una pera), el filtro bloqueó «Sí, se puede comer», y la respuesta se quedó sin contestar la pregunta. Se mantiene así a propósito: la instrucción ya pide no prometer que algo se puede comer, porque el modelo no puede saber si está en buen estado ni si el niño tiene alergias. En un prototipo es preferible quedarse corto a dar por segura una comida.
 - Gemma 4 E2B no reconoció el enchufe de las pruebas y a veces olvida la foto en conversaciones largas. El filtro no detecta invenciones inofensivas («parece algo para construir»).

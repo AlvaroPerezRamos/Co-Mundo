@@ -33,6 +33,7 @@ void main() {
   late FakeSpeechSynthesizer speechSynthesizer;
   late FakeSpeechRecognizer speechRecognizer;
   late FakeVoiceRecorder voiceRecorder;
+  late FakePhotoCamera photoCamera;
 
   setUp(() async {
     // Sin «manos libres» para que los tests no dependan de la escucha en segundo plano,
@@ -43,6 +44,7 @@ void main() {
     speechSynthesizer = FakeSpeechSynthesizer();
     speechRecognizer = FakeSpeechRecognizer();
     voiceRecorder = FakeVoiceRecorder();
+    photoCamera = FakePhotoCamera();
     container = ProviderContainer(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(preferences),
@@ -50,7 +52,7 @@ void main() {
         speechSynthesizerProvider.overrideWithValue(speechSynthesizer),
         speechRecognizerProvider.overrideWithValue(speechRecognizer),
         voiceRecorderProvider.overrideWithValue(voiceRecorder),
-        photoCameraProvider.overrideWithValue(FakePhotoCamera()),
+        photoCameraProvider.overrideWithValue(photoCamera),
         soundEffectsProvider.overrideWithValue(FakeSoundEffects()),
         memoryRepositoryProvider.overrideWithValue(FakeMemoryRepository()),
         faceDetectorProvider.overrideWithValue(FakeFaceDetector()),
@@ -139,6 +141,20 @@ void main() {
 
     expect(languageModel.receivedQueries.single.audioWavBytes, same(wavBytes));
     expect(container.read(diagnosticsProvider).first.hearingMethod, HearingMethod.audioToModel);
+  });
+
+  test('si la pregunta va como audio y el modelo pide la foto, se abre la cámara', () async {
+    voiceRecorder.nextRecording = RecordedAudio(wavBytes: Uint8List(64), duration: const Duration(seconds: 2));
+    languageModel
+      ..requestPhotoOnNextQuery = true
+      ..scriptedReplies.add('');
+
+    await buddy().earDown();
+    await buddy().earUp();
+
+    expect(photoCamera.openCount, 1);
+    final voiceTrace = container.read(diagnosticsProvider).firstWhere((trace) => trace.kind == TurnKind.voice);
+    expect(voiceTrace.outcome, TurnOutcome.photoCommand);
   });
 
   test('una pulsación demasiado corta pide mantener la oreja', () async {
