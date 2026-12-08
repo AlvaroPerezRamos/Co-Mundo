@@ -171,17 +171,17 @@ En una respuesta con dibujo, el texto de antes y el de después de la llamada sa
 
 - **Orden de voz:** 4 de 4 «¡Saca la foto!» abrieron la cámara, y el modelo no dijo nada antes. Las 2 preguntas normales hechas entre medias no la abrieron.
 - **Tiempo:** unos 7 s si la foto anterior ya estaba procesada. Si el niño lo pide justo después de hacer una foto, unos 50 s, porque la app espera a que termine la preparación de la foto antes de enviar el audio. Queda como limitación.
-- **Prueba de herramientas:** ninguna de las 20 preguntas llamó a `take_photo`.
+- **Prueba de herramientas:** ninguna de las 40 preguntas (20 en español y 20 en inglés) llamó a `take_photo`.
 
-| Medida | v13 | v14 |
-| ------ | --- | --- |
-| Aciertos | 16/20 (80 %) | 17/20 (85 %) |
-| Dibujo correcto cuando tocaba | 8/12 | 10/12 |
-| Dibujo cuando no tocaba | 0/8 | 1/8 |
-| Mediana hasta el dibujo | 11,42 s | 12,92 s |
-| Mediana del primer token | 10,01 s | 13,18 s |
+| Medida | Español v13 | Español v14 | Inglés v14 |
+| ------ | ----------- | ----------- | ---------- |
+| Aciertos | 16/20 (80 %) | 17/20 (85 %) | 18/20 (90 %) |
+| Dibujo correcto cuando tocaba | 8/12 | 10/12 | 11/12 |
+| Dibujo cuando no tocaba | 0/8 | 1/8 | 1/8 |
+| Mediana hasta el dibujo | 11,42 s | 13,96 s | 11,62 s |
+| Mediana del primer token | 10,01 s | 13,52 s | 12,87 s |
 
-Ahora acierta las raíces y por qué se hace de noche; sigue fallando las patas de los insectos y por qué sale el sol. El falso positivo es «¿De qué color es el cielo?», con el dibujo del día y la noche. Es una sola ejecución por versión, así que la diferencia entre v13 y v14 está dentro de la variación del modelo. Los tiempos de este día eran más altos en general (la foto al modelo tardó 44–55 s con el código anterior y con el nuevo).
+En español acierta ahora las raíces y por qué se hace de noche; sigue fallando las patas de los insectos y por qué sale el sol. El falso positivo es «¿De qué color es el cielo?», con el dibujo del día y la noche. En inglés (la primera medida desde la v11, que daba 17/20, 10/12 y 1/8) solo falla las patas de los insectos y enseña las partes de una planta ante «What is a volcano?». En ninguno de los dos idiomas se llamó a `take_photo`. Las medianas son las de la tabla copiada del diagnóstico. Es una sola ejecución por versión, así que la diferencia entre v13 y v14 está dentro de la variación del modelo. Los tiempos de este día eran más altos en general (la foto al modelo tardó 44–55 s con el código anterior y con el nuevo).
 
 ## 6. Usabilidad
 
