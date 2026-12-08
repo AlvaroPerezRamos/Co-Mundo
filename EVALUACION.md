@@ -183,7 +183,29 @@ En una respuesta con dibujo, el texto de antes y el de después de la llamada sa
 
 Ahora acierta las raíces y por qué se hace de noche; sigue fallando las patas de los insectos y por qué sale el sol. El falso positivo es «¿De qué color es el cielo?», con el dibujo del día y la noche. Es una sola ejecución por versión, así que la diferencia entre v13 y v14 está dentro de la variación del modelo. Los tiempos de este día eran más altos en general (la foto al modelo tardó 44–55 s con el código anterior y con el nuevo).
 
-## 6. Pendiente de verificar
+## 6. Usabilidad
+
+**Método.** No se hicieron pruebas con usuarios reales aparte de la prueba de voz de Alejandro en su vivo V2550. La usabilidad se evaluó con dos métodos sin usuarios, los dos hechos por un solo evaluador (Álvaro Pérez, con apoyo de Claude), así que sus conclusiones son hipótesis:
+
+- **Recorrido cognitivo** ([`docs/usabilidad/recorrido_cognitivo.md`](docs/usabilidad/recorrido_cognitivo.md)) sobre cinco parejas adulto–niño ficticias ([`docs/usabilidad/personas.md`](docs/usabilidad/personas.md)). Cubren adultos de 25 a 50 años, desde sin conocimientos técnicos hasta desarrolladores, y niños de 4 a 11 años: uno que todavía no lee, uno con TDAH, una con autismo, uno con dificultades del habla y una con dificultades de comprensión lectora.
+- **Evaluación heurística** con las 10 heurísticas de Nielsen ([`docs/usabilidad/heuristicas.md`](docs/usabilidad/heuristicas.md)).
+
+**Problemas más graves** (escala de Nielsen, de 0 a 4):
+
+| #  | Problema | Gravedad |
+| -- | -------- | -------- |
+| P1 | Entre la foto y la primera respuesta pasan 30–50 s sin indicar qué ocurre, y una foto nueva reinicia la espera | 4 |
+| P2 | Tocar la oreja sin querer durante la respuesta la corta y no se puede recuperar (visto en la prueba de Alejandro) | 3 |
+| P4 | En los vivo, la primera pregunta de cada sesión falla por el reconocedor del móvil (`error_busy`) antes de pasar al audio | 3 |
+| P8 | Errores de conocimiento del modelo (pera verde «por el agua», el pato flota «porque el agua es más ligera») | 3 |
+
+Los otros diez problemas tienen gravedad 1 o 2: el dibujo ocupa el sitio de la foto, las etiquetas de los dibujos son texto, el tutorial no explica la orden de voz, la longitud de la respuesta depende solo de la edad, etc.
+
+**Lo que funciona:** todo se oye, así que un niño que no lee puede usar la app; los controles del niño son dos dibujos fijos, sin texto; la privacidad es visible (caras pixeladas con aviso y explicación en la zona de padres); el audio a Gemma entendió 14 de 15 preguntas en la prueba de Alejandro, y se puede interrumpir al personaje con un toque.
+
+**Propuestas de esfuerzo bajo:** una frase del personaje durante la espera de la foto y no aceptar otra foto hasta que acabe (P1); interrumpir solo con una pulsación mantenida en la oreja (P2); mencionar «¡Saca la foto!» en el tutorial (P10), y avisar en la zona de padres de que el personaje puede equivocarse (P8).
+
+## 7. Pendiente de verificar
 
 - El procesado de la foto en GPU, y si la precisión completa (fp32) elimina el texto corrupto en GPU Adreno.
 - La calidad de las respuestas con la instrucción de preparación corregida.
@@ -191,5 +213,6 @@ Ahora acierta las raíces y por qué se hace de noche; sigue fallando las patas 
 - En el móvil de pruebas (Vivo V40 SE), el reconocedor local responde siempre `error_busy`, aunque la app ya no abre ninguna otra sesión: probablemente lo ocupa otro servicio del sistema. Se usa el audio a Gemma, que funciona y solo añade unos 2 s. Para la demo se recomienda activar «Enviar siempre el audio al modelo».
 - El reconocedor local de Android necesita el paquete de idioma sin conexión. La app lo solicita en Android 13+, pero la descarga puede tardar o no estar disponible; y en el móvil de pruebas no devolvió texto aun estando instalado.
 - Las pruebas con voces reales de niños de 3 a 12 años (las actuales usan voz sintética o adulta).
+- Una prueba de usabilidad con familias reales, incluidos niños con las necesidades de las personas del apartado 6, para validar o descartar los problemas encontrados sin usuarios.
 - **Decisión de diseño:** en la prueba de voz, ante «¿Se puede comer?» (una pera), el filtro bloqueó «Sí, se puede comer», y la respuesta se quedó sin contestar la pregunta. Se mantiene así a propósito: la instrucción ya pide no prometer que algo se puede comer, porque el modelo no puede saber si está en buen estado ni si el niño tiene alergias. En un prototipo es preferible quedarse corto a dar por segura una comida.
 - Gemma 4 E2B no reconoció el enchufe de las pruebas y a veces olvida la foto en conversaciones largas. El filtro no detecta invenciones inofensivas («parece algo para construir»).
