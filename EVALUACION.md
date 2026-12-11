@@ -2,7 +2,7 @@
 
 Este documento recoge qué se midió, cómo se midió y qué queda sin verificar.
 
-> **Estado en el código de este repositorio.** Las correcciones del apartado 2 están en el código actual: la instrucción de sistema v7 está en `lib/core/language/system_instruction.dart`; la escucha usa el reconocedor local y, si no está disponible o no devuelve texto, envía el audio directamente a Gemma; Whisper se ha eliminado. Los apartados 3 y «Medida en el PC» corresponden a la evaluación en PC con Gemma 4 E2B y la instrucción v7. El apartado «Medida en el móvil» se hizo con la app en un Android real.
+> **Estado en el código de este repositorio.** Las correcciones del apartado 2 están en el código actual: la instrucción de sistema, ahora en su versión 14, está en `lib/core/language/system_instruction.dart`; la escucha usa el reconocedor local y, si no está disponible o no devuelve texto, envía el audio directamente a Gemma; Whisper se ha eliminado. Los apartados 3 y «Medida en el PC» corresponden a la evaluación en PC con Gemma 4 E2B y la instrucción v7. El apartado «Medida en el móvil» se hizo con la app en un Android real.
 
 ## 1. Método
 

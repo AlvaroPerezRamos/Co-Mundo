@@ -8,6 +8,10 @@ Proyecto de la asignatura Sistemas Inteligentes (4.º del Grado en Ingeniería I
 - Keran Miranda González
 - Álvaro Pérez Ramos
 
+**Descarga:** el APK de prueba está en [Releases](https://github.com/AlvaroPerezRamos/Co-Mundo/releases) (Android 11 o posterior, arm64; el modelo, unos 2,4 GB, se descarga la primera vez).
+
+**Documentación:** [`EVALUACION.md`](EVALUACION.md) recoge cómo se evaluó la app y los resultados de todas las pruebas; [`docs/usabilidad/`](docs/usabilidad/) contiene la evaluación de usabilidad sin usuarios (personas, recorrido cognitivo y heurísticas de Nielsen).
+
 ## Índice
 
 1. [Funcionamiento](#1-funcionamiento)
@@ -41,6 +45,8 @@ La interfaz es un personaje con dos controles: un **ojo** (cámara) y una **orej
 La disponibilidad del reconocedor local se comprueba por idioma, porque cada idioma tiene su propio paquete. Una pulsación de menos de 0,7 s no se envía: el personaje pide que se mantenga pulsada la oreja.
 
 Tras cada respuesta, la app escucha durante 45 s la orden «saca la foto» para hacer una foto sin tocar la pantalla. Solo funciona con reconocedor local; si falla tres veces seguidas, esta escucha se desactiva durante la sesión. Se puede apagar en la zona de padres.
+
+Con la oreja pulsada, la orden también funciona cuando la pregunta va como audio: no hay texto en el que buscarla, así que el modelo la reconoce en el audio y llama a la herramienta `take_photo` (instrucción v14), y la app abre la cámara.
 
 ### Interrupciones
 
@@ -172,6 +178,7 @@ El código sigue una arquitectura en capas con inversión de dependencias. Las c
 - `topK` se fija en 50, porque el valor por defecto de la librería es 1 y las respuestas saldrían siempre iguales.
 - Tras interrumpir una generación, el motor puede olvidar la foto, así que se reenvía en el siguiente turno.
 - Al llenarse el contexto, la librería descarta el mensaje más antiguo, que es el de la foto. Por eso, al superar 2600 tokens, la app abre una conversación nueva con la foto y un resumen de los últimos turnos.
+- El recorte y el pixelado de la foto (`PhotoPreparer` y `FacePixelator`) se hacen en la CPU con el paquete `image`, en un isolate aparte. Antes se dibujaba la imagen con el motor gráfico y se leían los píxeles de la GPU, pero en un móvil con GPU Mali esa lectura devolvía la pantalla de la app en vez de la foto (ver `EVALUACION.md`).
 - La foto se envía al modelo nada más hacerla (`ConversationService.preparePhoto`), con una instrucción que pide responder solo «Vale». Esa respuesta se descarta y no cuenta como turno. Pulsar la oreja no corta este paso; una foto nueva, el cambio de idioma o el borrado del historial, sí.
 - **Motor configurable** (`domain/models/engine_settings.dart`). La librería procesa la foto en la CPU salvo que se indique otra cosa, y en GPU usa precisión media (fp16). Con Gemma 4 en GPU Adreno, la precisión media puede corromper el texto (LiteRT-LM#3012); la precisión completa (fp32) lo evita a cambio de más memoria. Si la GPU no se puede usar, la librería pasa a la CPU sin avisar, por eso el diagnóstico muestra el motor real. **Por defecto, el texto se genera en la CPU y la foto se procesa en la CPU**: en el móvil de pruebas la CPU generaba unas 20 veces más rápido que la GPU (ver `EVALUACION.md`).
 - La instrucción de la preparación de la foto se presenta como un mensaje automático de la app y pide el «Vale» solo para ese mensaje. Si aun así la primera respuesta empieza por «Vale.», esa palabra se descarta.
@@ -268,10 +275,11 @@ Los tests usan dobles que implementan los contratos de `domain/ports`, así que 
 - **Pruebas del diagnóstico:** cálculo de aciertos, conversaciones nuevas, fallos y tablas de las pruebas de herramientas y con fotos.
 - **PIN de padres:** reglas del PIN, hash, bloqueo tras 5 fallos y reto para recuperarlo.
 - **Recursos:** cada diagrama y cada ejemplo de foto del tutorial tiene su dibujo y su SVG, y la licencia de Nunito está declarada como asset; los ejemplos de foto se dibujan con sus etiquetas en el hueco del tutorial.
+- **Preparación de la foto:** recorte del cuadrado central, giro según el EXIF de la cámara y error claro si la imagen no se puede leer; el pixelado tapa la cara y deja intacto el resto.
 - **Troceado:** primer fragmento temprano, frases completas, frases bloqueadas y frases con letras de otro alfabeto.
 - **Servicio de conversación:** envío y reenvío de la foto, foto procesada al hacerla (sin repetirla, sin que la oreja la corte y cancelada por una foto nueva), conversación nueva con resumen, alternativa prudente, recuperación tras un fallo y preguntas por audio.
 - **Estrategias de escucha:** paso al audio cuando el reconocedor local no devuelve texto, pulsación corta y vuelta al reconocedor en una sesión nueva.
-- **Controlador:** respuesta por fragmentos, interrupciones, escucha por texto y por audio, pulsación corta, cancelación, borrado del historial y cambio de voz al momento.
+- **Controlador:** respuesta por fragmentos, interrupciones, escucha por texto y por audio, pulsación corta, cancelación, borrado del historial, cambio de voz al momento y apertura de la cámara cuando el modelo pide la foto (`take_photo`).
 - **Voces:** solo se ofrecen voces locales del idioma (ni de red ni sin descargar), primero las de la región exacta y de mejor calidad, en un orden estable; si la voz elegida se desinstala se usa la mejor.
 - **Ajustes:** edad, tutorial, voz y aspecto del personaje se guardan entre sesiones; se puede volver a la voz automática y un aspecto guardado desconocido vuelve al de por defecto.
 - **Aspecto:** cada fondo, color y antena se dibuja sin errores.
@@ -326,7 +334,7 @@ La cobertura es alta en la lógica (`core`, `application`, `state`), que se prue
 - Ningún archivo fuera de `infrastructure/` importa plugins del dispositivo. Las únicas excepciones son la raíz de composición (`state/providers.dart`) y `main.dart`, que necesitan `shared_preferences` para crear las implementaciones.
 - Los dobles de test implementan los contratos; no heredan de las clases reales.
 - Cada archivo `.dart` (salvo el código generado de `lib/l10n/`) empieza con la cabecera del proyecto como comentario normal (`//`): universidad, asignatura, proyecto, autores, fecha en que se creó el archivo, versión y descripción. Después viene su documentación de librería con `///`. Se usa `//` y no `/** */` porque Effective Dart reserva `///` para la documentación y desaconseja los comentarios de bloque (regla `slash_for_doc_comments`).
-- **Versión.** La app sigue el versionado semántico MAYOR.MENOR.PARCHE: MAYOR cambia con cambios incompatibles (por ejemplo, otro modelo o datos guardados que dejan de servir), MENOR con funciones nuevas y PARCHE con correcciones. La versión vive en `pubspec.yaml` (`version: 1.0.0+2`, donde lo que va tras `+` es el número de compilación de Android) y es la misma que la de «Versión» en las cabeceras: al cambiarla hay que actualizar las dos.
+- **Versión.** La app sigue el versionado semántico MAYOR.MENOR.PARCHE: MAYOR cambia con cambios incompatibles (por ejemplo, otro modelo o datos guardados que dejan de servir), MENOR con funciones nuevas y PARCHE con correcciones. La versión vive en `pubspec.yaml` (`version: 1.0.0+3`, donde lo que va tras `+` es el número de compilación de Android) y es la misma que la de «Versión» en las cabeceras: al cambiarla hay que actualizar las dos.
 
 ## 10. Licencia
 

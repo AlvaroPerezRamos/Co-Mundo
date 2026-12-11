@@ -6,7 +6,7 @@
 //
 // Autores: Alejandro Feo Martín, Keran Miranda González, Álvaro Pérez Ramos
 // Fecha: 2026-11-17
-// Versión: 1.1.0
+// Versión: 1.0.0
 // Descripción: Preparación de la foto antes de enviarla al modelo.
 
 /// Preparación de la foto antes de enviarla al modelo.
