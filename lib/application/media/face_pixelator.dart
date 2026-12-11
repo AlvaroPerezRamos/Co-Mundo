@@ -6,7 +6,7 @@
 //
 // Autores: Alejandro Feo Martín, Keran Miranda González, Álvaro Pérez Ramos
 // Fecha: 2026-12-01
-// Versión: 1.1.0
+// Versión: 1.0.0
 // Descripción: Pixelado de las caras de una foto.
 
 /// Pixelado de las caras de una foto.
